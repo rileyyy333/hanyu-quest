@@ -1,0 +1,240 @@
+// core.js — trạng thái, điểm danh (streak), phần thưởng, định cấp / 打卡与核心规则
+(function (root) {
+  const MILESTONES = [1, 3, 7, 15, 30, 90, 180, 365];
+  const LABELS = {
+    1: '1 ngày · 1天', 3: '3 ngày · 3天', 7: '7 ngày · 7天', 15: '15 ngày · 15天',
+    30: '1 tháng · 1个月', 90: '3 tháng · 3个月', 180: '6 tháng · 6个月', 365: '1 năm · 1年'
+  };
+
+  const ITEMS = {
+    char_boy: { type: 'char', zh: '男孩', vi: 'Cậu bé', unlock: 'Mặc định · 默认解锁' },
+    char_girl: { type: 'char', zh: '女孩', vi: 'Cô bé', unlock: 'Mặc định · 默认解锁' },
+    char_dragon: { type: 'char', zh: '小龙', vi: 'Tiểu Long', unlock: 'Điểm danh 15 ngày · 连续打卡15天' },
+    char_panda: { type: 'char', zh: '熊猫', vi: 'Gấu trúc', unlock: 'Điểm danh 6 tháng · 连续打卡6个月' },
+    hat_cap: { type: 'hat', zh: '新手帽', vi: 'Mũ tân thủ', unlock: 'Điểm danh 1 ngày · 连续打卡1天' },
+    hat_crown: { type: 'hat', zh: '金皇冠', vi: 'Vương miện vàng', unlock: 'Điểm danh 1 năm · 连续打卡1年' },
+    hat_chef: { type: 'hat', zh: '小厨师帽', vi: 'Mũ đầu bếp', unlock: 'Đạt 100% 1 màn Phố nhà hàng · 餐厅街任意1关100%通关' },
+    hat_lantern: { type: 'hat', zh: '古风小帽', vi: 'Mũ cổ trang', unlock: 'Đạt 100% 1 màn Phố cổ · 老城区任意1关100%通关' },
+    hat_headphones: { type: 'hat', zh: '潮酷耳机', vi: 'Tai nghe năng động', unlock: 'Đạt 100% 1 màn Vòng bạn bè · 朋友圈任意1关100%通关' },
+    hat_beret: { type: 'hat', zh: '拿铁贝雷帽', vi: 'Mũ nồi cà phê', unlock: 'Đạt 100% 1 màn Quán cà phê · 咖啡厅任意1关100%通关' },
+    hat_heart: { type: 'hat', zh: '心动发箍', vi: 'Băng đô trái tim', unlock: 'Đạt 100% 1 màn Chuyện tình yêu · 谈恋爱任意1关100%通关' },
+    top_tang: { type: 'top', zh: '唐装', vi: 'Đường trang', unlock: 'Điểm danh 7 ngày · 连续打卡7天' },
+    top_cheong: { type: 'top', zh: '长衫', vi: 'Áo dài Trung Hoa', unlock: 'Điểm danh 3 tháng · 连续打卡3个月' },
+    top_chef: { type: 'top', zh: '厨师围裙', vi: 'Tạp dề đầu bếp', unlock: 'Đạt 100% 2 màn Phố nhà hàng · 餐厅街任意2关100%通关' },
+    top_hanfu: { type: 'top', zh: '清雅汉服', vi: 'Hán phục cổ điển', unlock: 'Đạt 100% 2 màn Phố cổ · 老城区任意2关100%通关' },
+    top_hoodie: { type: 'top', zh: '活力卫衣', vi: 'Áo hoodie năng động', unlock: 'Đạt 100% 2 màn Vòng bạn bè · 朋友圈任意2关100%通关' },
+    top_barista: { type: 'top', zh: '咖啡师围裙', vi: 'Tạp dề barista', unlock: 'Đạt 100% 2 màn Quán cà phê · 咖啡厅任意2关100%通关' },
+    top_date: { type: 'top', zh: '约会小礼服', vi: 'Trang phục hẹn hò', unlock: 'Đạt 100% 2 màn Chuyện tình yêu · 谈恋爱任意2关100%通关' },
+    b1: { type: 'badge', zh: '第一步', vi: 'Bước đầu tiên', unlock: 'Điểm danh 1 ngày · 连续打卡1天' },
+    b3: { type: 'badge', zh: '三天', vi: '3 ngày liền', unlock: 'Điểm danh 3 ngày · 连续打卡3天' },
+    b7: { type: 'badge', zh: '一周坚持', vi: 'Kiên trì một tuần', unlock: 'Điểm danh 7 ngày · 连续打卡7天' },
+    b15: { type: 'badge', zh: '半月', vi: 'Nửa tháng', unlock: 'Điểm danh 15 ngày · 连续打卡15天' },
+    b30: { type: 'badge', zh: '一个月', vi: 'Một tháng', unlock: 'Điểm danh 1 tháng · 连续打卡1个月' },
+    b90: { type: 'badge', zh: '三个月', vi: 'Ba tháng', unlock: 'Điểm danh 3 tháng · 连续打卡3个月' },
+    b180: { type: 'badge', zh: '半年', vi: 'Nửa năm', unlock: 'Điểm danh 6 tháng · 连续打卡6个月' },
+    b365: { type: 'badge', zh: '一年', vi: 'Một năm', unlock: 'Điểm danh 1 năm · 连续打卡1年' },
+    t3: { type: 'title', zh: '三天热情', vi: 'Nhiệt huyết 3 ngày', unlock: 'Điểm danh 3 ngày · 连续打卡3天' },
+    t15: { type: 'title', zh: '半月勇士', vi: 'Dũng sĩ nửa tháng', unlock: 'Điểm danh 15 ngày · 连续打卡15天' },
+    t90: { type: 'title', zh: '汉语探险家', vi: 'Nhà thám hiểm Hán ngữ', unlock: 'Điểm danh 3 tháng · 连续打卡3个月' },
+    t365: { type: 'title', zh: '汉语达人', vi: 'Cao thủ Hán ngữ', unlock: 'Điểm danh 1 năm · 连续打卡1年' },
+    c30: { type: 'cert', zh: '一个月证书', vi: 'Chứng nhận 1 tháng', days: 30, unlock: 'Điểm danh 1 tháng · 连续打卡1个月' },
+    c180: { type: 'cert', zh: '半年证书', vi: 'Chứng nhận 6 tháng', days: 180, unlock: 'Điểm danh 6 tháng · 连续打卡6个月' },
+    c365: { type: 'cert', zh: '一年金色证书', vi: 'Chứng nhận vàng 1 năm', days: 365, unlock: 'Điểm danh 1 năm · 连续打卡1年' }
+  };
+
+  const MILESTONE_REWARDS = {
+    1: ['b1', 'hat_cap'], 3: ['b3', 't3'], 7: ['b7', 'top_tang'],
+    15: ['b15', 'char_dragon', 't15'], 30: ['b30', 'c30'],
+    90: ['b90', 't90', 'top_cheong'], 180: ['b180', 'char_panda', 'c180'],
+    365: ['b365', 't365', 'hat_crown', 'c365']
+  };
+
+  // 每张地图严格对应自己的 100% 通关专属奖励 [帽子, 服装]，不再跨图提前剧透
+  const PERFECT_MAP_REWARDS = {
+    m1: ['hat_chef', 'top_chef'],
+    m2: ['hat_lantern', 'top_hanfu'],
+    m3: ['hat_headphones', 'top_hoodie'],
+    m4: ['hat_beret', 'top_barista'],
+    m5: ['hat_heart', 'top_date']
+  };
+  const ALL_PERFECT_POOL = [
+    'hat_chef', 'top_chef', 'hat_lantern', 'top_hanfu',
+    'hat_headphones', 'top_hoodie', 'hat_beret', 'top_barista',
+    'hat_heart', 'top_date'
+  ];
+
+  function dayNum(s) { const p = s.split('-').map(Number); return Math.round(Date.UTC(p[0], p[1] - 1, p[2]) / 86400000); }
+  function todayStr(d) {
+    d = d || new Date();
+    const m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + day;
+  }
+
+  function newState() {
+    return {
+      name: '', char: 'char_boy', coins: 0, xp: 0, stars: {}, days: [], streak: 0, best: 0,
+      last: null, passes: 0, passLog: {}, owned: ['char_boy', 'char_girl'], equip: { hat: null, top: null },
+      title: null, claimed: [], unlockedMaps: [0], perfectLevels: []
+    };
+  }
+
+  function grant(s, ids) {
+    ids.forEach(function (id) {
+      if (s.owned.indexOf(id) < 0) s.owned.push(id);
+      const it = ITEMS[id];
+      if (it.type === 'hat' && !s.equip.hat) s.equip.hat = id;
+      if (it.type === 'top' && !s.equip.top) s.equip.top = id;
+      if (it.type === 'title' && !s.title) s.title = id;
+    });
+  }
+
+  function checkin(s, date) {
+    if (s.last) {
+      const gap = dayNum(date) - dayNum(s.last);
+      // 防止同一天重复打卡，也防止回调系统时间/向西跨时区刷连胜 (gap <= 0)
+      if (gap <= 0) return { isNew: false, streak: s.streak, used: 0, rewards: [] };
+      let used = 0;
+      if (gap > 1) {
+        const missed = gap - 1;
+        if (missed <= 2 && s.passes >= missed) {
+          s.passes -= missed;
+          used = missed;
+          s.streak += missed;
+        } else {
+          s.streak = 0;
+        }
+      }
+      const from = s.streak;
+      s.streak += 1;
+      if (s.streak > s.best) s.best = s.streak;
+      s.last = date;
+      if (s.days.indexOf(date) < 0) s.days.push(date);
+      const rewards = [];
+      MILESTONES.forEach(function (m) {
+        if (m > from && m <= s.streak && s.claimed.indexOf(m) < 0) {
+          s.claimed.push(m);
+          grant(s, MILESTONE_REWARDS[m]);
+          rewards.push({ days: m, items: MILESTONE_REWARDS[m].slice() });
+        }
+      });
+      return { isNew: true, streak: s.streak, used: used, rewards: rewards };
+    }
+    s.streak = 1;
+    if (s.streak > s.best) s.best = s.streak;
+    s.last = date;
+    if (s.days.indexOf(date) < 0) s.days.push(date);
+    const rewards = [];
+    MILESTONES.forEach(function (m) {
+      if (m <= s.streak && s.claimed.indexOf(m) < 0) {
+        s.claimed.push(m);
+        grant(s, MILESTONE_REWARDS[m]);
+        rewards.push({ days: m, items: MILESTONE_REWARDS[m].slice() });
+      }
+    });
+    return { isNew: true, streak: s.streak, used: 0, rewards: rewards };
+  }
+
+  function currentStreak(s, today) {
+    if (!s.last) return 0;
+    const gap = dayNum(today) - dayNum(s.last);
+    if (gap <= 1) return s.streak;
+    const missed = gap - 1;
+    return (missed <= 2 && s.passes >= missed) ? s.streak : 0;
+  }
+
+  function buyPass(s, date) {
+    const month = date.slice(0, 7);
+    const n = s.passLog[month] || 0;
+    if (n >= 2) return { ok: false, reason: 'limit' };
+    if (s.coins < 50) return { ok: false, reason: 'coins' };
+    s.coins -= 50; s.passes += 1; s.passLog[month] = n + 1;
+    return { ok: true };
+  }
+
+  function levelStars(score) {
+    if (score < 0.6) return 0;
+    return score >= 0.85 ? 3 : score >= 0.72 ? 2 : 1;
+  }
+
+  // 严格只发放当前地图的未拥有 100% 装扮（每图 2 件：帽子 → 服装），不跨图剧透
+  function grantPerfectReward(s, mapId, levelId) {
+    if (!Array.isArray(s.perfectLevels)) s.perfectLevels = [];
+    if (s.perfectLevels.indexOf(levelId) >= 0) return null;
+    const mapPool = PERFECT_MAP_REWARDS[mapId] || [];
+    const picked = mapPool.find(function (id) { return s.owned.indexOf(id) < 0; });
+    if (!picked) return null;
+    s.perfectLevels.push(levelId);
+    s.owned.push(picked);
+    return picked;
+  }
+
+  function finishLevel(s, levelId, stars, date, comboBonus, isPerfect, mapId) {
+    comboBonus = comboBonus || 0;
+    if (stars < 1) {
+      return { passed: false, coins: 0, xp: 0, isReplay: false, perfectItem: null, checkin: { isNew: false, streak: s.streak, used: 0, rewards: [] } };
+    }
+    const prev = s.stars[levelId] || 0;
+    const isReplay = prev >= 1;
+    let coins = 0, xp = 0;
+    if (!isReplay) {
+      coins = 10 + stars * 5 + comboBonus;
+      xp = 20 + stars * 10;
+    } else if (stars > prev) {
+      coins = (stars - prev) * 5 + Math.min(comboBonus, 3);
+      xp = (stars - prev) * 10;
+    } else {
+      coins = 2;
+      xp = 5;
+    }
+    if (stars > prev) s.stars[levelId] = stars;
+    s.coins += coins; s.xp += xp;
+    const perfectItem = isPerfect ? grantPerfectReward(s, mapId || String(levelId).slice(0, 2), levelId) : null;
+    const ci = checkin(s, date);
+    return { passed: true, coins: coins, xp: xp, isReplay: isReplay, perfectItem: perfectItem, checkin: ci };
+  }
+
+  // 定级测试适配 5 张地图：3/5 解锁地图2，4/5 解锁地图2+3，5/5 全部 5 张地图解锁
+  function applyPlacement(s, correctCount) {
+    if (!Array.isArray(s.unlockedMaps)) s.unlockedMaps = [0];
+    const unlock = function (idx) { if (s.unlockedMaps.indexOf(idx) < 0) s.unlockedMaps.push(idx); };
+    if (correctCount >= 3) unlock(1);
+    if (correctCount >= 4) unlock(2);
+    if (correctCount >= 5) { unlock(3); unlock(4); }
+    return s.unlockedMaps.slice();
+  }
+
+  function mapUnlocked(s, data, idx) {
+    if (idx === 0) return true;
+    if (Array.isArray(s.unlockedMaps) && s.unlockedMaps.indexOf(idx) >= 0) return true;
+    return data.maps[idx - 1].levels.every(function (l) { return (s.stars[l.id] || 0) >= 1; });
+  }
+  function levelUnlocked(s, data, mi, li) {
+    if (!mapUnlocked(s, data, mi)) return false;
+    if (li === 0) return true;
+    return (s.stars[data.maps[mi].levels[li - 1].id] || 0) >= 1;
+  }
+
+  const KEY = 'hanyuquest_v1';
+  const Store = {
+    load: function () {
+      try {
+        const r = JSON.parse(localStorage.getItem(KEY));
+        if (r) {
+          const st = Object.assign(newState(), r);
+          if (!Array.isArray(st.unlockedMaps)) st.unlockedMaps = [0];
+          if (!Array.isArray(st.perfectLevels)) st.perfectLevels = [];
+          return st;
+        }
+      } catch (e) {}
+      return newState();
+    },
+    save: function (s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} },
+    reset: function () { try { localStorage.removeItem(KEY); } catch (e) {} return newState(); }
+  };
+
+  const api = {
+    MILESTONES, LABELS, ITEMS, MILESTONE_REWARDS, PERFECT_MAP_REWARDS, ALL_PERFECT_POOL, dayNum, todayStr, newState, grant, checkin,
+    currentStreak, buyPass, levelStars, grantPerfectReward, finishLevel, applyPlacement, mapUnlocked, levelUnlocked, Store
+  };
+  if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
+})(typeof window !== 'undefined' ? window : this);

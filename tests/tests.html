@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Tests</title></head>
+<body><pre id="out">running…</pre>
+<script src="../js/data.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/speech.js"></script>
+<script>
+const out=[];let fail=0;
+function t(name,cond){out.push((cond?'PASS ':'FAIL ')+name);if(!cond)fail++;}
+const C=Core,Sp=Speech;
+// data
+let dataOk=true,count=0,dialogues=0;
+GAME_DATA.maps.forEach(m=>m.levels.forEach(l=>{
+  if(l.type==='dialogue'){
+    dialogues++;
+    if(!l.npc||!l.lines||l.lines.length<4)dataOk=false;
+    l.lines.forEach(x=>{if(!x.npcZh||!x.npcPy||!x.npcVi||!x.answerZh||!x.answerPy||!x.answerVi||x.distractors.length!==3)dataOk=false;});
+  } else {
+    l.items.forEach(i=>{count++;if(i.length!==4||!i[0]||!i[1]||!i[2]||!i[3])dataOk=false;});
+  }
+}));
+t('data complete ('+count+' items, '+dialogues+' dialogue boss levels)',dataOk&&GAME_DATA.maps.length===5&&count===100&&dialogues===5);
+t('placement test 5 questions',Array.isArray(GAME_DATA.placement)&&GAME_DATA.placement.length===5);
+// item unlock descriptions
+t('all items have unlock desc',Object.keys(C.ITEMS).every(k=>!!C.ITEMS[k].unlock));
+// similarity & multi-digit Chinese number conversion
+t('sim exact',Sp.similarity('我要这个','我要这个')===1);
+t('sim punctuation',Sp.similarity('你好，我叫小明。','你好我叫小明')===1);
+t('sim multi-digit 88 & 24 & 10',Sp.similarity('人民路88号','人民路八十八号')===1&&Sp.similarity('24小时','二十四小时')===1&&Sp.similarity('步行10分钟','步行十分钟')===1);
+t('sim 2 vs 两 & 的/地/得',Sp.similarity('2位','两位')===1&&Sp.similarity('安安静静的陪着你','安安静静地陪着你')===1);
+t('sim wrong low',Sp.starsFor(Sp.similarity('你好','我要这个'))===0);
+// punctuation check on all 100 items
+let punctOk=true;
+GAME_DATA.maps.forEach(m=>m.levels.forEach(l=>{if(l.items)l.items.forEach(i=>{if(!/[。？！]$/.test(i[0])||!/[.?!]$/.test(i[2]))punctOk=false;});}));
+t('all 100 items end with punctuation',punctOk);
+// 60% pass threshold & anti-farm
+t('stars threshold <60% fails',C.levelStars(.59)===0&&C.levelStars(.3)===0);
+t('stars thresholds >=60%',C.levelStars(.6)===1&&C.levelStars(.75)===2&&C.levelStars(.85)===3);
+let s=C.newState();
+let failRes=C.finishLevel(s,'m1l1',0,'2026-01-01',0);
+t('fail level no pass no coins no checkin',!failRes.passed&&failRes.coins===0&&s.coins===0&&s.streak===0);
+let passRes=C.finishLevel(s,'m1l1',2,'2026-01-01',3);
+t('first pass full coins + combo bonus',passRes.passed&&passRes.coins===23&&s.stars.m1l1===2&&s.streak===1);
+let replayRes=C.finishLevel(s,'m1l1',2,'2026-01-01',5);
+t('replay same stars anti-farm (2 coins)',replayRes.passed&&replayRes.isReplay&&replayRes.coins===2);
+let upgradeRes=C.finishLevel(s,'m1l1',3,'2026-01-01',4);
+t('replay higher stars gets diff bonus',upgradeRes.passed&&upgradeRes.coins===8&&s.stars.m1l1===3);
+// placement unlocks (5 maps)
+s=C.newState();
+t('map2 locked initially',!C.mapUnlocked(s,GAME_DATA,1)&&!C.mapUnlocked(s,GAME_DATA,2));
+C.applyPlacement(s,3);
+t('placement 3/5 unlocks map2 only',C.mapUnlocked(s,GAME_DATA,1)&&!C.mapUnlocked(s,GAME_DATA,2));
+C.applyPlacement(s,4);
+t('placement 4/5 unlocks map3 only',C.mapUnlocked(s,GAME_DATA,2)&&!C.mapUnlocked(s,GAME_DATA,3));
+C.applyPlacement(s,5);
+t('placement 5/5 unlocks all 5 maps',C.mapUnlocked(s,GAME_DATA,3)&&C.mapUnlocked(s,GAME_DATA,4));
+// negative gap (timezone/clock rollback) cannot farm streak
+s=C.newState();C.checkin(s,'2026-01-05');
+let back=C.checkin(s,'2026-01-04');
+t('negative date gap blocked',!back.isNew&&s.streak===1&&s.days.length===1&&s.last==='2026-01-05');
+// streak
+s=C.newState();
+let r=C.checkin(s,'2026-01-01');
+t('day1 reward',r.rewards.length===1&&r.rewards[0].days===1&&s.owned.includes('hat_cap'));
+t('same day no repeat',C.checkin(s,'2026-01-01').isNew===false);
+C.checkin(s,'2026-01-02');r=C.checkin(s,'2026-01-03');
+t('day3 reward',s.streak===3&&r.rewards[0].days===3&&s.title==='t3');
+for(let d=4;d<=7;d++)r=C.checkin(s,'2026-01-0'+d);
+t('day7 reward',s.streak===7&&r.rewards[0].days===7&&s.owned.includes('top_tang'));
+// break
+s=C.newState();C.checkin(s,'2026-01-01');C.checkin(s,'2026-01-02');
+C.checkin(s,'2026-01-06');
+t('break resets to 1, total kept',s.streak===1&&s.days.length===3);
+t('display streak broken',C.currentStreak(s,'2026-01-10')===0);
+// pass
+s=C.newState();s.coins=100;C.checkin(s,'2026-01-01');C.checkin(s,'2026-01-02');
+t('buy pass',C.buyPass(s,'2026-01-03').ok&&s.passes===1&&s.coins===50);
+C.checkin(s,'2026-01-04');
+t('pass keeps streak',s.streak===4);
+// pass limit
+s=C.newState();s.coins=500;C.buyPass(s,'2026-02-01');C.buyPass(s,'2026-02-02');
+t('pass limit 2/month',C.buyPass(s,'2026-02-03').ok===false&&C.buyPass(s,'2026-03-01').ok===true);
+// all milestones
+s=C.newState();let got=[];
+for(let i=0;i<365;i++){const d=new Date(Date.UTC(2026,0,1+i));const ds=d.toISOString().slice(0,10);C.checkin(s,ds).rewards.forEach(x=>got.push(x.days));}
+t('all 8 milestones',got.join()===C.MILESTONES.join());
+t('year items',s.owned.includes('c365')&&s.owned.includes('char_panda')&&s.owned.includes('hat_crown'));
+// map unlock by clearing all 5 levels
+s=C.newState();
+GAME_DATA.maps[0].levels.forEach(l=>s.stars[l.id]=1);
+t('map2 unlocked after map1 clear',C.mapUnlocked(s,GAME_DATA,1));
+t('level order',C.levelUnlocked(s,GAME_DATA,1,0)&&!C.levelUnlocked(s,GAME_DATA,1,1));
+// 100% perfect rewards (strict per-map binding, no cross-map spoiler)
+s=C.newState();
+let p1=C.finishLevel(s,'m1l1',3,'2026-01-01',0,true,'m1');
+let p1dup=C.finishLevel(s,'m1l1',3,'2026-01-01',0,true,'m1');
+let p2=C.finishLevel(s,'m1l2',3,'2026-01-01',0,true,'m1');
+let p2extra=C.finishLevel(s,'m1l3',3,'2026-01-01',0,true,'m1');
+let p3=C.finishLevel(s,'m4l1',3,'2026-01-01',0,true,'m4');
+let p4=C.finishLevel(s,'m5l1',3,'2026-01-01',0,true,'m5');
+t('100% clear m1 grants chef hat then chef outfit, no dup & no cross-map spoiler',p1.perfectItem==='hat_chef'&&p1dup.perfectItem===null&&p2.perfectItem==='top_chef'&&p2extra.perfectItem===null);
+t('100% clear m4 & m5 grants beret & heart headband',p3.perfectItem==='hat_beret'&&p4.perfectItem==='hat_heart');
+t('10 total perfect rewards exist',C.ALL_PERFECT_POOL.length===10&&C.ALL_PERFECT_POOL.every(id=>!!C.ITEMS[id]));
+document.getElementById('out').textContent=out.join('\n')+'\n\n'+(fail?fail+' FAILED':'ALL PASSED');
+document.title=fail?'FAIL':'PASS';
+</script></body></html>

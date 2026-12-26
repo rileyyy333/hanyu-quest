@@ -1,0 +1,255 @@
+// icons.js — 全套圆润 2px SVG 图标 + 可爱矢量角色 + 8 枚专属徽章 + 4 枚专属称号纹章
+(function (root) {
+  function svg(body, cls, size, vb) {
+    size = size || 22; vb = vb || '0 0 24 24';
+    return '<svg class="ico ' + (cls || '') + '" width="' + size + '" height="' + size + '" viewBox="' + vb + '" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
+  }
+
+  const I = {
+    home: function (s) { return svg('<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5"/><path d="M9.5 21v-6a2.5 2.5 0 0 1 5 0v6"/>', '', s); },
+    map: function (s) { return svg('<path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5V6.5z"/><path d="M9 4v13.5M15 6.5V20"/>', '', s); },
+    user: function (s) { return svg('<circle cx="12" cy="8.5" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/>', '', s); },
+    gift: function (s) { return svg('<rect x="3" y="8" width="18" height="4" rx="1.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/><path d="M12 8v13"/><path d="M12 8H8.5a2 2 0 1 1 0-4C11 4 12 8 12 8z"/><path d="M12 8h3.5a2 2 0 1 0 0-4C13 4 12 8 12 8z"/>', '', s); },
+    volume: function (s) { return svg('<path d="M11 5L6.5 9H3.5A1.5 1.5 0 0 0 2 10.5v3A1.5 1.5 0 0 0 3.5 15h3L11 19V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12"/>', '', s); },
+    volumeOff: function (s) { return svg('<path d="M11 5L6.5 9H3.5A1.5 1.5 0 0 0 2 10.5v3A1.5 1.5 0 0 0 3.5 15h3L11 19V5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>', '', s); },
+    mic: function (s) { return svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21M8.5 21h7"/>', '', s); },
+    eye: function (s) { return svg('<path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>', '', s); },
+    check: function (s) { return svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', '', s); },
+    x: function (s) { return svg('<path d="M6 6l12 12M18 6L6 18"/>', '', s); },
+    lock: function (s) { return svg('<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>', '', s); },
+    star: function (s) { return '<svg class="ico star-on" width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.2.9-4.5 4.3 1.1 6.2L12 17l-5.5 3 1.1-6.2-4.5-4.3 6.2-.9L12 3z"/></svg>'; },
+    starOff: function (s) { return '<svg class="ico star-off" width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.2.9-4.5 4.3 1.1 6.2L12 17l-5.5 3 1.1-6.2-4.5-4.3 6.2-.9L12 3z"/></svg>'; },
+    flame: function (s) { return '<svg class="ico" width="' + (s || 20) + '" height="' + (s || 20) + '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.5 2.5c.4 3.4-2 5.3-3.1 6.8-1 1.3-1.4 2.5-1.4 3.7a4 4 0 0 0 8 0c0-1.6-.8-2.9-1.6-4.1.2 1.4-.4 2.3-1.2 2.6.5-2.6-.1-5.8-.7-9zM12 21a6.5 6.5 0 0 1-6.5-6.5c0-3 1.8-5.3 3.4-7.1C10.5 5.6 11.8 4 12.1 2c2.5 1.8 4.1 4.4 4.4 6.5.9.8 2 2.5 2 5.5A6.5 6.5 0 0 1 12 21z"/></svg>'; },
+    coin: function (s) { return '<svg class="ico" width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#FFD166" stroke="#D99116" stroke-width="2"/><circle cx="12" cy="12" r="5.5" stroke="#D99116" stroke-width="1.6" stroke-dasharray="2 2"/><path d="M12 8.5v7M9.8 10.2h4.4" stroke="#A66500" stroke-width="1.8" stroke-linecap="round"/></svg>'; },
+    sparkle: function (s) { return svg('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>', '', s); },
+    chat: function (s) { return svg('<path d="M4 11.5C4 7.4 7.6 4 12 4s8 3.4 8 7.5-3.6 7.5-8 7.5c-1.2 0-2.4-.3-3.5-.7L4.5 20l1.1-3.3A7.2 7.2 0 0 1 4 11.5z"/><circle cx="9.5" cy="11.5" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="11.5" r="1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="11.5" r="1" fill="currentColor" stroke="none"/>', '', s); },
+    target: function (s) { return svg('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>', '', s); },
+    refresh: function (s) { return svg('<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/>', '', s); },
+    ticket: function (s) { return svg('<path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.2a2 2 0 0 0 0 3.6V16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.2a2 2 0 0 0 0-3.6V8z"/><path d="M9.5 6v12" stroke-dasharray="2.5 2.5"/>', '', s); },
+    award: function (s) { return svg('<circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.8L7 21l5-2.5L17 21l-1.5-7.2"/>', '', s); },
+    book: function (s) { return svg('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/>', '', s); },
+    trash: function (s) { return svg('<path d="M4 7h16"/><path d="M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/><path d="M6.5 7l1 12.5A2 2 0 0 0 9.5 21h5a2 2 0 0 0 2-1.5L17.5 7"/>', '', s); },
+    chevron: function (s) { return svg('<path d="M9 6l6 6-6 6"/>', '', s); },
+    download: function (s) { return svg('<path d="M12 4v11"/><path d="M7.5 11.5L12 16l4.5-4.5"/><path d="M4 19.5h16"/>', '', s); },
+    moon: function (s) { return svg('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', '', s); },
+    sun: function (s) { return svg('<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/>', '', s); },
+    info: function (s) { return svg('<circle cx="12" cy="12" r="9"/><path d="M12 16v-4.5"/><circle cx="12" cy="8.2" r="1" fill="currentColor" stroke="none"/>', '', s); },
+    clock: function (s) { return svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>', '', s); }
+  };
+
+  function starsSvg(n, size) {
+    let out = '<span class="stars-row" aria-label="' + n + ' / 3 sao">';
+    for (let i = 0; i < 3; i++) out += i < n ? I.star(size || 18) : I.starOff(size || 18);
+    return out + '</span>';
+  }
+
+  // 可爱矢量角色纸娃娃（角色 + 服装 + 帽子按角色头型精准适配，避免龙角/熊猫耳/丸子头穿模）
+  function mascot(charId, hatId, topId, size) {
+    size = size || 88;
+    const isBoy = charId === 'char_boy', isGirl = charId === 'char_girl', isDragon = charId === 'char_dragon', isPanda = charId === 'char_panda';
+
+    let body = '<path d="M28 95 C28 74, 72 74, 72 95 Z" fill="#FFB5C5" stroke="#3E2D28" stroke-width="2.6"/>';
+    if (isBoy && !topId) body = '<path d="M28 95 C28 74, 72 74, 72 95 Z" fill="#89C2F5" stroke="#3E2D28" stroke-width="2.6"/><path d="M44 79 L50 86 L56 79" fill="none" stroke="#FFF" stroke-width="2.4" stroke-linecap="round"/>';
+    if (isDragon && !topId) body = '<path d="M28 95 C28 74, 72 74, 72 95 Z" fill="#7ED9A4" stroke="#3E2D28" stroke-width="2.6"/><ellipse cx="50" cy="89" rx="11" ry="7" fill="#FFF3C4"/>';
+    if (isPanda && !topId) body = '<path d="M28 95 C28 74, 72 74, 72 95 Z" fill="#3E2D28" stroke="#3E2D28" stroke-width="2.6"/><ellipse cx="50" cy="90" rx="12" ry="7" fill="#FFFDF8"/>';
+    if (topId === 'top_tang') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#E65265" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M50 75 V95" stroke="#FFD166" stroke-width="2.6"/><circle cx="50" cy="82" r="2.2" fill="#FFD166"/><circle cx="50" cy="89" r="2.2" fill="#FFD166"/>';
+    } else if (topId === 'top_cheong') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#4DA8A9" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M44 76 Q56 79 62 94" fill="none" stroke="#FFF3C4" stroke-width="2.4" stroke-linecap="round"/><circle cx="55" cy="83" r="2" fill="#FFF3C4"/>';
+    } else if (topId === 'top_chef') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M35 80 H65 V95 H35 Z" fill="#FF7F9B" stroke="#3E2D28" stroke-width="2"/><path d="M42 86 H58" stroke="#FFF" stroke-width="2" stroke-linecap="round"/>';
+    } else if (topId === 'top_hanfu') {
+      body = '<path d="M25 95 C25 72, 75 72, 75 95 Z" fill="#FFF4DC" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M38 76 L58 95 M62 76 L46 91" stroke="#5FB894" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M34 89 H66" stroke="#E6A12E" stroke-width="2.4"/>';
+    } else if (topId === 'top_hoodie') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#7ED9B8" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M44 78 V88 M56 78 V88" stroke="#FFFDF8" stroke-width="2.4" stroke-linecap="round"/><circle cx="44" cy="89" r="1.8" fill="#FFD166"/><circle cx="56" cy="89" r="1.8" fill="#FFD166"/>';
+    } else if (topId === 'top_barista') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#FFF3E4" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M34 79 H66 V95 H34 Z" fill="#8C593A" stroke="#3E2D28" stroke-width="2"/>' +
+        '<path d="M50 85c1-1.6 3-1.6 3.5 0 .4 1.5-1.5 3-3.5 4.2-2-1.2-3.9-2.7-3.5-4.2.5-1.6 2.5-1.6 3.5 0z" fill="#FFD166"/>';
+    } else if (topId === 'top_date') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#FF8FAB" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M40 76 L50 83 L60 76" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2" stroke-linejoin="round"/>' +
+        '<circle cx="50" cy="84" r="3" fill="#D44D73"/>';
+    }
+
+    let head = '';
+    const hasHat = !!hatId;
+    if (isBoy) {
+      head = '<circle cx="50" cy="54" r="25" fill="#FFE6D4" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M25 50 C25 27, 75 27, 75 50 C68 41, 58 39, 50 42 C42 39, 32 41, 25 50 Z" fill="#4A352F" stroke="#3E2D28" stroke-width="2.4" stroke-linejoin="round"/>';
+    } else if (isGirl) {
+      // 戴帽时把丸子头略微下移，避开帽檐与耳机
+      const bunY = hasHat ? 45 : 40;
+      head = '<circle cx="22" cy="' + bunY + '" r="8.5" fill="#4A352F" stroke="#3E2D28" stroke-width="2.4"/><circle cx="78" cy="' + bunY + '" r="8.5" fill="#4A352F" stroke="#3E2D28" stroke-width="2.4"/>' +
+        '<circle cx="23" cy="' + (bunY + 3) + '" r="2.8" fill="#FF8FA3"/><circle cx="77" cy="' + (bunY + 3) + '" r="2.8" fill="#FF8FA3"/>' +
+        '<circle cx="50" cy="54" r="25" fill="#FFE6D4" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M26 49 C28 28, 72 28, 74 49 C64 40, 36 40, 26 49 Z" fill="#4A352F" stroke="#3E2D28" stroke-width="2.4"/>';
+    } else if (isDragon) {
+      // 戴帽时小龙角向外微微展开，避免被帽子横切穿模
+      const horns = hasHat
+        ? '<path d="M26 40 L17 29 L33 34 Z" fill="#FFD166" stroke="#3E2D28" stroke-width="2.2" stroke-linejoin="round"/><path d="M74 40 L83 29 L67 34 Z" fill="#FFD166" stroke="#3E2D28" stroke-width="2.2" stroke-linejoin="round"/>'
+        : '<path d="M31 35 L25 22 L39 30 Z" fill="#FFD166" stroke="#3E2D28" stroke-width="2.2" stroke-linejoin="round"/><path d="M69 35 L75 22 L61 30 Z" fill="#FFD166" stroke="#3E2D28" stroke-width="2.2" stroke-linejoin="round"/>';
+      head = horns +
+        '<circle cx="50" cy="54" r="25" fill="#9AE6B4" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<ellipse cx="50" cy="64" rx="14" ry="8" fill="#FFF7D6" opacity=".85"/>';
+    } else {
+      // 戴帽时熊猫圆耳略微外移，自然露出在帽子两侧
+      const ex = hasHat ? 24 : 28, ey = hasHat ? 38 : 34;
+      head = '<circle cx="' + ex + '" cy="' + ey + '" r="8.5" fill="#3E2D28"/><circle cx="' + (100 - ex) + '" cy="' + ey + '" r="8.5" fill="#3E2D28"/>' +
+        '<circle cx="50" cy="54" r="25" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<ellipse cx="39" cy="54" rx="6.5" ry="5.5" transform="rotate(-14 39 54)" fill="#3E2D28"/>' +
+        '<ellipse cx="61" cy="54" rx="6.5" ry="5.5" transform="rotate(14 61 54)" fill="#3E2D28"/>';
+    }
+
+    const eyes = isPanda
+      ? '<circle cx="40" cy="53.5" r="2.2" fill="#FFF"/><circle cx="60" cy="53.5" r="2.2" fill="#FFF"/>'
+      : '<circle cx="40" cy="54" r="3" fill="#3E2D28"/><circle cx="60" cy="54" r="3" fill="#3E2D28"/><circle cx="41" cy="53" r="1" fill="#FFF"/><circle cx="61" cy="53" r="1" fill="#FFF"/>';
+    const face = eyes +
+      '<ellipse cx="33" cy="60" rx="4.2" ry="2.6" fill="#FF9AA2" opacity=".75"/><ellipse cx="67" cy="60" rx="4.2" ry="2.6" fill="#FF9AA2" opacity=".75"/>' +
+      '<path d="M45 62 Q50 67 55 62" fill="none" stroke="#3E2D28" stroke-width="2.3" stroke-linecap="round"/>';
+
+    let hat = '';
+    if (hatId === 'hat_cap') {
+      hat = '<path d="M26 35 C28 18, 72 18, 74 35 Z" fill="#5BA4E6" stroke="#3E2D28" stroke-width="2.4"/>' +
+        '<path d="M23 35 Q50 30 82 37" fill="none" stroke="#3E2D28" stroke-width="3.4" stroke-linecap="round"/>' +
+        '<circle cx="50" cy="21" r="3" fill="#FFD166" stroke="#3E2D28" stroke-width="1.8"/>';
+    } else if (hatId === 'hat_crown') {
+      hat = '<path d="M33 32 L30 15 L42 23 L50 11 L58 23 L70 15 L67 32 Z" fill="#FFD166" stroke="#3E2D28" stroke-width="2.3" stroke-linejoin="round"/>' +
+        '<circle cx="50" cy="24" r="2.6" fill="#FF6B8B"/>';
+    } else if (hatId === 'hat_chef') {
+      hat = '<path d="M30 34 C24 22, 36 14, 42 20 C46 11, 54 11, 58 20 C64 14, 76 22, 70 34 Z" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2.3" stroke-linejoin="round"/>' +
+        '<rect x="31" y="30" width="38" height="6" rx="2.5" fill="#FF7F9B" stroke="#3E2D28" stroke-width="2"/>';
+    } else if (hatId === 'hat_lantern') {
+      hat = '<path d="M28 34 C30 18, 70 18, 72 34 Z" fill="#D94A38" stroke="#3E2D28" stroke-width="2.4"/>' +
+        '<path d="M27 34 Q50 30 73 34" fill="none" stroke="#FFD166" stroke-width="3.4" stroke-linecap="round"/>' +
+        '<circle cx="50" cy="20" r="3.6" fill="#FFD166" stroke="#3E2D28" stroke-width="1.8"/>';
+    } else if (hatId === 'hat_headphones') {
+      hat = '<path d="M23 50 C23 22, 77 22, 77 50" fill="none" stroke="#3E2D28" stroke-width="3.6" stroke-linecap="round"/>' +
+        '<path d="M25 48 C25 24, 75 24, 75 48" fill="none" stroke="#7ED9B8" stroke-width="2" stroke-linecap="round"/>' +
+        '<rect x="18" y="45" width="9" height="16" rx="4.5" fill="#5BA4E6" stroke="#3E2D28" stroke-width="2.2"/>' +
+        '<rect x="73" y="45" width="9" height="16" rx="4.5" fill="#5BA4E6" stroke="#3E2D28" stroke-width="2.2"/>';
+    } else if (hatId === 'hat_beret') {
+      hat = '<ellipse cx="50" cy="27" rx="25" ry="10" transform="rotate(-8 50 27)" fill="#A66E4E" stroke="#3E2D28" stroke-width="2.4"/>' +
+        '<path d="M49 17 L52 12" stroke="#3E2D28" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<path d="M31 33 Q50 29 69 32" fill="none" stroke="#6E442C" stroke-width="2.6" stroke-linecap="round"/>';
+    } else if (hatId === 'hat_heart') {
+      hat = '<path d="M27 40 C30 22, 70 22, 73 40" fill="none" stroke="#FF799F" stroke-width="3.2" stroke-linecap="round"/>' +
+        '<path d="M38 24 L35 16 M62 24 L65 16" stroke="#3E2D28" stroke-width="2"/>' +
+        '<path d="M35 14c1.2-2 3.8-2 4.4 0 .5 2-2 4-4.4 5.4-2.4-1.4-4.9-3.4-4.4-5.4.6-2 3.2-2 4.4 0z" fill="#FF6B93" stroke="#3E2D28" stroke-width="1.6"/>' +
+        '<path d="M65 14c1.2-2 3.8-2 4.4 0 .5 2-2 4-4.4 5.4-2.4-1.4-4.9-3.4-4.4-5.4.6-2 3.2-2 4.4 0z" fill="#FF6B93" stroke="#3E2D28" stroke-width="1.6"/>';
+    }
+
+    return '<svg class="mascot-svg" width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' +
+      '<circle cx="50" cy="54" r="44" fill="var(--primary-soft)"/>' +
+      '<circle cx="20" cy="24" r="3" fill="#FFD166" opacity=".8"/><circle cx="82" cy="28" r="2.2" fill="#FF9EBB" opacity=".8"/>' +
+      body + head + face + hat + '</svg>';
+  }
+
+  // NPC 专属可爱头像（5 张地图各有专属角色）
+  function npcAvatar(mapIdx, size) {
+    size = size || 58;
+    const bg = ['#FFE8EE', '#E8F4FD', '#EDF8F0', '#F5EAE2', '#FFE6F0'][mapIdx] || '#FFF4E6';
+    const hats = [
+      '<path d="M28 36 C24 22, 38 18, 42 24 C46 15, 54 15, 58 24 C62 18, 76 22, 72 36 Z" fill="#FFF" stroke="#3E2D28" stroke-width="2.4"/>',
+      '<circle cx="50" cy="23" r="9" fill="#9E8B84" stroke="#3E2D28" stroke-width="2.3"/><path d="M26 48 C28 28, 72 28, 74 48 C62 40, 38 40, 26 48 Z" fill="#9E8B84" stroke="#3E2D28" stroke-width="2.3"/>',
+      '<path d="M26 52 C26 26, 74 26, 74 52 C64 41, 36 41, 26 52 Z" fill="#6B4C3B" stroke="#3E2D28" stroke-width="2.3"/>',
+      '<path d="M27 42 C28 24, 72 24, 73 42 Z" fill="#7A523B" stroke="#3E2D28" stroke-width="2.3"/><path d="M23 42 Q50 37 78 44" fill="none" stroke="#3E2D28" stroke-width="3" stroke-linecap="round"/>',
+      '<path d="M25 53 C25 25, 75 25, 75 53 C64 41, 36 41, 25 53 Z" fill="#5A3A31" stroke="#3E2D28" stroke-width="2.3"/><path d="M74 24c2-3 6-3 7 0 1 3-3 6-7 9-4-3-8-6-7-9 1-3 5-3 7 0z" fill="#FF6B93" stroke="#3E2D28" stroke-width="1.6"/>'
+    ];
+    return '<svg class="npc-svg" width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' +
+      '<circle cx="50" cy="50" r="46" fill="' + bg + '" stroke="#F0E4D8" stroke-width="2"/>' +
+      '<circle cx="50" cy="56" r="23" fill="#FFE6D4" stroke="#3E2D28" stroke-width="2.5"/>' + (hats[mapIdx] || hats[0]) +
+      '<circle cx="41" cy="56" r="2.8" fill="#3E2D28"/><circle cx="59" cy="56" r="2.8" fill="#3E2D28"/>' +
+      '<ellipse cx="34" cy="61" rx="3.8" ry="2.4" fill="#FF9AA2" opacity=".75"/><ellipse cx="66" cy="61" rx="3.8" ry="2.4" fill="#FF9AA2" opacity=".75"/>' +
+      '<path d="M45 63 Q50 68 55 63" fill="none" stroke="#3E2D28" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  }
+
+  // 地图主题插画徽标（5 张地图：锁定态也展示剪影预览 + 角标锁）
+  function mapArt(mapIdx, locked) {
+    const svgs = [
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#FFE8EE"/><path d="M16 32h32c0 10-7 16-16 16s-16-6-16-16z" fill="#F2799B" stroke="#3E2D28" stroke-width="2.4"/><path d="M22 26c0-4 3-5 3-8M32 25c0-4 3-5 3-8M42 26c0-4 3-5 3-8" fill="none" stroke="#D44D73" stroke-width="2.2" stroke-linecap="round"/><path d="M24 48h16" stroke="#3E2D28" stroke-width="2.6" stroke-linecap="round"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#FFF3D6"/><ellipse cx="32" cy="33" rx="15" ry="13" fill="#FF6B5B" stroke="#3E2D28" stroke-width="2.4"/><path d="M25 20h14M25 46h14M32 14v6M32 46v6" stroke="#3E2D28" stroke-width="2.4" stroke-linecap="round"/><path d="M32 20v26" stroke="#FFD166" stroke-width="2.2"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#E6F5EE"/><path d="M16 29c0-7 7-12 16-12s16 5 16 12-7 12-16 12c-2.5 0-5-.5-7-1.4L18 43l1.8-5.5C17.4 35.8 16 32.6 16 29z" fill="#5BC495" stroke="#3E2D28" stroke-width="2.4"/><circle cx="26" cy="29" r="2.2" fill="#FFF"/><circle cx="32" cy="29" r="2.2" fill="#FFF"/><circle cx="38" cy="29" r="2.2" fill="#FFF"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#F5E6D8"/><path d="M17 28h24v11a10 10 0 0 1-10 10h-4a10 10 0 0 1-10-10V28z" fill="#B57B56" stroke="#3E2D28" stroke-width="2.4"/><path d="M41 31h4a4 4 0 0 1 0 8h-4" fill="none" stroke="#3E2D28" stroke-width="2.4"/><path d="M14 49h30" stroke="#3E2D28" stroke-width="2.4" stroke-linecap="round"/><path d="M24 22c0-3 2-4 2-6M32 22c0-3 2-4 2-6" fill="none" stroke="#8C593A" stroke-width="2.2" stroke-linecap="round"/><path d="M29 35c1.3-2 4-2 4.5 0 .5 2-2 4-4.5 5.5-2.5-1.5-5-3.5-4.5-5.5.5-2 3.2-2 4.5 0z" fill="#FFF4E8"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#FFE3EE"/><path d="M32 47C21 40 16 33 16 26a9 9 0 0 1 16-5.5A9 9 0 0 1 48 26c0 7-5 14-16 21z" fill="#FF799F" stroke="#3E2D28" stroke-width="2.4" stroke-linejoin="round"/><circle cx="24" cy="24" r="2.6" fill="#FFF" opacity=".8"/><path d="M46 16l1.2 3.2L50.5 20.5l-3.3 1.2L46 25l-1.2-3.3-3.3-1.2 3.3-1.3z" fill="#FFD166"/></svg>'
+    ];
+    return '<div class="map-art' + (locked ? ' locked-art' : '') + '">' + (svgs[mapIdx] || svgs[0]) +
+      (locked ? '<span class="lock-pin" aria-hidden="true">' + I.lock(12) + '</span>' : '') + '</div>';
+  }
+
+  // 8 枚专属可爱收集徽章 SVG
+  function badgeArt(id, size) {
+    size = size || 46;
+    const map = {
+      b1: ['#E8F7EE', '#63C79A', '<path d="M32 44V30"/><path d="M32 32c-8 0-11-5-11-11 7 0 11 3 11 11z" fill="#63C79A"/><path d="M32 35c7 0 10-4 10-9-6 0-10 3-10 9z" fill="#9AE6B4"/>'],
+      b3: ['#FFEAEF', '#F2799B', '<path d="M32 17c5 7 11 12 11 20a11 11 0 0 1-22 0c0-6 4-11 7-15 0 4 2 6 4 6 0-4 0-7 0-11z" fill="#FF85A1"/>'],
+      b7: ['#FFF5D6', '#F5B041', '<path d="M32 16l4.6 9.5 10.4 1.5-7.5 7.3 1.8 10.3L32 39.7 22.7 44.6l1.8-10.3-7.5-7.3 10.4-1.5z" fill="#FFD166"/>'],
+      b15: ['#EAF3FC', '#5BA4E6', '<path d="M39 41a13 13 0 1 1-9-23 10 10 0 0 0 9 23z" fill="#89C2F5"/><circle cx="40" cy="23" r="3" fill="#FFD166"/>'],
+      b30: ['#FFF2D6', '#E6A12E', '<path d="M22 20h20v11a10 10 0 0 1-20 0V20z" fill="#FFD166"/><path d="M22 23h-5v4a5 5 0 0 0 5 5M42 23h5v4a5 5 0 0 1-5 5" fill="none"/><path d="M32 41v6M25 47h14"/>'],
+      b90: ['#ECEBFF', '#8C7AE6', '<path d="M22 22h20l6 9-16 17-16-17 6-9z" fill="#B8B2FF"/><path d="M16 31h32M27 22l5 26 5-26" fill="none"/>'],
+      b180: ['#FFEAF3', '#D44D73', '<circle cx="32" cy="32" r="14" fill="#FFA6C1"/><path d="M32 21l2.8 7.5L42 31l-7.2 2.5L32 41l-2.8-7.5L22 31l7.2-2.5z" fill="#FFF7FA"/>'],
+      b365: ['#FFF3C4', '#D99116', '<path d="M18 42l-2-18 10 8 6-14 6 14 10-8-2 18z" fill="#FFD166"/><circle cx="32" cy="34" r="3.5" fill="#E84C6F"/>']
+    };
+    const c = map[id] || map.b1;
+    return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true">' +
+      '<circle cx="32" cy="32" r="28" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="2.6"/>' +
+      '<g stroke="#3E2D28" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + c[2] + '</g></svg>';
+  }
+
+  // 4 枚专属称号纹章 SVG
+  function titleArt(id, size) {
+    size = size || 44;
+    const map = {
+      t3: ['#FFE8EE', '#E85D7F', '<path d="M14 26h36l-4 14H18z" fill="#FF8FA8"/><path d="M32 16c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z" fill="#FFD166"/>'],
+      t15: ['#E8F3FC', '#4A8BD1', '<path d="M32 14l14 6v12c0 9-6 15-14 18-8-3-14-9-14-18V20l14-6z" fill="#89C2F5"/><path d="M32 22v18M24 30h16" stroke="#FFF"/>'],
+      t90: ['#E6F7EE', '#2F9E6D', '<circle cx="32" cy="32" r="15" fill="#7ED9A4"/><path d="M38 26l-4 9-9 4 4-9 9-4z" fill="#FFD166"/>'],
+      t365: ['#FFF3C4', '#D99116', '<path d="M16 42l-2-16 10 7 8-15 8 15 10-7-2 16z" fill="#FFD166"/><path d="M20 46h24" stroke="#D99116" stroke-width="3"/>']
+    };
+    const c = map[id] || map.t3;
+    return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true">' +
+      '<rect x="6" y="6" width="52" height="52" rx="18" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="2.4"/>' +
+      '<g stroke="#3E2D28" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + c[2] + '</g></svg>';
+  }
+
+  // 电子证书专属小图
+  function certArt(id, size) {
+    size = size || 40;
+    const gold = id === 'c365';
+    return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true">' +
+      '<rect x="10" y="14" width="44" height="36" rx="8" fill="' + (gold ? '#FFF3C4' : '#FFEBF1') + '" stroke="' + (gold ? '#D99116' : '#D44D73') + '" stroke-width="2.6"/>' +
+      '<path d="M18 25h20M18 32h14" stroke="#3E2D28" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<circle cx="42" cy="37" r="6" fill="#FFD166" stroke="#3E2D28" stroke-width="2"/></svg>';
+  }
+
+  // 统一道具美术分发（按传入 size 渲染，不再强制放大撑破里程碑芯片）
+  function itemArt(id, size) {
+    size = size || 46;
+    if (id.indexOf('char_') === 0) return mascot(id, null, null, size);
+    if (id.indexOf('b') === 0) return badgeArt(id, size);
+    if (id.indexOf('t') === 0 && id.indexOf('top_') !== 0) return titleArt(id, size);
+    if (id.indexOf('c') === 0) return certArt(id, size);
+    if (id === 'hat_cap') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 40 C14 18, 50 18, 52 40 Z" fill="#5BA4E6" stroke="#3E2D28" stroke-width="2.8"/><path d="M8 40 Q32 34 58 42" fill="none" stroke="#3E2D28" stroke-width="3.6" stroke-linecap="round"/><circle cx="32" cy="20" r="3.5" fill="#FFD166" stroke="#3E2D28" stroke-width="2"/></svg>';
+    if (id === 'hat_crown') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 44 L10 20 L24 31 L32 14 L40 31 L54 20 L50 44 Z" fill="#FFD166" stroke="#3E2D28" stroke-width="2.8" stroke-linejoin="round"/><circle cx="32" cy="33" r="3.5" fill="#FF6B8B"/></svg>';
+    if (id === 'hat_chef') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M16 42 C10 28, 22 18, 28 24 C32 13, 38 13, 42 24 C48 18, 56 28, 48 42 Z" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2.6" stroke-linejoin="round"/><rect x="17" y="38" width="30" height="8" rx="3" fill="#FF7F9B" stroke="#3E2D28" stroke-width="2.4"/></svg>';
+    if (id === 'hat_lantern') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 42 C14 22, 50 22, 52 42 Z" fill="#D94A38" stroke="#3E2D28" stroke-width="2.8"/><path d="M11 42 Q32 37 53 42" fill="none" stroke="#FFD166" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="23" r="4.2" fill="#FFD166" stroke="#3E2D28" stroke-width="2"/></svg>';
+    if (id === 'hat_headphones') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 38 C14 14, 50 14, 50 38" fill="none" stroke="#3E2D28" stroke-width="4" stroke-linecap="round"/><path d="M16 37 C16 17, 48 17, 48 37" fill="none" stroke="#7ED9B8" stroke-width="2" stroke-linecap="round"/><rect x="9" y="32" width="10" height="18" rx="5" fill="#5BA4E6" stroke="#3E2D28" stroke-width="2.4"/><rect x="45" y="32" width="10" height="18" rx="5" fill="#5BA4E6" stroke="#3E2D28" stroke-width="2.4"/></svg>';
+    if (id === 'hat_beret') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="34" rx="23" ry="11" transform="rotate(-9 32 34)" fill="#A66E4E" stroke="#3E2D28" stroke-width="2.8"/><path d="M31 22 L35 16" stroke="#3E2D28" stroke-width="3" stroke-linecap="round"/><path d="M16 42 Q32 38 48 41" fill="none" stroke="#6E442C" stroke-width="3" stroke-linecap="round"/></svg>';
+    if (id === 'hat_heart') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 48 C16 26, 48 26, 50 48" fill="none" stroke="#FF799F" stroke-width="3.6" stroke-linecap="round"/><path d="M23 30 L20 22 M41 30 L44 22" stroke="#3E2D28" stroke-width="2.4"/><path d="M20 18c1.5-2.5 5-2.5 5.8 0 .7 2.5-2.5 5-5.8 6.8-3.3-1.8-6.5-4.3-5.8-6.8.8-2.5 4.3-2.5 5.8 0z" fill="#FF6B93" stroke="#3E2D28" stroke-width="2"/><path d="M44 18c1.5-2.5 5-2.5 5.8 0 .7 2.5-2.5 5-5.8 6.8-3.3-1.8-6.5-4.3-5.8-6.8.8-2.5 4.3-2.5 5.8 0z" fill="#FF6B93" stroke="#3E2D28" stroke-width="2"/></svg>';
+    if (id === 'top_tang') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#E65265" stroke="#3E2D28" stroke-width="2.8"/><path d="M32 24 V52" stroke="#FFD166" stroke-width="2.8"/><circle cx="32" cy="34" r="2.5" fill="#FFD166"/><circle cx="32" cy="43" r="2.5" fill="#FFD166"/></svg>';
+    if (id === 'top_cheong') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#4DA8A9" stroke="#3E2D28" stroke-width="2.8"/><path d="M26 26 Q38 30 44 50" fill="none" stroke="#FFF3C4" stroke-width="2.6" stroke-linecap="round"/></svg>';
+    if (id === 'top_chef') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2.8"/><rect x="21" y="31" width="22" height="21" rx="2" fill="#FF7F9B" stroke="#3E2D28" stroke-width="2.2"/><path d="M26 40 H38" stroke="#FFF" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    if (id === 'top_hanfu') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M13 52 C13 21, 51 21, 51 52 Z" fill="#FFF4DC" stroke="#3E2D28" stroke-width="2.8"/><path d="M24 25 L39 51 M40 25 L29 44" stroke="#5FB894" stroke-width="4.2" stroke-linecap="round"/><path d="M19 45 H45" stroke="#E6A12E" stroke-width="2.8"/></svg>';
+    if (id === 'top_hoodie') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#7ED9B8" stroke="#3E2D28" stroke-width="2.8"/><path d="M26 28 V42 M38 28 V42" stroke="#FFFDF8" stroke-width="2.8" stroke-linecap="round"/><circle cx="26" cy="43" r="2.4" fill="#FFD166"/><circle cx="38" cy="43" r="2.4" fill="#FFD166"/></svg>';
+    if (id === 'top_barista') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#FFF3E4" stroke="#3E2D28" stroke-width="2.8"/><rect x="20" y="30" width="24" height="22" rx="2" fill="#8C593A" stroke="#3E2D28" stroke-width="2.2"/><path d="M32 37c1.3-2 4-2 4.5 0 .5 2-2 4-4.5 5.5-2.5-1.5-5-3.5-4.5-5.5.5-2 3.2-2 4.5 0z" fill="#FFD166"/></svg>';
+    if (id === 'top_date') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#FF8FAB" stroke="#3E2D28" stroke-width="2.8"/><path d="M23 26 L32 35 L41 26" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2.2" stroke-linejoin="round"/><circle cx="32" cy="36" r="3.8" fill="#D44D73"/></svg>';
+    return I.award(size * 0.65);
+  }
+
+  root.Icons = { I: I, starsSvg: starsSvg, mascot: mascot, npcAvatar: npcAvatar, mapArt: mapArt, badgeArt: badgeArt, titleArt: titleArt, certArt: certArt, itemArt: itemArt };
+})(typeof window !== 'undefined' ? window : this);
