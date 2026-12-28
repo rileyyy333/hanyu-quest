@@ -35,6 +35,26 @@
   }
   applyTheme(theme, palette);
 
+  // 关卡/模拟考中途防误刷新丢失进度
+  if (typeof window !== 'undefined') {
+    window.addEventListener('beforeunload', function (e) {
+      if ((screen === 'mockRun' && mockRun) || (screen === 'level' && run && run.i > 0)) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+  }
+
+  function micErrorMsg(err) {
+    const inApp = Sp.inAppBrowser && Sp.inAppBrowser();
+    if (err === 'not-allowed') return 'Trình duyệt chưa cấp quyền micro. Hãy bấm biểu tượng ổ khóa trên thanh địa chỉ để cho phép Micro, hoặc dùng nút “Tự đọc”. · 请在浏览器地址栏允许麦克风权限。';
+    if (err === 'audio-capture') return 'Không tìm thấy micro trên thiết bị. Bạn hãy dùng nút “Không có micro — Tự đọc” bên dưới nhé. · 未检测到麦克风。';
+    if (err === 'network') return 'Nhận dạng giọng nói cần kết nối mạng ổn định. Hãy kiểm tra Wi-Fi/4G rồi thử lại. · 语音识别需要联网。';
+    if (err === 'service-not-allowed') return (inApp ? 'Trình duyệt trong ' + inApp + ' chặn micro. Hãy bấm góc phải → “Mở bằng Chrome/Safari”!' : 'Trình duyệt hiện không cho phép nhận dạng giọng nói. Hãy mở bằng Chrome/Safari hoặc dùng nút “Tự đọc”.');
+    if (err === 'timeout') return 'Hết thời gian nghe, bạn hãy bấm nói lại nhé · 录音超时，请重试。';
+    return 'Không nhận dạng được giọng nói. Hãy đọc to rõ hơn hoặc dùng nút “Tự đọc” bên dưới nhé.';
+  }
+
   // 15 分钟护眼休息温和提醒（仅在前台活跃学习时累计分钟，切后台 >= 2 分钟自动重置）
   let activeMins = 0, hiddenAt = 0;
   if (typeof document !== 'undefined') {
@@ -270,22 +290,24 @@
     renderNav(false);
     const starters = ['char_nhu', 'char_girl', 'char_boy'];
     const nameVal = typeof draftName === 'string' ? draftName : '';
-    $app.innerHTML = '<div class="card hero" style="text-align:center;padding:24px 18px">' +
+    $app.innerHTML = '<div class="section-head"><span class="badge-tag">HSK 3–4 · <span lang="zh-Hans">实战进阶</span></span>' + themeBtnHtml() + '</div>' +
+      '<div class="card hero" style="text-align:center;padding:22px 18px">' +
       '<div style="margin-bottom:8px">' + avatar(112, 'celebrate') + '</div>' +
-      '<span class="badge-tag">HSK 3–4 · Nghe &amp; Nói</span>' +
+      '<span class="badge-tag">HSK 3–4 + Thực tế · Nghe, Nói &amp; Gõ Pinyin</span>' +
       '<h1 style="margin-top:10px">Hán Ngữ Phiêu Lưu</h1>' +
       '<p class="muted" style="margin-top:4px"><span lang="zh-Hans">汉语冒险</span> · Học tiếng Trung qua hành trình vui nhộn</p>' +
-      '<p style="margin-top:12px;font-size:14.5px">20 chặng phiêu lưu HSK 3–4: ẩm thực, phố cổ, cà phê, du lịch, công sở, học đường, tài chính, thể thao, lễ hội, công nghệ &amp; ước mơ!</p>' +
+      '<p style="margin-top:12px;font-size:14.5px">20 chặng phiêu lưu HSK 3–4 &amp; giao tiếp thực tế: ẩm thực, phố cổ, cà phê, du lịch, công sở, học đường, tài chính, thể thao, lễ hội, công nghệ &amp; ước mơ!</p>' +
       '<div style="text-align:left;font-weight:800;font-size:14px;margin-top:14px">Chọn nhân vật đồng hành · <span class="nowrap" lang="zh-Hans">选择初始角色</span></div>' +
       '<div class="starter-grid">' + starters.map(function (id) {
         const it = C.ITEMS[id];
         return '<button type="button" class="starter-btn ' + (S.char === id ? 'on' : '') + '" aria-pressed="' + (S.char === id ? 'true' : 'false') + '" data-pick-char="' + id + '">' +
-          Ic.itemArt(id, 42) + '<span lang="zh-Hans">' + esc(it.zh) + '</span><small>' + esc(id === 'char_nhu' ? 'Đặc biệt' : it.vi) + '</small></button>';
+          Ic.itemArt(id, 42) + '<span lang="zh-Hans">' + esc(it.zh) + '</span><small>' + esc(id === 'char_nhu' ? 'Bé Như · Đặc biệt' : it.vi) + '</small></button>';
       }).join('') + '</div>' +
       '<label for="nm" style="display:block;text-align:left;font-weight:800;font-size:14px;margin-top:14px">Tên của bạn · <span lang="zh-Hans">你的名字</span></label>' +
       '<input id="nm" class="input" maxlength="24" placeholder="Nhập tên của bạn…" value="' + esc(nameVal) + '">' +
       '<button type="button" class="btn" id="go">' + I.map(19) + ' Bắt đầu từ đầu · <span lang="zh-Hans">从头开始</span></button>' +
       '<button type="button" class="btn alt" id="test">' + I.target(19) + ' Thi thử HSK 3–4 · <span lang="zh-Hans">模拟考</span></button></div>';
+    bindThemeBtn();
     if (Chibi) Chibi.mountAll($app);
     $app.querySelectorAll('[data-pick-char]').forEach(function (b) {
       b.onclick = function () {
@@ -318,7 +340,14 @@
 
   function renderMockLobby() {
     renderNav(false);
-    const best = Mock.loadBest();
+    const rawBest = Mock.loadBest();
+    const sBest = (S && S.mockBest) || {};
+    const best = {
+      hsk3: Math.max(typeof rawBest.hsk3 === 'number' ? rawBest.hsk3 : -1, typeof sBest.hsk3 === 'number' ? sBest.hsk3 : -1),
+      hsk4: Math.max(typeof rawBest.hsk4 === 'number' ? rawBest.hsk4 : -1, typeof sBest.hsk4 === 'number' ? sBest.hsk4 : -1)
+    };
+    if (best.hsk3 < 0) delete best.hsk3;
+    if (best.hsk4 < 0) delete best.hsk4;
     const hist = Mock.loadHistory();
     const list = [Mock.EXAMS.hsk3, Mock.EXAMS.hsk4];
     let h = '<div class="section-head mock-lobby-head"><div class="row grow" style="gap:10px">' +
@@ -374,6 +403,7 @@
       i: 0,
       answers: ex.questions.map(function (q) { return q.kind === 'order' ? [] : null; }),
       scriptOpen: {},
+      playCounts: {},
       secLeft: ex.mins * 60,
       result: null
     };
@@ -439,7 +469,10 @@
     const total = ex.questions.length;
     const secName = { listen: '听力 · Nghe', read: '阅读 · Đọc', write: '书写 · Viết' };
     const showPinyin = !!mockRun.practice;
-    const allowScript = !!mockRun.practice || !Sp.hasVoice();
+    const allowScript = !!mockRun.practice;
+    const noVoiceInRealExam = !mockRun.practice && !Sp.hasVoice();
+    const playsUsed = (mockRun.playCounts && mockRun.playCounts[mockRun.i]) || 0;
+    const playsLeft = mockRun.practice ? 99 : Math.max(0, 2 - playsUsed);
     const scriptShown = allowScript && !!mockRun.scriptOpen[mockRun.i];
     const secFirst = {
       listen: Math.max(0, ex.questions.findIndex(function (x) { return x.sec === 'listen'; })),
@@ -467,9 +500,11 @@
     h += '<div class="card"><div class="row between"><span class="badge-tag">' + secName[q.sec] + '</span><small>Câu ' + (mockRun.i + 1) + '/' + total + '</small></div>';
 
     if (q.sec === 'listen') {
-      h += '<button type="button" class="audio-circle" id="msp" aria-label="Nghe đề bài">' + I.volume(32) + '</button>' +
+      h += '<button type="button" class="audio-circle" id="msp" aria-label="Nghe đề bài"' + (playsLeft <= 0 ? ' disabled' : '') + '>' + I.volume(32) + '</button>' +
+        (!mockRun.practice ? '<div style="text-align:center;margin-bottom:6px"><small>Thi thật: còn <b>' + playsLeft + '/2</b> lượt nghe · 正式考场每题限听2遍</small></div>' : '') +
+        (noVoiceInRealExam ? '<div class="warn" style="margin:6px 0">' + I.info(16) + '<span>Thiết bị chưa có giọng đọc tiếng Trung. Bạn có thể chuyển sang chế độ <b>Luyện tập</b> ở sảnh thi để xem lời thoại.</span></div>' : '') +
         '<div class="listen-tools">' +
-        '<button type="button" class="btn ghost small" id="mslow">' + I.volume(15) + ' 0.75x <span lang="zh-Hans">慢速</span></button>' +
+        '<button type="button" class="btn ghost small" id="mslow"' + (playsLeft <= 0 ? ' disabled' : '') + '>' + I.volume(15) + ' 0.75x <span lang="zh-Hans">慢速</span></button>' +
         (allowScript ? '<button type="button" class="btn ghost small" id="mscript" aria-expanded="' + (scriptShown ? 'true' : 'false') + '" aria-controls="mscriptBox">' + I.eye(16) + (scriptShown ? ' Ẩn lời thoại · 隐藏' : ' Xem lời thoại · 原文') + '</button>' : '') + '</div>' +
         (allowScript ? '<div id="mscriptBox" class="' + (scriptShown ? '' : 'hidden ') + 'passage-box" lang="zh-Hans" style="text-align:left;margin-top:8px">' + esc(q.audio) + '</div>' : '');
       if (q.kind === 'tf') {
@@ -501,9 +536,11 @@
         '<div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">' +
         q.shuffled.map(function (w, idx) {
           const used = ans.indexOf(idx) >= 0;
-          return '<button type="button" class="word-chip ' + (used ? 'used' : '') + '" lang="zh-Hans" data-pick="' + idx + '"' + (used ? ' disabled' : '') + '>' + esc(w) + '</button>';
+          const dupCount = q.shuffled.filter(function (x) { return x === w; }).length;
+          const dupOrd = dupCount > 1 ? ' (' + (q.shuffled.slice(0, idx + 1).filter(function (x) { return x === w; }).length) + ')' : '';
+          return '<button type="button" class="word-chip ' + (used ? 'used' : '') + '" lang="zh-Hans" aria-label="' + esc(w) + dupOrd + '" data-pick="' + idx + '"' + (used ? ' disabled' : '') + '>' + esc(w) + '</button>';
         }).join('') + '</div>' +
-        (ans.length ? '<button type="button" class="btn ghost small" id="mClear">' + I.refresh(15) + ' Xếp lại · 重排</button>' : '');
+        (ans.length ? '<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost small" id="mListenSent">' + I.volume(15) + ' Nghe câu · 听这句</button><button type="button" class="btn ghost small" id="mClear">' + I.refresh(15) + ' Xếp lại · 重排</button></div>' : '');
     }
     h += '</div>';
 
@@ -546,9 +583,24 @@
     });
 
     if (q.sec === 'listen') {
-      document.getElementById('msp').onclick = function () { playMockAudio(q, 0.88); };
-      document.getElementById('mslow').onclick = function () { playMockAudio(q, 0.72); };
-      if (opts.autoPlay) playMockAudio(q, 0.88);
+      const tryPlay = function (rate) {
+        if (!mockRun.practice) {
+          const used = (mockRun.playCounts[mockRun.i] || 0);
+          if (used >= 2) { toast('Thi thật mỗi câu chỉ nghe tối đa 2 lần · 正式考场每题限听2遍'); return; }
+          mockRun.playCounts[mockRun.i] = used + 1;
+          playMockAudio(q, rate);
+          if (mockRun.playCounts[mockRun.i] >= 2) {
+            const b1 = document.getElementById('msp'), b2 = document.getElementById('mslow');
+            if (b1) b1.disabled = true;
+            if (b2) b2.disabled = true;
+          }
+          return;
+        }
+        playMockAudio(q, rate);
+      };
+      document.getElementById('msp').onclick = function () { tryPlay(0.88); };
+      document.getElementById('mslow').onclick = function () { tryPlay(0.72); };
+      if (opts.autoPlay && playsLeft > 0) tryPlay(0.88);
       const msb = document.getElementById('mscript');
       if (msb) msb.onclick = function () {
         const shown = !document.getElementById('mscriptBox').classList.toggle('hidden');
@@ -589,6 +641,11 @@
       });
       const clr = document.getElementById('mClear');
       if (clr) clr.onclick = function () { Sfx.tap(); mockRun.answers[mockRun.i] = []; renderMockRun({ autoPlay: false, scrollTop: false, restoreFocus: '[data-pick]:not(:disabled)' }); };
+      const ls = document.getElementById('mListenSent');
+      if (ls) ls.onclick = function () {
+        const sent = mockRun.answers[mockRun.i].map(function (wIdx) { return q.shuffled[wIdx]; }).join('');
+        if (sent) Sp.speak(sent, 0.86);
+      };
     }
     const prev = document.getElementById('mPrev');
     if (prev) prev.onclick = function () { goMockQuestion(mockRun.i - 1); };
@@ -622,6 +679,8 @@
     mockRun.result = res;
     mockRun.timeout = !!timeout;
     Mock.saveBest(ex.id, res.total);
+    if (!S.mockBest || typeof S.mockBest !== 'object') S.mockBest = {};
+    if (typeof S.mockBest[ex.id] !== 'number' || res.total > S.mockBest[ex.id]) S.mockBest[ex.id] = res.total;
     Mock.pushHistory(ex.id, res.total, today());
     const reward = C.recordMockCheckin(S, res.total, today());
     mockRun.reward = reward;
@@ -769,6 +828,7 @@
         shownVocab.map(function (w, i) {
           return '<button type="button" class="word-row" data-say-v="' + i + '">' +
             '<div class="grow"><div class="word-zh" lang="zh-Hans">' + esc(w.zh) + ' <small style="font-weight:700;color:var(--primary)">' + esc(w.py) + '</small></div>' +
+            (w.hv ? '<div style="font-size:12px;color:var(--secondary);font-weight:700">Hán-Việt: ' + esc(w.hv) + '</div>' : '') +
             '<div class="word-vi">' + esc(w.vi) + ' · ' + esc(w.mapVi) + '</div></div>' +
             '<span style="color:var(--primary)">' + I.volume(20) + '</span></button>';
         }).join('') + '</div>';
@@ -806,6 +866,8 @@
     const nextM = C.MILESTONES.find(function (m) { return m > st; });
     const done = S.last === today();
     let warn = '';
+    const inApp = Sp.inAppBrowser && Sp.inAppBrowser();
+    if (inApp) warn += '<div class="warn">' + I.info(18) + '<div class="grow"><span>Bạn đang mở bằng trình duyệt trong <b>' + esc(inApp) + '</b>. Hãy bấm góc phải → <b>Mở bằng Chrome / Safari</b> để dùng giọng nói &amp; lưu tiến độ ổn định nhé!</span><div style="margin-top:6px"><button type="button" class="btn ghost small" id="copyUrlBtn">Sao chép link · 复制链接</button></div></div></div>';
     if (!storageOk) warn += '<div class="warn">' + I.info(18) + '<span>Trình duyệt đang ở chế độ riêng tư — tiến độ sẽ không lưu sau khi đóng tab. Hãy dùng nút Sao lưu trong mục Nhân vật.</span></div>';
     if (!Sp.hasSTT) warn += '<div class="warn">' + I.info(18) + '<span>Trình duyệt chưa hỗ trợ chấm điểm giọng nói. Hãy dùng <b>Chrome/Edge</b>, hoặc bấm “Không có micro — Tự đọc”.</span></div>';
     if (Sp.hasTTS && !Sp.hasVoice()) warn += '<div class="warn">' + I.info(18) + '<span>Máy chưa có giọng đọc tiếng Trung (Mandarin). Khi nghe sẽ có nút hiện chữ Hán để bạn vẫn chơi được.</span></div>';
@@ -835,6 +897,12 @@
     if (Chibi) Chibi.mountAll($app);
     document.getElementById('homeTest').onclick = openMockLobby;
     document.getElementById('homeReview').onclick = function () { Sp.stop(); screen = 'review'; render(); };
+    const copyUrlBtn = document.getElementById('copyUrlBtn');
+    if (copyUrlBtn) copyUrlBtn.onclick = function () {
+      const url = window.location.href;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { toast('Đã sao chép link! · 已复制链接'); }).catch(function () { toast(url); });
+      else toast(url);
+    };
   }
 
   // ---------- Bản đồ (10地图支持“继续当前关” + 已全通地图自动折叠) ----------
@@ -868,8 +936,9 @@
       const allCleared = cleared === m.levels.length;
       const isCollapsed = open && (collapsedMaps[mi] !== undefined ? collapsedMaps[mi] : allCleared);
       const prevMap = mi > 0 ? DATA.maps[mi - 1] : null;
+      const extraNote = m.id === 'm5' ? ' · 16+' : (mi >= 11 ? ' · 进阶' : '');
       const bannerInner = Ic.mapArt(mi, !open) +
-        '<div class="grow"><div class="row between" style="flex-wrap:wrap;gap:4px"><span class="map-tag">Chặng ' + (mi + 1) + ' · ' + esc(m.tag || 'HSK 3–4') + '</span>' +
+        '<div class="grow"><div class="row between" style="flex-wrap:wrap;gap:4px"><span class="map-tag">Chặng ' + (mi + 1) + ' · ' + esc(m.tag || 'HSK 3–4') + extraNote + '</span>' +
         (open ? '<span class="pill" style="padding:2px 9px;font-size:12px">' + cleared + '/' + m.levels.length + (allCleared ? ' ' + I.check(12) : '') + '</span>' : '<span class="pill" style="padding:2px 8px;font-size:11.5px">' + I.lock(12) + ' Khóa</span>') + '</div>' +
         '<h2 style="margin-top:3px;font-size:16.5px"><span lang="zh-Hans">' + esc(m.zh) + '</span> · ' + esc(m.vi) + '</h2>' +
         (open ? '<div class="bar" style="height:6px;margin-top:6px"><i style="width:' + (cleared / m.levels.length * 100) + '%"></i></div>' : '<small>Hoàn thành <span lang="zh-Hans">' + esc(prevMap.zh) + '</span> (' + esc(prevMap.vi) + ') để mở khóa</small>') + '</div>';
@@ -1142,7 +1211,7 @@
     if (rstB) rstB.onclick = function () {
       modal('Đặt lại tiến độ · 重置存档', '<p>Bạn có chắc muốn xóa toàn bộ tiến độ và chơi lại từ đầu?<br><small>确定清除全部进度并重新开始吗？</small></p>', [
         { text: 'Hủy · 取消', cls: 'ghost' },
-        { text: 'Xóa · 重置', fn: function () { S = C.Store.reset(); Mock.clearBest(); run = null; mockRun = null; screen = 'home'; tab = 'home'; render(); } }
+        { text: 'Xóa · 重置', fn: function () { S = C.Store.reset(); Mock.clearBest(); applyTheme('light', 'strawberry'); run = null; mockRun = null; screen = 'home'; tab = 'home'; render(); } }
       ]);
     };
   }
@@ -1183,7 +1252,7 @@
       // 学习简报（家长与学生直观查看学习成效）
       '<div class="card"><h2 style="margin-bottom:8px">Báo cáo học tập · <span lang="zh-Hans">学习简报</span></h2>' +
       '<div class="score-grid">' +
-      '<div class="score-cell"><small>Màn đã qua</small><b>' + Object.keys(S.stars || {}).length + '/' + D.maps.reduce(function (a, m) { return a + m.levels.length; }, 0) + '</b><small>' + totalStars + ' sao</small></div>' +
+      '<div class="score-cell"><small>Màn đã qua</small><b>' + Object.keys(S.stars || {}).length + '/' + DATA.maps.reduce(function (a, m) { return a + m.levels.length; }, 0) + '</b><small>' + totalStars + ' sao</small></div>' +
       '<div class="score-cell"><small>Lần luyện nói</small><b>' + (stats.spoken || 0) + '</b><small>lượt đọc</small></div>' +
       '<div class="score-cell"><small>Đề HSK đã thi</small><b>' + (stats.exams || 0) + '</b><small>bài thi</small></div></div></div>';
 
@@ -1329,6 +1398,12 @@
       shuffle(items).forEach(function (it) { steps.push({ t: 'speak', it: it }); });
     }
     shuffle(items).slice(0, 2).forEach(function (it) { steps.push({ t: 'read', it: it, opts: shuffle([it].concat(others(it, 'zh', 3))) }); });
+    // 听写拼音输入题（补齐"写"的能力：从本关挑1个高频短句/关键词让学习者拼写拼音）
+    const vocabLv = DATA.maps[mi].levels.find(function (l) { return l.type === 'vocab'; });
+    if (vocabLv && vocabLv.words && vocabLv.words.length) {
+      const wPick = vocabLv.words[(li * 2) % vocabLv.words.length];
+      steps.push({ t: 'dictpy', it: { zh: wPick.zh, py: wPick.py, vi: wPick.vi, hv: wPick.hv || '' } });
+    }
     run = { mi: mi, li: li, lv: lv, items: items, steps: steps, retries: [], inRetry: false, i: 0, ok: 0, speakStars: 0, total: steps.length - 1, combo: 0, maxCombo: 0 };
     screen = 'level'; render();
   }
@@ -1403,6 +1478,7 @@
         (prevStars ? '<span class="pill" style="font-size:12px">' + I.check(13) + ' Đã học (' + prevStars + '★)</span>' : '<small>Nghe &amp; đọc theo · 跟读</small>') + '</div>' +
         '<div class="vocab-zh" lang="zh-Hans">' + esc(w.zh) + '</div>' +
         '<div class="vocab-py">' + esc(w.py) + '</div>' +
+        (w.hv ? '<div style="margin:4px 0"><span class="pill" style="font-size:12px">Hán-Việt: <b>' + esc(w.hv) + '</b></span></div>' : '') +
         '<div class="vocab-vi">' + esc(w.vi) + '</div>' +
         '<div class="vocab-audio-row">' +
         '<button type="button" class="audio-circle" id="sp" aria-label="Nghe phát âm từ">' + I.volume(32) + '</button>' +
@@ -1437,7 +1513,7 @@
         '<div class="opts ' + (st.kind === 'vi' ? 'single' : '') + '">' + st.opts.map(function (o, i) {
           return st.kind === 'vi'
             ? '<button type="button" class="opt" data-o="' + i + '"><span class="opt-key">' + LETTERS[i] + '</span><span class="grow">' + esc(o.vi) + '</span></button>'
-            : '<button type="button" class="opt pic" data-o="' + i + '" aria-label="' + esc(o.vi) + '"><span class="opt-key">' + LETTERS[i] + '</span><span class="opt-pic-em" aria-hidden="true">' + esc(o.em) + '</span><span class="opt-pic-lbl">' + esc(o.vi) + '</span></button>';
+            : '<button type="button" class="opt pic" data-o="' + i + '" aria-label="Lựa chọn ' + LETTERS[i] + '"><span class="opt-key">' + LETTERS[i] + '</span><span class="opt-pic-em" aria-hidden="true">' + esc(o.em) + '</span><span class="opt-pic-lbl">' + esc(o.vi) + '</span></button>';
         }).join('') + '</div><div id="fb" aria-live="polite"></div></div>';
     } else if (st.t === 'speak') {
       h += '<div class="card"><div class="section-title">' + I.mic(20) + '<h2>Nói theo · <span lang="zh-Hans">跟我说</span></h2></div>' +
@@ -1453,6 +1529,17 @@
       h += '<div class="card"><div class="section-title">' + I.book(20) + '<h2>Pinyin → Chữ Hán · <span lang="zh-Hans">拼音选汉字</span></h2></div>' +
         '<div class="py" style="font-size:19px;margin:12px 0 4px">' + esc(st.it.py) + '</div><div class="vi">' + esc(st.it.vi) + '</div>' +
         '<div class="opts single">' + st.opts.map(function (o, i) { return '<button type="button" class="opt zh" data-o="' + i + '"><span class="opt-key">' + LETTERS[i] + '</span><span class="grow" lang="zh-Hans">' + esc(o.zh) + '</span></button>'; }).join('') + '</div><div id="fb" aria-live="polite"></div></div>';
+    } else if (st.t === 'dictpy') {
+      h += '<div class="card"><div class="section-title">' + I.book(20) + '<h2>Nghe &amp; gõ Pinyin · <span lang="zh-Hans">听写拼音</span></h2></div>' +
+        '<div class="vocab-audio-row"><button type="button" class="audio-circle" id="sp" aria-label="Nghe từ cần viết">' + I.volume(32) + '</button>' +
+        '<button type="button" class="btn ghost small" id="spSlow">' + I.volume(15) + ' 0.65x <span lang="zh-Hans">慢速</span></button></div>' +
+        '<div class="vi" style="font-size:17px;font-weight:800;margin:4px 0">' + esc(st.it.vi) + '</div>' +
+        (st.it.hv ? '<div style="text-align:center;margin-bottom:6px"><span class="pill" style="font-size:12px">Hán-Việt: <b>' + esc(st.it.hv) + '</b></span></div>' : '') +
+        '<small style="display:block;text-align:center;margin-bottom:8px">Nhập Pinyin (có dấu hoặc không dấu đều được, vd: <b>ni hao</b> hoặc <b>ni3 hao3</b>)</small>' +
+        '<input id="pyInput" class="input" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Gõ Pinyin vào đây…">' +
+        '<div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn grow" style="margin:0" id="pyCheck">' + I.check(18) + ' Kiểm tra · <span lang="zh-Hans">检查</span></button>' +
+        '<button type="button" class="btn ghost" style="width:auto;margin:0" id="pySkip">Bỏ qua</button></div>' +
+        '<div id="fb" aria-live="polite"></div></div>';
     } else if (st.t === 'dialogue') {
       const ln = st.ln;
       const logHtml = (run.chatLog && run.chatLog.length)
@@ -1514,7 +1601,11 @@
         document.getElementById('skip').style.display = 'none';
         if (vPrevBtn) vPrevBtn.style.display = 'none';
       }
-      document.getElementById('self').onclick = function () { Sp.stop(); doneVocab(3, 'Tuyệt vời! Đã đọc xong “<span lang="zh-Hans">' + esc(w.zh) + '</span>” · 已完成跟读', true); };
+      document.getElementById('self').onclick = function () {
+        Sp.stop();
+        const selfStars = (Sp.hasSTT && !micUnavailable) ? 2 : 3;
+        doneVocab(selfStars, 'Đã tự đọc từ “<span lang="zh-Hans">' + esc(w.zh) + '</span>” · 已完成跟读' + (selfStars === 2 ? '<br><small>(Dùng micro để đạt 3 sao tối đa · 使用麦克风可获满分3星)</small>' : ''), selfStars >= 2);
+      };
       if (Sp.hasSTT) {
         const mic = document.getElementById('mic'); let tries = 0;
         mic.onclick = function () {
@@ -1523,20 +1614,63 @@
             if (finished || r.error === 'aborted' || screen !== 'level' || !run || run.steps[run.i] !== st || !document.getElementById('res')) return;
             mic.disabled = false; mic.classList.remove('listening'); mic.innerHTML = I.mic(19) + ' Thử lại · 再试一次';
             if (r.error === 'timeout') {
-              document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>Hết thời gian nghe, bạn hãy bấm nói lại nhé · 录音超时，请重试。</span></div>'; return;
+              document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>' + micErrorMsg('timeout') + '</span></div>'; return;
             }
             if (r.error && r.error !== 'no-speech') {
               const noMic = r.error === 'not-allowed' || r.error === 'service-not-allowed' || r.error === 'audio-capture' || r.error === 'network';
               if (noMic) micUnavailable = true;
-              document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>' + (noMic ? 'Không dùng được micro (' + esc(r.error) + '). Bạn có thể bấm nút “Không có micro — Tự đọc” bên dưới.' : 'Không nhận dạng được (' + esc(r.error) + '). Hãy thử lại.') + '</span></div>'; return;
+              document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>' + micErrorMsg(r.error) + '</span></div>'; return;
             }
             if (!r.heard) { document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>Không nghe thấy gì. Hãy đọc to rõ từ “' + esc(w.zh) + '” nhé.</span></div>'; return; }
             tries++;
-            if (r.stars >= 2 || tries >= 3) doneVocab(r.stars, 'Hệ thống nghe được: <b lang="zh-Hans">' + esc(r.heard) + '</b><br>' + (r.stars === 3 ? 'Phát âm chuẩn quá!' : r.stars === 2 ? 'Khá tốt!' : 'Cố lên nhé!'), true);
-            else document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>Hệ thống nghe được: <b lang="zh-Hans">' + esc(r.heard) + '</b> — đọc lại một lần nữa nhé (' + tries + '/3)</span></div>';
+            const diagTip = r.stars < 3 && Sp.diagnose ? '<br><small style="color:var(--primary)">' + esc(Sp.diagnose(r.heard, w.zh, w.py)) + '</small>' : '';
+            if (r.stars >= 2 || tries >= 3) {
+              if (r.stars === 0) { C.addMistake(S, { zh: w.zh, py: w.py, vi: w.vi }); save(); }
+              doneVocab(r.stars, 'Hệ thống nghe được: <b lang="zh-Hans">' + esc(r.heard) + '</b><br>' + (r.stars === 3 ? 'Phát âm chuẩn quá!' : r.stars === 2 ? 'Khá tốt!' : 'Cố lên nhé! Đã lưu vào Sổ ôn tập.') + diagTip, r.stars > 0);
+            } else {
+              document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>Hệ thống nghe được: <b lang="zh-Hans">' + esc(r.heard) + '</b> — đọc lại một lần nữa nhé (' + tries + '/3)' + diagTip + '</span></div>';
+            }
           });
         };
       }
+    } else if (st.t === 'dictpy') {
+      document.getElementById('sp').onclick = function () { Sp.speak(st.it.zh, 0.85); };
+      document.getElementById('spSlow').onclick = function () { Sp.speak(st.it.zh, 0.65); };
+      Sp.speak(st.it.zh, 0.85);
+      let locked = false;
+      const inp = document.getElementById('pyInput');
+      const finishPy = function (good, userVal) {
+        if (locked) return; locked = true;
+        inp.disabled = true;
+        document.getElementById('pyCheck').disabled = true;
+        document.getElementById('pySkip').disabled = true;
+        addCombo(good);
+        const fb = document.getElementById('fb');
+        if (good) {
+          if (!run.inRetry) run.ok++;
+          Sfx.ok(run.combo);
+          Sp.speak(st.it.zh, 0.85);
+          fb.innerHTML = '<div class="review-box ok"><b>Chính xác! · 拼写正确</b><div lang="zh-Hans" style="font-size:20px;font-weight:900;margin:4px 0">' + esc(st.it.zh) + '</div><div class="py">' + esc(st.it.py) + '</div><button type="button" class="btn alt" id="nx">Tiếp tục · 继续</button></div>';
+        } else {
+          Sfx.wrong();
+          C.addMistake(S, st.it); save();
+          if (!run.inRetry) run.retries.push(st);
+          fb.innerHTML = '<div class="review-box"><b>Đáp án chuẩn · 正确拼音</b><div lang="zh-Hans" style="font-size:20px;font-weight:900;margin:4px 0">' + esc(st.it.zh) + '</div><div class="py">' + esc(st.it.py) + '</div>' +
+            (userVal ? '<small>Bạn nhập: ' + esc(userVal) + '</small>' : '') +
+            '<button type="button" class="btn alt" id="nx">Tiếp tục · 继续</button></div>';
+        }
+        document.getElementById('nx').onclick = next;
+        try { document.getElementById('nx').focus({ preventScroll: true }); } catch (e) {}
+      };
+      document.getElementById('pyCheck').onclick = function () {
+        const val = inp.value.trim();
+        if (!val) { toast('Hãy nhập Pinyin trước khi kiểm tra nhé!'); inp.focus(); return; }
+        const g = Sp.gradePinyin(val, st.it.py);
+        finishPy(g.ok, val);
+      };
+      document.getElementById('pySkip').onclick = function () { finishPy(false, ''); };
+      inp.onkeydown = function (e) { if (e.key === 'Enter') document.getElementById('pyCheck').click(); };
+      try { inp.focus({ preventScroll: true }); } catch (e) {}
     } else if (st.t === 'learn') {
       $app.querySelectorAll('[data-say]').forEach(function (e) { e.onclick = function () { Sp.speak(run.items[+e.dataset.say].zh, 0.88); }; });
       document.getElementById('nx').onclick = next;
@@ -1596,6 +1730,17 @@
           }
         };
       });
+    } else if (st.t === 'dictpy') {
+      h += '<div class="card"><div class="section-title">' + I.book(20) + '<h2>Nghe &amp; gõ Pinyin · <span lang="zh-Hans">听写拼音</span></h2></div>' +
+        '<div class="vocab-audio-row"><button type="button" class="audio-circle" id="sp" aria-label="Nghe từ cần viết">' + I.volume(32) + '</button>' +
+        '<button type="button" class="btn ghost small" id="spSlow">' + I.volume(15) + ' 0.65x <span lang="zh-Hans">慢速</span></button></div>' +
+        '<div class="vi" style="font-size:17px;font-weight:800;margin:4px 0">' + esc(st.it.vi) + '</div>' +
+        (st.it.hv ? '<div style="text-align:center;margin-bottom:6px"><span class="pill" style="font-size:12px">Hán-Việt: <b>' + esc(st.it.hv) + '</b></span></div>' : '') +
+        '<small style="display:block;text-align:center;margin-bottom:8px">Nhập Pinyin (có dấu hoặc không dấu đều được, vd: <b>ni hao</b> hoặc <b>ni3 hao3</b>)</small>' +
+        '<input id="pyInput" class="input" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Gõ Pinyin vào đây…">' +
+        '<div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn grow" style="margin:0" id="pyCheck">' + I.check(18) + ' Kiểm tra · <span lang="zh-Hans">检查</span></button>' +
+        '<button type="button" class="btn ghost" style="width:auto;margin:0" id="pySkip">Bỏ qua</button></div>' +
+        '<div id="fb" aria-live="polite"></div></div>';
     } else if (st.t === 'dialogue') {
       const ln = st.ln;
       document.getElementById('dsp').onclick = function () { Sp.speak(ln.npcZh, 0.88); };
@@ -1688,17 +1833,22 @@
             if (finished || r.error === 'aborted' || screen !== 'level' || !run || run.steps[run.i] !== st || !document.getElementById('res')) return;
             mic.disabled = false; mic.classList.remove('listening'); mic.innerHTML = I.mic(19) + ' Thử lại · 再试一次';
             if (r.error === 'timeout') {
-              document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>Hết thời gian nghe, bạn hãy bấm nói lại nhé · 录音超时，请重试。</span></div>'; return;
+              document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>' + micErrorMsg('timeout') + '</span></div>'; return;
             }
             if (r.error && r.error !== 'no-speech') {
               const noMic = r.error === 'not-allowed' || r.error === 'service-not-allowed' || r.error === 'audio-capture' || r.error === 'network';
               if (noMic) micUnavailable = true;
-              document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>' + (noMic ? 'Không dùng được micro (' + esc(r.error) + '). Bạn có thể bấm nút “Không có micro — Tự đọc” bên dưới.' : 'Không nhận dạng được (' + esc(r.error) + '). Hãy thử lại.') + '</span></div>'; return;
+              document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>' + micErrorMsg(r.error) + '</span></div>'; return;
             }
             if (!r.heard) { document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>Không nghe thấy gì. Hãy nói to hơn và thử lại.</span></div>'; return; }
             tries++;
-            if (r.stars >= 2 || tries >= 3) done(r.stars, 'Hệ thống nghe được: <b lang="zh-Hans">' + esc(r.heard) + '</b><br>' + (r.stars === 3 ? 'Tuyệt vời!' : r.stars === 2 ? 'Khá tốt!' : 'Cố lên nhé!'), true);
-            else document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>Hệ thống nghe được: <b lang="zh-Hans">' + esc(r.heard) + '</b> — thử lại nhé (' + tries + '/3)</span></div>';
+            const diagTip = r.stars < 3 && Sp.diagnose ? '<br><small style="color:var(--primary)">' + esc(Sp.diagnose(r.heard, st.it.zh, st.it.py)) + '</small>' : '';
+            if (r.stars >= 2 || tries >= 3) {
+              if (r.stars === 0) { C.addMistake(S, st.it); save(); }
+              done(r.stars, 'Hệ thống nghe được: <b lang="zh-Hans">' + esc(r.heard) + '</b><br>' + (r.stars === 3 ? 'Tuyệt vời!' : r.stars === 2 ? 'Khá tốt!' : 'Cố lên nhé! Đã lưu vào Sổ ôn tập.') + diagTip, r.stars > 0);
+            } else {
+              document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>Hệ thống nghe được: <b lang="zh-Hans">' + esc(r.heard) + '</b> — thử lại nhé (' + tries + '/3)' + diagTip + '</span></div>';
+            }
           });
         };
       }

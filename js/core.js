@@ -134,7 +134,7 @@
       name: '', char: 'char_nhu', coins: 0, xp: 0, stars: {}, days: [], streak: 0, best: 0,
       last: null, passes: 0, passLog: {}, owned: ['char_boy', 'char_girl', 'char_nhu'], equip: { hat: null, top: null },
       title: null, claimed: [], unlockedMaps: [0], perfectLevels: [],
-      nhuFx: 'default', mistakes: [], muteMode: false, eyeReminder: true,
+      nhuFx: 'default', mistakes: [], muteMode: false, eyeReminder: true, mockBest: {},
       stats: { spoken: 0, exams: 0, levelsCleared: 0 }
     };
   }
@@ -383,6 +383,15 @@
       : [];
     st.muteMode = !!r.muteMode;
     st.eyeReminder = r.eyeReminder !== false;
+    const cleanMockBest = {};
+    if (isObj(r.mockBest)) {
+      ['hsk3', 'hsk4'].forEach(function (k) {
+        if (typeof r.mockBest[k] === 'number' && Number.isFinite(r.mockBest[k]) && r.mockBest[k] >= 0) {
+          cleanMockBest[k] = Math.min(300, Math.floor(r.mockBest[k]));
+        }
+      });
+    }
+    st.mockBest = cleanMockBest;
     st.stats = {
       spoken: isObj(r.stats) ? toNonNegInt(r.stats.spoken) : 0,
       exams: isObj(r.stats) ? toNonNegInt(r.stats.exams) : 0,

@@ -222,13 +222,14 @@ html, body {
 #app {
   max-width: 520px;
   margin: 0 auto;
-  padding: 16px 16px 124px;
+  padding: 16px 16px calc(136px + env(safe-area-inset-bottom, 0px));
 }
 
 h1, h2, h3, p { margin: 0; transition: none; }
 h1, h2, h3, .section-title { color: var(--ink); }
 h1 { font-size: 1.625rem; font-weight: 900; letter-spacing: -0.02em; }
-h1:focus { outline: none; }
+h1:focus, h1:focus-visible { outline: none; }
+.btn span[lang="zh-Hans"] { white-space: nowrap; }
 h1.page-h1 { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.01em; }
 h2 { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; }
 h3 { font-size: 1rem; font-weight: 800; color: var(--ink); }
@@ -610,8 +611,8 @@ html:not([data-theme="dark"]) .pill.honey { color: var(--honey-ink); }
   background: var(--surface);
   color: var(--ink);
   border-radius: var(--r-pill);
-  padding: 6px 12px;
-  min-height: 36px;
+  padding: 8px 13px;
+  min-height: 44px;
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 800;
@@ -1036,7 +1037,7 @@ html:not([data-theme="dark"]) .mile.done .mile-ic { color: #FFFFFF; }
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 92px;
+  top: 14px;
   transform: translateX(-50%);
   background: #3A262E;
   color: #FFF7FA;
@@ -1096,7 +1097,9 @@ html[data-theme="dark"] .toast { background: #F5EAEF; color: #282025; border-col
   .mock-actions .btn, .sec-tab { white-space: normal; line-height: 1.2; }
 }
 @media (max-width: 360px) {
-  #app { padding: 12px 10px 116px; }
+  #app { padding: 12px 10px calc(136px + env(safe-area-inset-bottom, 0px)); }
+  .theme-controls { flex-wrap: nowrap; gap: 5px; }
+  .theme-toggle { padding: 6px 8px; font-size: 11.5px; white-space: nowrap; }
   .card { padding: 14px; }
   .nav button { font-size: 10.5px; }
   .week-day { font-size: 10px; padding: 5px 1px; }

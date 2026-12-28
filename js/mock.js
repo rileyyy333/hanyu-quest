@@ -23,8 +23,8 @@
             { role: 'Q', text: '女的为什么不接电话？' }
           ],
           q: '女的为什么不接电话？', qPy: 'Nǚ de wèishénme bù jiē diànhuà?',
-          opts: ['手机没电了', '她觉得是推销电话，而且正在忙', '她没听见手机响', '手机忘在教室里了'],
-          answer: 1, exp: 'Đáp án B — Cô ấy nói chắc là điện thoại quảng cáo (推销电话) và đang bận làm bài tập.' },
+          opts: ['手机快没电了，她怕接了会关机', '她正在洗澡，根本没听见手机响', '她把手机忘在图书馆的教室里了', '她觉得是推销电话，而且正忙着'],
+          answer: 3, exp: 'Đáp án D — Cô ấy nói chắc là điện thoại quảng cáo (推销电话) và đang bận làm bài tập.' },
         { sec: 'listen', kind: 'mcq',
           audio: '女：周末我们去看那部新电影吧，听说评价特别高。 男：好啊，不过我周六上午得去机场接朋友，下午才有空。 问：他们可能什么时候去看电影？',
           turns: [
@@ -33,8 +33,8 @@
             { role: 'Q', text: '他们可能什么时候去看电影？' }
           ],
           q: '他们可能什么时候去看电影？', qPy: 'Tāmen kěnéng shénme shíhou qù kàn diànyǐng?',
-          opts: ['周六上午', '周六下午', '周五晚上', '下周一'],
-          answer: 1, exp: 'Đáp án B — Sáng thứ Bảy anh ấy ra sân bay đón bạn, buổi chiều mới rảnh (下午才有空).' },
+          opts: ['周六上午', '周五晚上', '周六下午', '下周一'],
+          answer: 2, exp: 'Đáp án C — Sáng thứ Bảy anh ấy ra sân bay đón bạn, buổi chiều mới rảnh (下午才有空).' },
         { sec: 'listen', kind: 'mcq',
           audio: '男：请问，图书馆几点关门？ 女：平时晚上九点关门，不过今天是周末，会提前一个小时。 问：今天图书馆几点关门？',
           turns: [
@@ -43,8 +43,8 @@
             { role: 'Q', text: '今天图书馆几点关门？' }
           ],
           q: '今天图书馆几点关门？', qPy: 'Jīntiān túshūguǎn jǐ diǎn guānmén?',
-          opts: ['晚上七点', '晚上八点', '晚上九点', '晚上十点'],
-          answer: 1, exp: 'Đáp án B — Bình thường 9h đóng cửa, cuối tuần đóng sớm hơn 1 tiếng → 8h tối (晚上八点).' },
+          opts: ['晚上八点', '晚上七点', '晚上九点', '晚上十点'],
+          answer: 0, exp: 'Đáp án A — Bình thường 9h đóng cửa, cuối tuần đóng sớm hơn 1 tiếng → 8h tối (晚上八点).' },
 
         // ---- 阅读 Reading (5 câu = 100 điểm) ----
         { sec: 'read', kind: 'mcq',
@@ -53,12 +53,12 @@
           answer: 1, exp: 'Đáp án B (了解) — “对……非常了解” nghĩa là rất am hiểu về máy tính.' },
         { sec: 'read', kind: 'mcq',
           q: '今天天气突然降温了，出门前（ ）多穿一件毛衣。', qPy: 'Jīntiān tiānqì tūrán jiàngwēn le, chūmén qián ( ) duō chuān yí jiàn máoyī.',
-          opts: ['记得', '忘记', '刚才', '终于'],
-          answer: 0, exp: 'Đáp án A (记得) — Nhắc nhở “nhớ mặc thêm một chiếc áo len”.' },
+          opts: ['忘记', '刚才', '终于', '记得'],
+          answer: 3, exp: 'Đáp án D (记得) — Nhắc nhở “nhớ mặc thêm một chiếc áo len”.' },
         { sec: 'read', kind: 'mcq',
           q: '除了唱歌和跳舞以外，小王（ ）喜欢画画和旅游。', qPy: 'Chúle chànggē hé tiàowǔ yǐwài, Xiǎo Wáng ( ) xǐhuan huàhuà hé lǚyóu.',
-          opts: ['才', '就', '还', '把'],
-          answer: 2, exp: 'Đáp án C (还) — Cấu trúc HSK 3 chuẩn: “除了……以外，还……” (Ngoài ... ra, còn ...).' },
+          opts: ['才', '还', '就', '把'],
+          answer: 1, exp: 'Đáp án B (还) — Cấu trúc HSK 3 chuẩn: “除了……以外，还……” (Ngoài ... ra, còn ...).' },
         { sec: 'read', kind: 'mcq',
           passage: '以前我很少锻炼身体，总是觉得容易累。从上个月开始，我每天早起半小时去公园跑步，现在不但精神好了很多，而且晚上睡得也更香了。',
           q: '根据这段话，作者现在怎么样？', qPy: 'Gēnjù zhè duàn huà, zuòzhě xiànzài zěnmeyàng?',
@@ -67,8 +67,8 @@
         { sec: 'read', kind: 'mcq',
           passage: '买东西的时候，很多人只看价格便宜不便宜，其实质量才是最重要的。如果质量不好，用不了几天就坏了，反而更花钱。',
           q: '这段话主要想告诉我们什么？', qPy: 'Zhè duàn huà zhǔyào xiǎng gàosu wǒmen shénme?',
-          opts: ['买东西应该选最便宜的', '买东西时质量比价格更重要', '便宜的东西一定很好用', '不要经常去商店买东西'],
-          answer: 1, exp: 'Đáp án B — Đoạn văn nhấn mạnh “其实质量才是最重要的” (Chất lượng quan trọng hơn giá rẻ).' },
+          opts: ['买东西时质量比价格更重要', '买东西应该选最便宜的', '便宜的东西一定很好用', '不要经常去商店买东西'],
+          answer: 0, exp: 'Đáp án A — Đoạn văn nhấn mạnh “其实质量才是最重要的” (Chất lượng quan trọng hơn giá rẻ).' },
 
         // ---- 书写 Writing: 连词成句 (5 câu = 100 điểm, chuẩn HSK 3 với 被/把/已经/比/一边) ----
         { sec: 'write', kind: 'order',
@@ -136,8 +136,8 @@
             { role: 'Q', text: '男的正在做什么？' }
           ],
           q: '男的正在做什么？', qPy: 'Nán de zhèngzài zuò shénme?',
-          opts: ['和经理开会', '整理会议记录', '检查电子邮箱', '准备出差材料'],
-          answer: 1, exp: 'Đáp án B — Anh ấy đang hoàn thiện đoạn cuối của biên bản cuộc họp (整理会议记录).' },
+          opts: ['整理会议记录', '和经理开会', '检查电子邮箱', '准备出差材料'],
+          answer: 0, exp: 'Đáp án A — Anh ấy đang hoàn thiện đoạn cuối của biên bản cuộc họp (整理会议记录).' },
         { sec: 'listen', kind: 'mcq',
           audio: '男：咱们晚上去市中心那家新开的川菜馆吃饭吧？ 女：那家店味道是不错，但是周末排队至少要等一个小时，要不然咱们提前在网上取个号？ 问：女的是什么意思？',
           turns: [
@@ -146,8 +146,8 @@
             { role: 'Q', text: '女的是什么意思？' }
           ],
           q: '女的是什么意思？', qPy: 'Nǚ de shì shénme yìsi?',
-          opts: ['不想吃川菜', '建议先在网上排队取号', '觉得那家店味道不好', '晚上加班没时间去'],
-          answer: 1, exp: 'Đáp án B — Cô ấy gợi ý lấy số xếp hàng online trước (提前在网上取个号) để đỡ phải chờ lâu.' },
+          opts: ['她不太喜欢吃太辣的川菜', '她觉得那家店味道不够好', '她晚上加班没有时间吃饭', '建议先在网上排队取个号'],
+          answer: 3, exp: 'Đáp án D — Cô ấy gợi ý lấy số xếp hàng online trước (提前在网上取个号) để đỡ phải chờ lâu.' },
         { sec: 'listen', kind: 'mcq',
           audio: '女：你刚搬来这个城市不到半年，怎么对这里的交通这么熟悉？ 男：我平时喜欢周末到处逛逛，坐地铁、骑共享单车，走得多了自然就记住了。 问：男的为什么对交通很熟悉？',
           turns: [
@@ -156,25 +156,25 @@
             { role: 'Q', text: '男的为什么对交通很熟悉？' }
           ],
           q: '男的为什么对交通很熟悉？', qPy: 'Nán de wèishénme duì jiāotōng hěn shúxī?',
-          opts: ['他是一名出租车司机', '他在这里住了十几年', '他周末经常到处逛', '他每天都在背地图'],
-          answer: 2, exp: 'Đáp án C — Cuối tuần anh ấy hay đi dạo khắp nơi bằng tàu điện và xe đạp công cộng.' },
+          opts: ['他是一名出租车司机', '他周末经常到处逛', '他在这里住了十几年', '他每天都在背地图'],
+          answer: 1, exp: 'Đáp án B — Cuối tuần anh ấy hay đi dạo khắp nơi bằng tàu điện và xe đạp công cộng.' },
 
         // ---- 阅读 Reading (5 câu = 100 điểm) ----
         { sec: 'read', kind: 'mcq',
           q: '这里的自然风景非常优美，每年都（ ）大量的国内外游客前来参观。',
           qPy: 'Zhèlǐ de zìrán fēngjǐng fēicháng yōuměi, měinián dōu ( ) dàliàng de guónèiwài yóukè qiánlái cānguān.',
-          opts: ['吸引', '决定', '坚持', '安排'],
-          answer: 0, exp: 'Đáp án A (吸引) — “吸引大量的游客” nghĩa là thu hút lượng lớn du khách.' },
+          opts: ['决定', '坚持', '吸引', '安排'],
+          answer: 2, exp: 'Đáp án C (吸引) — “吸引大量的游客” nghĩa là thu hút lượng lớn du khách.' },
         { sec: 'read', kind: 'mcq',
           q: '无论遇到什么困难，只要我们互相鼓励、不轻言放弃，就一定能够（ ）。',
           qPy: 'Wúlùn yùdào shénme kùnnan, zhǐyào wǒmen hùxiāng gǔlì, bù qīngyán fàngqì, jiù yídìng nénggòu ( ).',
-          opts: ['适应', '克服', '批评', '浪费'],
-          answer: 1, exp: 'Đáp án B (克服) — Cụm từ chuẩn HSK 4: “克服困难” (khắc phục / vượt qua khó khăn).' },
+          opts: ['克服', '适应', '批评', '浪费'],
+          answer: 0, exp: 'Đáp án A (克服) — Cụm từ chuẩn HSK 4: “克服困难” (khắc phục / vượt qua khó khăn).' },
         { sec: 'read', kind: 'mcq',
           q: '这份工作（ ）工资待遇不错，而且发展空间也很大，我决定接受邀请。',
           qPy: 'Zhè fèn gōngzuò ( ) gōngzī dàiyù búcuò, érqiě fāzhǎn kōngjiān yě hěn dà, wǒ juédìng jiēshòu yāoqǐng.',
-          opts: ['即使', '尽管', '不仅', '否则'],
-          answer: 2, exp: 'Đáp án C (不仅) — Cấu trúc “不仅……，而且……” (Không những ... mà còn ...).' },
+          opts: ['即使', '尽管', '否则', '不仅'],
+          answer: 3, exp: 'Đáp án D (不仅) — Cấu trúc “不仅……，而且……” (Không những ... mà còn ...).' },
         { sec: 'read', kind: 'mcq',
           passage: '研究表明，人在面对压力时，适当听一些舒缓的音乐或者去户外散步二十分钟，比一直坐在电脑前硬撑更能提高工作效率。',
           q: '根据这段话，压力大时怎么做更好？', qPy: 'Gēnjù zhè duàn huà, yālì dà shí zěnme zuò gèng hǎo?',

@@ -48,7 +48,8 @@ t('sim multi-digit 88 & 24 & 10',Sp.similarity('人民路88号','人民路八十
 t('numToZh edge cases 0/100/105/115',Sp.numToZh(0)==='零'&&Sp.numToZh(100)==='一百'&&Sp.numToZh(105)==='一百零五'&&Sp.numToZh(115)==='一百一十五');
 t('sim 2 vs 两 & 的/地/得',Sp.similarity('2位','两位')===1&&Sp.similarity('安安静静的陪着你','安安静静地陪着你')===1);
 t('sim wrong low',Sp.starsFor(Sp.similarity('你好','我要这个'))===0);
-t('short 2-char vocab fair 2-star scoring',Sp.starsFor(0.5,2)===2&&Sp.starsFor(0.5,6)===1);
+t('short 2-char vocab strict scoring (no 1/2 pass)',Sp.starsFor(0.5,2)===1&&Sp.starsFor(0.75,2)===2&&Sp.starsFor(0.5,6)===1);
+t('Speech trad-to-simp normalize, diagnose & gradePinyin',Sp.normalize('嗎這個人們〇')==='吗这个人们零'&&Sp.gradePinyin('ni hao','nǐ hǎo').ok&&Sp.gradePinyin('yu4yue1','yùyuē').ok&&Sp.diagnose('zhe','这','zhè').length>10);
 // punctuation check on all 100 items
 let punctOk=true;
 GAME_DATA.maps.forEach(m=>m.levels.forEach(l=>{if(l.items)l.items.forEach(i=>{if(!/[。？！]$/.test(i[0])||!/[.?!]$/.test(i[2]))punctOk=false;});}));
@@ -167,6 +168,19 @@ let mockStructOk=true;
   });
 });
 t('MockExam HSK 3 & HSK 4 structure valid (15 Qs each, exact permutations)',mockStructOk);
+const mcqDist=[0,0,0,0];
+['hsk3','hsk4'].forEach(id=>M.EXAMS[id].questions.forEach(q=>{if(q.kind==='mcq')mcqDist[q.answer]++;}));
+t('MockExam 16 MCQs evenly distributed [4,4,4,4]',mcqDist.join()==='4,4,4,4');
+let bossTurns=0,bossStrictLong=0,hvCount=0;
+GAME_DATA.maps.forEach(m=>m.levels.forEach(l=>{
+  if(l.type==='vocab')l.words.forEach(w=>{if(w.hv)hvCount++;});
+  if(l.type==='dialogue')l.lines.forEach(ln=>{
+    bossTurns++;
+    const maxD=Math.max.apply(null,ln.distractors.map(x=>x.length));
+    if(ln.answerZh.length>maxD)bossStrictLong++;
+  });
+}));
+t('BOSS dialogue anti-guessing (strictly longest < 35%) & >=120 Hán-Việt cognates',bossTurns===81&&bossStrictLong/bossTurns<0.35&&hvCount>=120);
 const emptyRes=M.gradeExam(M.EXAMS.hsk3,M.EXAMS.hsk3.questions.map(q=>q.kind==='order'?[]:null));
 t('MockExam empty submission scores 0/300 fail',emptyRes.total===0&&!emptyRes.passed);
 const altAns=M.EXAMS.hsk3.questions.map((q,i)=>{
