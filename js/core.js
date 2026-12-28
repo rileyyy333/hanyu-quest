@@ -19,6 +19,11 @@
     hat_headphones: { type: 'hat', zh: '潮酷耳机', vi: 'Tai nghe năng động', unlock: 'Đạt 100% 1 màn Vòng bạn bè · 朋友圈任意1关100%通关' },
     hat_beret: { type: 'hat', zh: '拿铁贝雷帽', vi: 'Mũ nồi cà phê', unlock: 'Đạt 100% 1 màn Quán cà phê · 咖啡厅任意1关100%通关' },
     hat_heart: { type: 'hat', zh: '心动发箍', vi: 'Băng đô trái tim', unlock: 'Đạt 100% 1 màn Chuyện tình yêu · 谈恋爱任意1关100%通关' },
+    hat_visor: { type: 'hat', zh: '时尚遮阳帽', vi: 'Mũ thời trang', unlock: 'Đạt 100% 1 màn Trung tâm thương mại · 购物中心任意1关100%通关' },
+    hat_pilot: { type: 'hat', zh: '机长小帽', vi: 'Mũ phi công', unlock: 'Đạt 100% 1 màn Sân bay & Du lịch · 机场与旅行任意1关100%通关' },
+    hat_nurse: { type: 'hat', zh: '健康小帽', vi: 'Mũ y tế', unlock: 'Đạt 100% 1 màn Bệnh viện & Sức khỏe · 医院与健康任意1关100%通关' },
+    hat_glasses: { type: 'hat', zh: '知性眼镜', vi: 'Kính tri thức', unlock: 'Đạt 100% 1 màn Công sở & Phỏng vấn · 职场与面试任意1关100%通关' },
+    hat_bandana: { type: 'hat', zh: '居家发带', vi: 'Băng đô ở nhà', unlock: 'Đạt 100% 1 màn Thuê nhà & Cuộc sống · 租房与居家任意1关100%通关' },
     top_tang: { type: 'top', zh: '唐装', vi: 'Đường trang', unlock: 'Điểm danh 7 ngày · 连续打卡7天' },
     top_cheong: { type: 'top', zh: '长衫', vi: 'Áo trường sam', unlock: 'Điểm danh 3 tháng · 连续打卡3个月' },
     top_chef: { type: 'top', zh: '厨师围裙', vi: 'Tạp dề đầu bếp', unlock: 'Đạt 100% 2 màn Phố nhà hàng · 餐厅街任意2关100%通关' },
@@ -26,6 +31,11 @@
     top_hoodie: { type: 'top', zh: '活力卫衣', vi: 'Áo hoodie năng động', unlock: 'Đạt 100% 2 màn Vòng bạn bè · 朋友圈任意2关100%通关' },
     top_barista: { type: 'top', zh: '咖啡师围裙', vi: 'Tạp dề barista', unlock: 'Đạt 100% 2 màn Quán cà phê · 咖啡厅任意2关100%通关' },
     top_date: { type: 'top', zh: '约会小礼服', vi: 'Trang phục hẹn hò', unlock: 'Đạt 100% 2 màn Chuyện tình yêu · 谈恋爱任意2关100%通关' },
+    top_blazer: { type: 'top', zh: '时尚西装', vi: 'Áo khoác blazer', unlock: 'Đạt 100% 2 màn Trung tâm thương mại · 购物中心任意2关100%通关' },
+    top_travel: { type: 'top', zh: '旅行风衣', vi: 'Áo khoác du lịch', unlock: 'Đạt 100% 2 màn Sân bay & Du lịch · 机场与旅行任意2关100%通关' },
+    top_doctor: { type: 'top', zh: '白大褂', vi: 'Áo blouse bác sĩ', unlock: 'Đạt 100% 2 màn Bệnh viện & Sức khỏe · 医院与健康任意2关100%通关' },
+    top_suit: { type: 'top', zh: '职场衬衫', vi: 'Áo sơ mi công sở', unlock: 'Đạt 100% 2 màn Công sở & Phỏng vấn · 职场与面试任意2关100%通关' },
+    top_pajama: { type: 'top', zh: '软萌家居服', vi: 'Đồ mặc nhà êm ái', unlock: 'Đạt 100% 2 màn Thuê nhà & Cuộc sống · 租房与居家任意2关100%通关' },
     b1: { type: 'badge', zh: '第一步', vi: 'Bước đầu tiên', unlock: 'Điểm danh 1 ngày · 连续打卡1天' },
     b3: { type: 'badge', zh: '三天', vi: '3 ngày liền', unlock: 'Điểm danh 3 ngày · 连续打卡3天' },
     b7: { type: 'badge', zh: '一周坚持', vi: 'Kiên trì một tuần', unlock: 'Điểm danh 7 ngày · 连续打卡7天' },
@@ -55,18 +65,26 @@
     365: ['b365', 't365', 'hat_crown', 'c365']
   };
 
-  // 每张地图严格对应自己的 100% 通关专属奖励 [帽子, 服装]，不再跨图提前剧透
+  // 每张地图严格对应自己的 100% 通关专属奖励 [帽子, 服装]，不再跨图提前剧透（共 10 张地图 = 20 件装扮）
   const PERFECT_MAP_REWARDS = {
     m1: ['hat_chef', 'top_chef'],
     m2: ['hat_lantern', 'top_hanfu'],
     m3: ['hat_headphones', 'top_hoodie'],
     m4: ['hat_beret', 'top_barista'],
-    m5: ['hat_heart', 'top_date']
+    m5: ['hat_heart', 'top_date'],
+    m6: ['hat_visor', 'top_blazer'],
+    m7: ['hat_pilot', 'top_travel'],
+    m8: ['hat_nurse', 'top_doctor'],
+    m9: ['hat_glasses', 'top_suit'],
+    m10: ['hat_bandana', 'top_pajama']
   };
   const ALL_PERFECT_POOL = [
     'hat_chef', 'top_chef', 'hat_lantern', 'top_hanfu',
     'hat_headphones', 'top_hoodie', 'hat_beret', 'top_barista',
-    'hat_heart', 'top_date'
+    'hat_heart', 'top_date',
+    'hat_visor', 'top_blazer', 'hat_pilot', 'top_travel',
+    'hat_nurse', 'top_doctor', 'hat_glasses', 'top_suit',
+    'hat_bandana', 'top_pajama'
   ];
 
   function dayNum(s) { const p = s.split('-').map(Number); return Math.round(Date.UTC(p[0], p[1] - 1, p[2]) / 86400000); }

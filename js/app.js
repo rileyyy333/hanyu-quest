@@ -261,7 +261,7 @@
       '<span class="badge-tag">HSK 3–4 · Nghe &amp; Nói</span>' +
       '<h1 style="margin-top:10px">Hán Ngữ Phiêu Lưu</h1>' +
       '<p class="muted" style="margin-top:4px"><span lang="zh-Hans">汉语冒险</span> · Học tiếng Trung qua hành trình vui nhộn</p>' +
-      '<p style="margin-top:12px;font-size:14.5px">5 chặng phiêu lưu: gọi món, phố cổ, kết bạn, quán cà phê và giao tiếp cảm xúc!</p>' +
+      '<p style="margin-top:12px;font-size:14.5px">10 chặng phiêu lưu: ẩm thực, phố cổ, kết bạn, cà phê, cảm xúc, mua sắm, du lịch, sức khỏe, công sở và nhà cửa!</p>' +
       '<div style="text-align:left;font-weight:800;font-size:14px;margin-top:14px">Chọn nhân vật đồng hành · <span class="nowrap" lang="zh-Hans">选择初始角色</span></div>' +
       '<div class="starter-grid">' + starters.map(function (id) {
         const it = C.ITEMS[id];
@@ -712,10 +712,10 @@
 
     let h = '<div class="section-head"><div class="row grow" style="gap:10px">' +
       '<button type="button" class="btn ghost icon-btn" id="revBack" aria-label="Quay lại">' + I.x(20) + '</button>' +
-      '<div class="grow"><h1 class="page-h1">Sổ ôn tập · <span lang="zh-Hans">复习本</span></h1><small>Ôn lại câu sai &amp; 50 từ vựng HSK 3–4</small></div></div></div>' +
+      '<div class="grow"><h1 class="page-h1">Sổ ôn tập · <span lang="zh-Hans">复习本</span></h1><small>Ôn lại câu sai &amp; ' + allVocab.length + ' từ vựng HSK 3–4</small></div></div></div>' +
       '<div class="sec-tabs" style="grid-template-columns:1fr 1fr">' +
       '<button type="button" class="sec-tab ' + (reviewTab === 'mistakes' ? 'on' : '') + '" aria-pressed="' + (reviewTab === 'mistakes' ? 'true' : 'false') + '" data-rtab="mistakes">Câu hay sai (' + mistakes.length + ')</button>' +
-      '<button type="button" class="sec-tab ' + (reviewTab === 'vocab' ? 'on' : '') + '" aria-pressed="' + (reviewTab === 'vocab' ? 'true' : 'false') + '" data-rtab="vocab">50 từ cốt lõi · 词表</button></div>';
+      '<button type="button" class="sec-tab ' + (reviewTab === 'vocab' ? 'on' : '') + '" aria-pressed="' + (reviewTab === 'vocab' ? 'true' : 'false') + '" data-rtab="vocab">' + allVocab.length + ' từ cốt lõi · 词表</button></div>';
 
     if (reviewTab === 'mistakes') {
       if (!mistakes.length) {
@@ -732,7 +732,7 @@
           }).join('') + '</div>';
       }
     } else {
-      h += '<div class="card"><h2>50 từ vựng trọng tâm HSK 3–4</h2><small>Chạm vào từng từ để nghe phát âm chuẩn</small>' +
+      h += '<div class="card"><h2>' + allVocab.length + ' từ vựng trọng tâm HSK 3–4</h2><small>Chạm vào từng từ để nghe phát âm chuẩn</small>' +
         allVocab.map(function (w, i) {
           return '<button type="button" class="word-row" data-say-v="' + i + '">' +
             '<div class="grow"><div class="word-zh" lang="zh-Hans">' + esc(w.zh) + ' <small style="font-weight:700;color:var(--primary)">' + esc(w.py) + '</small></div>' +

@@ -78,6 +78,21 @@
       body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#FF8FAB" stroke="#3E2D28" stroke-width="2.6"/>' +
         '<path d="M40 76 L50 83 L60 76" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2" stroke-linejoin="round"/>' +
         '<circle cx="50" cy="84" r="3" fill="#D44D73"/>';
+    } else if (topId === 'top_blazer') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#C490E4" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M42 75 L50 89 L58 75" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2"/><circle cx="50" cy="90" r="2.2" fill="#FFD166"/>';
+    } else if (topId === 'top_travel') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#E8B87D" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M44 76 V95 M56 76 V95" stroke="#FFFDF8" stroke-width="2"/><circle cx="44" cy="84" r="1.8" fill="#3E2D28"/><circle cx="56" cy="84" r="1.8" fill="#3E2D28"/>';
+    } else if (topId === 'top_doctor') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#FFFFFF" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M43 75 L50 87 L57 75" fill="#7ED9B8" stroke="#3E2D28" stroke-width="2"/><path d="M36 86 H43 M39.5 82.5 V89.5" stroke="#E85D75" stroke-width="2.2" stroke-linecap="round"/>';
+    } else if (topId === 'top_suit') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#5BA4E6" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M43 75 L50 84 L57 75" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2"/><path d="M50 81 L48 93 L50 95 L52 93 Z" fill="#E65265"/>';
+    } else if (topId === 'top_pajama') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#FFE0A3" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<circle cx="38" cy="85" r="2.2" fill="#FFFDF8"/><circle cx="50" cy="88" r="2.2" fill="#FFFDF8"/><circle cx="62" cy="85" r="2.2" fill="#FFFDF8"/>';
     }
 
     let head = '';
@@ -145,6 +160,24 @@
         '<path d="M38 24 L35 16 M62 24 L65 16" stroke="#3E2D28" stroke-width="2"/>' +
         '<path d="M35 14c1.2-2 3.8-2 4.4 0 .5 2-2 4-4.4 5.4-2.4-1.4-4.9-3.4-4.4-5.4.6-2 3.2-2 4.4 0z" fill="#FF6B93" stroke="#3E2D28" stroke-width="1.6"/>' +
         '<path d="M65 14c1.2-2 3.8-2 4.4 0 .5 2-2 4-4.4 5.4-2.4-1.4-4.9-3.4-4.4-5.4.6-2 3.2-2 4.4 0z" fill="#FF6B93" stroke="#3E2D28" stroke-width="1.6"/>';
+    } else if (hatId === 'hat_visor') {
+      hat = '<path d="M24 34 C28 20, 72 20, 76 34 Z" fill="#C490E4" stroke="#3E2D28" stroke-width="2.3"/>' +
+        '<ellipse cx="50" cy="35" rx="29" ry="5" fill="#FF8FAB" stroke="#3E2D28" stroke-width="2.2"/>';
+    } else if (hatId === 'hat_pilot') {
+      hat = '<path d="M25 33 L29 19 H71 L75 33 Z" fill="#375A8C" stroke="#3E2D28" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<path d="M24 33 Q50 29 76 33" fill="none" stroke="#FFD166" stroke-width="3.2" stroke-linecap="round"/>' +
+        '<circle cx="50" cy="25" r="3.4" fill="#FFD166" stroke="#3E2D28" stroke-width="1.6"/>';
+    } else if (hatId === 'hat_nurse') {
+      hat = '<path d="M30 33 L34 18 H66 L70 33 Z" fill="#FFFFFF" stroke="#3E2D28" stroke-width="2.3" stroke-linejoin="round"/>' +
+        '<path d="M46 25.5 H54 M50 21.5 V29.5" stroke="#E85D75" stroke-width="2.6" stroke-linecap="round"/>';
+    } else if (hatId === 'hat_glasses') {
+      hat = '<circle cx="39" cy="54" r="8.5" fill="rgba(255,255,255,0.28)" stroke="#3E2D28" stroke-width="2.4"/>' +
+        '<circle cx="61" cy="54" r="8.5" fill="rgba(255,255,255,0.28)" stroke="#3E2D28" stroke-width="2.4"/>' +
+        '<path d="M47.5 54 H52.5 M25 52 L30.5 53 M69.5 53 L75 52" stroke="#3E2D28" stroke-width="2.2"/>';
+    } else if (hatId === 'hat_bandana') {
+      hat = '<path d="M25 38 Q50 26 75 38" fill="none" stroke="#FF9F68" stroke-width="6.5" stroke-linecap="round"/>' +
+        '<path d="M25 38 Q50 26 75 38" fill="none" stroke="#3E2D28" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<circle cx="50" cy="28" r="4.5" fill="#FFD166" stroke="#3E2D28" stroke-width="1.8"/>';
     }
 
     const clipId = 'mc_' + (++clipSeq);
@@ -155,16 +188,21 @@
       '<g clip-path="url(#' + clipId + ')">' + body + '</g>' + head + face + hat + '</svg>';
   }
 
-  // NPC 专属可爱头像（5 张地图各有专属角色）
+  // NPC 专属可爱头像（10 张地图各有专属角色）
   function npcAvatar(mapIdx, size) {
     size = size || 58;
-    const bg = ['#FFE8EE', '#E8F4FD', '#EDF8F0', '#F5EAE2', '#FFE6F0'][mapIdx] || '#FFF4E6';
+    const bg = ['#FFE8EE', '#E8F4FD', '#EDF8F0', '#F5EAE2', '#FFE6F0', '#F4EAFF', '#E6F3FF', '#E8FAF3', '#EEF2FF', '#FFF3E4'][mapIdx] || '#FFF4E6';
     const hats = [
       '<path d="M28 36 C24 22, 38 18, 42 24 C46 15, 54 15, 58 24 C62 18, 76 22, 72 36 Z" fill="#FFF" stroke="#3E2D28" stroke-width="2.4"/>',
       '<circle cx="50" cy="23" r="9" fill="#9E8B84" stroke="#3E2D28" stroke-width="2.3"/><path d="M26 48 C28 28, 72 28, 74 48 C62 40, 38 40, 26 48 Z" fill="#9E8B84" stroke="#3E2D28" stroke-width="2.3"/>',
       '<path d="M26 52 C26 26, 74 26, 74 52 C64 41, 36 41, 26 52 Z" fill="#6B4C3B" stroke="#3E2D28" stroke-width="2.3"/>',
       '<path d="M27 42 C28 24, 72 24, 73 42 Z" fill="#7A523B" stroke="#3E2D28" stroke-width="2.3"/><path d="M23 42 Q50 37 78 44" fill="none" stroke="#3E2D28" stroke-width="3" stroke-linecap="round"/>',
-      '<path d="M25 53 C25 25, 75 25, 75 53 C64 41, 36 41, 25 53 Z" fill="#5A3A31" stroke="#3E2D28" stroke-width="2.3"/><path d="M74 24c2-3 6-3 7 0 1 3-3 6-7 9-4-3-8-6-7-9 1-3 5-3 7 0z" fill="#FF6B93" stroke="#3E2D28" stroke-width="1.6"/>'
+      '<path d="M25 53 C25 25, 75 25, 75 53 C64 41, 36 41, 25 53 Z" fill="#5A3A31" stroke="#3E2D28" stroke-width="2.3"/><path d="M74 24c2-3 6-3 7 0 1 3-3 6-7 9-4-3-8-6-7-9 1-3 5-3 7 0z" fill="#FF6B93" stroke="#3E2D28" stroke-width="1.6"/>',
+      '<path d="M26 52 C26 26, 74 26, 74 52 C64 41, 36 41, 26 52 Z" fill="#5A3A31" stroke="#3E2D28" stroke-width="2.3"/><circle cx="71" cy="31" r="6" fill="#C490E4" stroke="#3E2D28" stroke-width="2"/>',
+      '<path d="M27 39 L31 25 H69 L73 39 Z" fill="#375A8C" stroke="#3E2D28" stroke-width="2.3"/><path d="M26 39 Q50 35 74 39" stroke="#FFD166" stroke-width="3" fill="none"/>',
+      '<path d="M31 38 L35 23 H65 L69 38 Z" fill="#FFFFFF" stroke="#3E2D28" stroke-width="2.3"/><path d="M46 30.5 H54 M50 26.5 V34.5" stroke="#E85D75" stroke-width="2.6" stroke-linecap="round"/>',
+      '<path d="M26 50 C26 27, 74 27, 74 50 C64 40, 36 40, 26 50 Z" fill="#3E2D28" stroke="#3E2D28" stroke-width="2.3"/><circle cx="41" cy="56" r="6.5" fill="none" stroke="#3E2D28" stroke-width="2"/><circle cx="59" cy="56" r="6.5" fill="none" stroke="#3E2D28" stroke-width="2"/><path d="M47.5 56 H52.5" stroke="#3E2D28" stroke-width="2"/>',
+      '<circle cx="50" cy="24" r="8.5" fill="#6B4C3B" stroke="#3E2D28" stroke-width="2.2"/><path d="M26 50 C28 29, 72 29, 74 50 C62 41, 38 41, 26 50 Z" fill="#6B4C3B" stroke="#3E2D28" stroke-width="2.3"/>'
     ];
     return '<svg class="npc-svg" width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' +
       '<circle cx="50" cy="50" r="46" fill="' + bg + '" stroke="var(--border)" stroke-width="2"/>' +
@@ -174,14 +212,19 @@
       '<path d="M45 63 Q50 68 55 63" fill="none" stroke="#3E2D28" stroke-width="2.2" stroke-linecap="round"/></svg>';
   }
 
-  // 地图主题插画徽标（5 张地图：锁定态也展示剪影预览 + 角标锁）
+  // 地图主题插画徽标（10 张地图：锁定态也展示剪影预览 + 角标锁）
   function mapArt(mapIdx, locked) {
     const svgs = [
       '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#FFE8EE"/><path d="M16 32h32c0 10-7 16-16 16s-16-6-16-16z" fill="#F2799B" stroke="#3E2D28" stroke-width="2.4"/><path d="M22 26c0-4 3-5 3-8M32 25c0-4 3-5 3-8M42 26c0-4 3-5 3-8" fill="none" stroke="#D44D73" stroke-width="2.2" stroke-linecap="round"/><path d="M24 48h16" stroke="#3E2D28" stroke-width="2.6" stroke-linecap="round"/></svg>',
       '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#FFF3D6"/><ellipse cx="32" cy="33" rx="15" ry="13" fill="#FF6B5B" stroke="#3E2D28" stroke-width="2.4"/><path d="M25 20h14M25 46h14M32 14v6M32 46v6" stroke="#3E2D28" stroke-width="2.4" stroke-linecap="round"/><path d="M32 20v26" stroke="#FFD166" stroke-width="2.2"/></svg>',
       '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#E6F5EE"/><path d="M16 29c0-7 7-12 16-12s16 5 16 12-7 12-16 12c-2.5 0-5-.5-7-1.4L18 43l1.8-5.5C17.4 35.8 16 32.6 16 29z" fill="#5BC495" stroke="#3E2D28" stroke-width="2.4"/><circle cx="26" cy="29" r="2.2" fill="#FFF"/><circle cx="32" cy="29" r="2.2" fill="#FFF"/><circle cx="38" cy="29" r="2.2" fill="#FFF"/></svg>',
       '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#F5E6D8"/><path d="M17 28h24v11a10 10 0 0 1-10 10h-4a10 10 0 0 1-10-10V28z" fill="#B57B56" stroke="#3E2D28" stroke-width="2.4"/><path d="M41 31h4a4 4 0 0 1 0 8h-4" fill="none" stroke="#3E2D28" stroke-width="2.4"/><path d="M14 49h30" stroke="#3E2D28" stroke-width="2.4" stroke-linecap="round"/><path d="M24 22c0-3 2-4 2-6M32 22c0-3 2-4 2-6" fill="none" stroke="#8C593A" stroke-width="2.2" stroke-linecap="round"/><path d="M29 35c1.3-2 4-2 4.5 0 .5 2-2 4-4.5 5.5-2.5-1.5-5-3.5-4.5-5.5.5-2 3.2-2 4.5 0z" fill="#FFF4E8"/></svg>',
-      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#FFE3EE"/><path d="M32 47C21 40 16 33 16 26a9 9 0 0 1 16-5.5A9 9 0 0 1 48 26c0 7-5 14-16 21z" fill="#FF799F" stroke="#3E2D28" stroke-width="2.4" stroke-linejoin="round"/><circle cx="24" cy="24" r="2.6" fill="#FFF" opacity=".8"/><path d="M46 16l1.2 3.2L50.5 20.5l-3.3 1.2L46 25l-1.2-3.3-3.3-1.2 3.3-1.3z" fill="#FFD166"/></svg>'
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#FFE3EE"/><path d="M32 47C21 40 16 33 16 26a9 9 0 0 1 16-5.5A9 9 0 0 1 48 26c0 7-5 14-16 21z" fill="#FF799F" stroke="#3E2D28" stroke-width="2.4" stroke-linejoin="round"/><circle cx="24" cy="24" r="2.6" fill="#FFF" opacity=".8"/><path d="M46 16l1.2 3.2L50.5 20.5l-3.3 1.2L46 25l-1.2-3.3-3.3-1.2 3.3-1.3z" fill="#FFD166"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#F3E8FF"/><rect x="18" y="25" width="28" height="23" rx="5" fill="#C490E4" stroke="#3E2D28" stroke-width="2.4"/><path d="M25 25v-3a7 7 0 0 1 14 0v3" fill="none" stroke="#3E2D28" stroke-width="2.4"/><path d="M26 35h12" stroke="#FFF" stroke-width="2.4" stroke-linecap="round"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#E6F3FF"/><path d="M47 19L16 31l11 4 4 11 16-27z" fill="#5BA4E6" stroke="#3E2D28" stroke-width="2.4" stroke-linejoin="round"/><path d="M27 35l11-10" stroke="#FFF" stroke-width="2.2" stroke-linecap="round"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#E6FAF1"/><rect x="16" y="21" width="32" height="26" rx="6" fill="#FFFFFF" stroke="#3E2D28" stroke-width="2.4"/><path d="M26 21v-4h12v4" fill="none" stroke="#3E2D28" stroke-width="2.4"/><path d="M26 34h12M32 28v12" stroke="#E85D75" stroke-width="3.6" stroke-linecap="round"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#EBF0FF"/><rect x="16" y="24" width="32" height="23" rx="5" fill="#6C8CE6" stroke="#3E2D28" stroke-width="2.4"/><path d="M25 24v-4a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4" fill="none" stroke="#3E2D28" stroke-width="2.4"/><path d="M16 34h32" stroke="#3E2D28" stroke-width="2.2"/><rect x="29" y="31" width="6" height="6" rx="1.5" fill="#FFD166" stroke="#3E2D28" stroke-width="1.8"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#FFF0E0"/><path d="M16 32L32 18l16 14v16H16V32z" fill="#FF9F68" stroke="#3E2D28" stroke-width="2.4" stroke-linejoin="round"/><rect x="27" y="36" width="10" height="12" rx="2" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2.2"/></svg>'
     ];
     return '<div class="map-art' + (locked ? ' locked-art' : '') + '">' + (svgs[mapIdx] || svgs[0]) +
       (locked ? '<span class="lock-pin" aria-hidden="true">' + I.lock(12) + '</span>' : '') + '</div>';
@@ -261,6 +304,11 @@
     if (id === 'hat_headphones') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 38 C14 14, 50 14, 50 38" fill="none" stroke="#3E2D28" stroke-width="4" stroke-linecap="round"/><path d="M16 37 C16 17, 48 17, 48 37" fill="none" stroke="#7ED9B8" stroke-width="2" stroke-linecap="round"/><rect x="9" y="32" width="10" height="18" rx="5" fill="#5BA4E6" stroke="#3E2D28" stroke-width="2.4"/><rect x="45" y="32" width="10" height="18" rx="5" fill="#5BA4E6" stroke="#3E2D28" stroke-width="2.4"/></svg>';
     if (id === 'hat_beret') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="34" rx="23" ry="11" transform="rotate(-9 32 34)" fill="#A66E4E" stroke="#3E2D28" stroke-width="2.8"/><path d="M31 22 L35 16" stroke="#3E2D28" stroke-width="3" stroke-linecap="round"/><path d="M16 42 Q32 38 48 41" fill="none" stroke="#6E442C" stroke-width="3" stroke-linecap="round"/></svg>';
     if (id === 'hat_heart') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 48 C16 26, 48 26, 50 48" fill="none" stroke="#FF799F" stroke-width="3.6" stroke-linecap="round"/><path d="M23 30 L20 22 M41 30 L44 22" stroke="#3E2D28" stroke-width="2.4"/><path d="M20 18c1.5-2.5 5-2.5 5.8 0 .7 2.5-2.5 5-5.8 6.8-3.3-1.8-6.5-4.3-5.8-6.8.8-2.5 4.3-2.5 5.8 0z" fill="#FF6B93" stroke="#3E2D28" stroke-width="2"/><path d="M44 18c1.5-2.5 5-2.5 5.8 0 .7 2.5-2.5 5-5.8 6.8-3.3-1.8-6.5-4.3-5.8-6.8.8-2.5 4.3-2.5 5.8 0z" fill="#FF6B93" stroke="#3E2D28" stroke-width="2"/></svg>';
+    if (id === 'hat_visor') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 38 C16 20, 48 20, 52 38 Z" fill="#C490E4" stroke="#3E2D28" stroke-width="2.8"/><ellipse cx="32" cy="40" rx="24" ry="6" fill="#FF8FAB" stroke="#3E2D28" stroke-width="2.6"/></svg>';
+    if (id === 'hat_pilot') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 40 L17 20 H47 L52 40 Z" fill="#375A8C" stroke="#3E2D28" stroke-width="2.8" stroke-linejoin="round"/><path d="M11 40 Q32 35 53 40" fill="none" stroke="#FFD166" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="28" r="4.5" fill="#FFD166" stroke="#3E2D28" stroke-width="2"/></svg>';
+    if (id === 'hat_nurse') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 42 L20 20 H44 L50 42 Z" fill="#FFFFFF" stroke="#3E2D28" stroke-width="2.8" stroke-linejoin="round"/><path d="M26 31 H38 M32 25 V37" stroke="#E85D75" stroke-width="3.6" stroke-linecap="round"/></svg>';
+    if (id === 'hat_glasses') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><circle cx="21" cy="34" r="10" fill="#ECF4FD" stroke="#3E2D28" stroke-width="3"/><circle cx="43" cy="34" r="10" fill="#ECF4FD" stroke="#3E2D28" stroke-width="3"/><path d="M31 34 H33 M8 31 L11 33 M53 33 L56 31" stroke="#3E2D28" stroke-width="2.8" stroke-linecap="round"/></svg>';
+    if (id === 'hat_bandana') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 40 Q32 22 52 40" fill="none" stroke="#FF9F68" stroke-width="9" stroke-linecap="round"/><path d="M12 40 Q32 22 52 40" fill="none" stroke="#3E2D28" stroke-width="2.4" stroke-linecap="round"/><circle cx="32" cy="27" r="6" fill="#FFD166" stroke="#3E2D28" stroke-width="2.2"/></svg>';
     if (id === 'top_tang') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#E65265" stroke="#3E2D28" stroke-width="2.8"/><path d="M32 24 V52" stroke="#FFD166" stroke-width="2.8"/><circle cx="32" cy="34" r="2.5" fill="#FFD166"/><circle cx="32" cy="43" r="2.5" fill="#FFD166"/></svg>';
     if (id === 'top_cheong') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#4DA8A9" stroke="#3E2D28" stroke-width="2.8"/><path d="M26 26 Q38 30 44 50" fill="none" stroke="#FFF3C4" stroke-width="2.6" stroke-linecap="round"/></svg>';
     if (id === 'top_chef') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2.8"/><rect x="21" y="31" width="22" height="21" rx="2" fill="#FF7F9B" stroke="#3E2D28" stroke-width="2.2"/><path d="M26 40 H38" stroke="#FFF" stroke-width="2.4" stroke-linecap="round"/></svg>';
@@ -268,6 +316,11 @@
     if (id === 'top_hoodie') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#7ED9B8" stroke="#3E2D28" stroke-width="2.8"/><path d="M26 28 V42 M38 28 V42" stroke="#FFFDF8" stroke-width="2.8" stroke-linecap="round"/><circle cx="26" cy="43" r="2.4" fill="#FFD166"/><circle cx="38" cy="43" r="2.4" fill="#FFD166"/></svg>';
     if (id === 'top_barista') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#FFF3E4" stroke="#3E2D28" stroke-width="2.8"/><rect x="20" y="30" width="24" height="22" rx="2" fill="#8C593A" stroke="#3E2D28" stroke-width="2.2"/><path d="M32 37c1.3-2 4-2 4.5 0 .5 2-2 4-4.5 5.5-2.5-1.5-5-3.5-4.5-5.5.5-2 3.2-2 4.5 0z" fill="#FFD166"/></svg>';
     if (id === 'top_date') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#FF8FAB" stroke="#3E2D28" stroke-width="2.8"/><path d="M23 26 L32 35 L41 26" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2.2" stroke-linejoin="round"/><circle cx="32" cy="36" r="3.8" fill="#D44D73"/></svg>';
+    if (id === 'top_blazer') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#C490E4" stroke="#3E2D28" stroke-width="2.8"/><path d="M24 25 L32 42 L40 25" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2.2"/><circle cx="32" cy="45" r="2.6" fill="#FFD166"/></svg>';
+    if (id === 'top_travel') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#E8B87D" stroke="#3E2D28" stroke-width="2.8"/><path d="M26 26 V51 M38 26 V51" stroke="#FFFDF8" stroke-width="2.4"/><circle cx="26" cy="36" r="2.2" fill="#3E2D28"/><circle cx="38" cy="36" r="2.2" fill="#3E2D28"/></svg>';
+    if (id === 'top_doctor') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#FFFFFF" stroke="#3E2D28" stroke-width="2.8"/><path d="M25 25 L32 40 L39 25" fill="#7ED9B8" stroke="#3E2D28" stroke-width="2.2"/><path d="M21 41 H29 M25 37 V45" stroke="#E85D75" stroke-width="2.6" stroke-linecap="round"/></svg>';
+    if (id === 'top_suit') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#5BA4E6" stroke="#3E2D28" stroke-width="2.8"/><path d="M25 25 L32 36 L39 25" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2.2"/><path d="M32 33 L29 49 L32 52 L35 49 Z" fill="#E65265"/></svg>';
+    if (id === 'top_pajama') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#FFE0A3" stroke="#3E2D28" stroke-width="2.8"/><circle cx="24" cy="38" r="2.8" fill="#FFFDF8"/><circle cx="32" cy="43" r="2.8" fill="#FFFDF8"/><circle cx="40" cy="38" r="2.8" fill="#FFFDF8"/></svg>';
     return I.award(size * 0.65);
   }
 

@@ -30,8 +30,14 @@ GAME_DATA.maps.forEach(m=>m.levels.forEach(l=>{
     l.items.forEach(i=>{count++;if(i.length!==4||!i[0]||!i[1]||!i[2]||!i[3])dataOk=false;});
   }
 }));
-t('data complete ('+count+' items, '+dialogues+' dialogue boss levels, '+vocabLevels+' vocab stages / '+vocabWords+' words)',dataOk&&GAME_DATA.maps.length===5&&count===100&&dialogues===5&&vocabLevels===5&&vocabWords===50);
-t('all 50 vocab words highlight cleanly in exZh (including separable verbs)',vocabHlOk);
+t('data complete ('+count+' items, '+dialogues+' dialogue boss levels, '+vocabLevels+' vocab stages / '+vocabWords+' words)',dataOk&&GAME_DATA.maps.length===10&&count===200&&dialogues===10&&vocabLevels===10&&vocabWords===100);
+t('all 100 vocab words highlight cleanly in exZh (including separable verbs)',vocabHlOk);
+// unique vocab words & 20 unique emojis per map
+const vocabSet=new Set();
+GAME_DATA.maps.forEach(m=>m.levels.forEach(l=>{if(l.type==='vocab')l.words.forEach(w=>vocabSet.add(w.zh));}));
+t('all 100 vocab words are unique across 10 maps',vocabSet.size===100);
+const emojisUnique=GAME_DATA.maps.every(m=>{const s=new Set();m.levels.forEach(l=>{if(l.items)l.items.forEach(i=>s.add(i[3]));});return s.size===20;});
+t('each of 10 maps has 20 unique lesson emojis',emojisUnique);
 // item unlock descriptions
 t('all items have unlock desc',Object.keys(C.ITEMS).every(k=>!!C.ITEMS[k].unlock));
 // similarity & multi-digit Chinese number conversion
@@ -45,7 +51,7 @@ t('short 2-char vocab fair 2-star scoring',Sp.starsFor(0.5,2)===2&&Sp.starsFor(0
 // punctuation check on all 100 items
 let punctOk=true;
 GAME_DATA.maps.forEach(m=>m.levels.forEach(l=>{if(l.items)l.items.forEach(i=>{if(!/[。？！]$/.test(i[0])||!/[.?!]$/.test(i[2]))punctOk=false;});}));
-t('all 100 items end with punctuation',punctOk);
+t('all 200 items end with punctuation',punctOk);
 // 60% pass threshold & NaN guard & anti-farm
 t('stars threshold <60% & NaN fail',C.levelStars(.59)===0&&C.levelStars(.3)===0&&C.levelStars(NaN)===0);
 t('stars thresholds >=60%',C.levelStars(.6)===1&&C.levelStars(.72)===2&&C.levelStars(.85)===3);
@@ -128,8 +134,13 @@ let p2extra=C.finishLevel(s,'m1l3',3,'2026-01-01',0,true,'m1');
 let p3=C.finishLevel(s,'m4l1',3,'2026-01-01',0,true,'m4');
 let p4=C.finishLevel(s,'m5l1',3,'2026-01-01',0,true,'m5');
 t('100% clear m1 grants chef hat then chef outfit, no dup & no cross-map spoiler',p1.perfectItem==='hat_chef'&&p1dup.perfectItem===null&&p2.perfectItem==='top_chef'&&p2extra.perfectItem===null);
-t('100% clear m4 & m5 grants beret & heart headband',p3.perfectItem==='hat_beret'&&p4.perfectItem==='hat_heart');
-t('10 total perfect rewards exist',C.ALL_PERFECT_POOL.length===10&&C.ALL_PERFECT_POOL.every(id=>!!C.ITEMS[id]));
+let p5=C.finishLevel(s,'m6l1',3,'2026-01-01',0,true,'m6');
+let p6=C.finishLevel(s,'m7l1',3,'2026-01-01',0,true,'m7');
+let p7=C.finishLevel(s,'m8l1',3,'2026-01-01',0,true,'m8');
+let p8=C.finishLevel(s,'m9l1',3,'2026-01-01',0,true,'m9');
+let p9=C.finishLevel(s,'m10l1',3,'2026-01-01',0,true,'m10');
+t('100% clear m4-m10 grants each map themed hat',p3.perfectItem==='hat_beret'&&p4.perfectItem==='hat_heart'&&p5.perfectItem==='hat_visor'&&p6.perfectItem==='hat_pilot'&&p7.perfectItem==='hat_nurse'&&p8.perfectItem==='hat_glasses'&&p9.perfectItem==='hat_bandana');
+t('20 total perfect rewards exist across 10 maps',C.ALL_PERFECT_POOL.length===20&&C.ALL_PERFECT_POOL.every(id=>!!C.ITEMS[id]));
 // special character char_nhu unlocked for everyone (new & legacy saves)
 t('special character char_nhu unlocked by default in newState',C.newState().owned.includes('char_nhu')&&!!C.ITEMS.char_nhu);
 try{

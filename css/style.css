@@ -593,11 +593,21 @@ html:not([data-theme="dark"]) .pill.honey { color: var(--honey-ink); }
 .map-card[data-map-theme="friends"] .map-banner { background: linear-gradient(135deg, #EAF9F1 0%, #F2F9FF 100%); }
 .map-card[data-map-theme="coffee"] .map-banner { background: linear-gradient(135deg, #F8EFE6 0%, #FFF7EE 100%); }
 .map-card[data-map-theme="love"] .map-banner { background: linear-gradient(135deg, #FFEBF3 0%, #FFF4F8 100%); }
+.map-card[data-map-theme="mall"] .map-banner { background: linear-gradient(135deg, #F5ECFF 0%, #FFF2F9 100%); }
+.map-card[data-map-theme="travel"] .map-banner { background: linear-gradient(135deg, #EBF5FF 0%, #F2FAFF 100%); }
+.map-card[data-map-theme="health"] .map-banner { background: linear-gradient(135deg, #E8FAF3 0%, #F4FFF9 100%); }
+.map-card[data-map-theme="office"] .map-banner { background: linear-gradient(135deg, #EEF2FF 0%, #F5F7FF 100%); }
+.map-card[data-map-theme="home"] .map-banner { background: linear-gradient(135deg, #FFF3E5 0%, #FFF9F2 100%); }
 html[data-theme="dark"] .map-card[data-map-theme="noodle"] .map-banner { background: linear-gradient(135deg, #3A252C 0%, #312428 100%); }
 html[data-theme="dark"] .map-card[data-map-theme="lantern"] .map-banner { background: linear-gradient(135deg, #3A2F20 0%, #332422 100%); }
 html[data-theme="dark"] .map-card[data-map-theme="friends"] .map-banner { background: linear-gradient(135deg, #1F332B 0%, #222F3A 100%); }
 html[data-theme="dark"] .map-card[data-map-theme="coffee"] .map-banner { background: linear-gradient(135deg, #362B24 0%, #2D241F 100%); }
 html[data-theme="dark"] .map-card[data-map-theme="love"] .map-banner { background: linear-gradient(135deg, #3D2430 0%, #32212B 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="mall"] .map-banner { background: linear-gradient(135deg, #34253D 0%, #2C2133 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="travel"] .map-banner { background: linear-gradient(135deg, #1F2E3D 0%, #1C2733 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="health"] .map-banner { background: linear-gradient(135deg, #1D342C 0%, #1A2B26 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="office"] .map-banner { background: linear-gradient(135deg, #242A3D 0%, #1F2433 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="home"] .map-banner { background: linear-gradient(135deg, #3B2D22 0%, #30251D 100%); }
 
 .map-body { padding: 12px 16px 16px; }
 .map-tag {
