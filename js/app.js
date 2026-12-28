@@ -955,6 +955,8 @@
         const isNhuExcluded = isNhu && (type === 'hat' || type === 'top');
         const collapsible = type === 'hat' || type === 'top';
         const isOpen = !collapsible || !!wardrobeOpen[type];
+        const visibleIds = (collapsible && !isOpen) ? ids.slice(0, 3) : ids;
+        const hiddenCount = ids.length - visibleIds.length;
         const ownedInType = ids.filter(function (id) { return S.owned.indexOf(id) >= 0; }).length;
         const eqIt = collapsible && S.equip[type] ? C.ITEMS[S.equip[type]] : null;
 
@@ -962,28 +964,27 @@
         if (collapsible) {
           h += '<div class="row between slot-head" data-toggle-slot="' + type + '" style="cursor:pointer;gap:8px">' +
             '<div class="grow"><h2>' + slotName[type] + '</h2>' +
-            '<small>' + ownedInType + '/' + ids.length + (eqIt ? ' · Đang chọn: <span lang="zh-Hans">' + esc(eqIt.zh) + '</span>' : ' · Bấm để xem · 点击展开') + '</small></div>' +
+            '<small>' + ownedInType + '/' + ids.length +
+            (eqIt ? ' · Đang chọn: <span lang="zh-Hans">' + esc(eqIt.zh) + '</span>' : '') +
+            (isOpen ? ' · Thu gọn · 收起' : ' · Còn ' + hiddenCount + ' món · 点击展开') + '</small></div>' +
             '<button type="button" class="btn ghost icon-btn slot-toggle" data-toggle-slot="' + type + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-label="' + (isOpen ? 'Thu gọn ' : 'Mở rộng ') + slotName[type] + '" title="' + (isOpen ? 'Thu gọn · 收起' : 'Mở rộng · 展开') + '">' + (isOpen ? I.minus(18) : I.plus(18)) + '</button></div>';
         } else {
           h += '<h2>' + slotName[type] + '</h2>';
         }
-        if (isOpen) {
-          h += (isNhuExcluded && type === 'hat' ? '<div class="nhu-note">' + I.info(16) + '<span>Bé Như (<span lang="zh-Hans">小如</span>) có trang phục riêng — Mũ &amp; Trang phục hiển thị trên 4 nhân vật thường, đồng thời mỗi trang phục 100% bạn sở hữu sẽ thắp sáng thêm <b>sao hào quang</b> quanh Bé Như (' + perfOwned + '/20)!</span></div>' : '') +
-            '<div class="items-grid' + (isNhuExcluded ? ' nhu-dashed' : '') + '">';
-          if (type === 'hat' || type === 'top') {
-            const isNone = !S.equip[type];
-            h += '<button type="button" class="item-btn ' + (isNone ? 'on' : '') + '" aria-pressed="' + (isNone ? 'true' : 'false') + '" data-eq="' + type + ':">' + I.x(22) + '<span>Không dùng</span><small lang="zh-Hans">卸下</small></button>';
-          }
-          ids.forEach(function (id) {
-            const it = C.ITEMS[id], own = S.owned.indexOf(id) >= 0;
-            const on = (type === 'char' && S.char === id) || (type === 'title' && S.title === id) || ((type === 'hat' || type === 'top') && S.equip[type] === id);
-            const visual = Ic.itemArt(id, 46) + (own ? '' : '<span class="lock-pin" aria-hidden="true">' + I.lock(12) + '</span>');
-            h += '<button type="button" class="item-btn ' + (on ? 'on ' : '') + (own ? '' : 'lock') + '"' + (own ? ' aria-pressed="' + (on ? 'true' : 'false') + '" data-eq="' + type + ':' + id + '"' : ' aria-disabled="true" data-lock="' + id + '"') + '>' +
-              visual + '<span lang="zh-Hans">' + esc(it.zh) + '</span><small>' + esc(it.vi) + (own ? '' : ' (Khóa)') + '</small></button>';
-          });
-          h += '</div>';
+        h += (isNhuExcluded && type === 'hat' ? '<div class="nhu-note">' + I.info(16) + '<span>Bé Như (<span lang="zh-Hans">小如</span>) có trang phục riêng — Mũ &amp; Trang phục hiển thị trên 4 nhân vật thường, đồng thời mỗi trang phục 100% bạn sở hữu sẽ thắp sáng thêm <b>sao hào quang</b> quanh Bé Như (' + perfOwned + '/20)!</span></div>' : '') +
+          '<div class="items-grid' + (isNhuExcluded ? ' nhu-dashed' : '') + '">';
+        if (type === 'hat' || type === 'top') {
+          const isNone = !S.equip[type];
+          h += '<button type="button" class="item-btn ' + (isNone ? 'on' : '') + '" aria-pressed="' + (isNone ? 'true' : 'false') + '" data-eq="' + type + ':">' + I.x(22) + '<span>Không dùng</span><small lang="zh-Hans">卸下</small></button>';
         }
-        h += '</div>';
+        visibleIds.forEach(function (id) {
+          const it = C.ITEMS[id], own = S.owned.indexOf(id) >= 0;
+          const on = (type === 'char' && S.char === id) || (type === 'title' && S.title === id) || ((type === 'hat' || type === 'top') && S.equip[type] === id);
+          const visual = Ic.itemArt(id, 46) + (own ? '' : '<span class="lock-pin" aria-hidden="true">' + I.lock(12) + '</span>');
+          h += '<button type="button" class="item-btn ' + (on ? 'on ' : '') + (own ? '' : 'lock') + '"' + (own ? ' aria-pressed="' + (on ? 'true' : 'false') + '" data-eq="' + type + ':' + id + '"' : ' aria-disabled="true" data-lock="' + id + '"') + '>' +
+            visual + '<span lang="zh-Hans">' + esc(it.zh) + '</span><small>' + esc(it.vi) + (own ? '' : ' (Khóa)') + '</small></button>';
+        });
+        h += '</div></div>';
       });
     } else {
       const muted = Sfx.isMuted();
