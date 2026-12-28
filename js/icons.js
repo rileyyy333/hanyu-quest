@@ -16,6 +16,8 @@
     eye: function (s) { return svg('<path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>', '', s); },
     check: function (s) { return svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', '', s); },
     x: function (s) { return svg('<path d="M6 6l12 12M18 6L6 18"/>', '', s); },
+    minus: function (s) { return svg('<path d="M5 12h14"/>', '', s); },
+    plus: function (s) { return svg('<path d="M12 5v14M5 12h14"/>', '', s); },
     lock: function (s) { return svg('<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>', '', s); },
     star: function (s) { return '<svg class="ico star-on" width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.2.9-4.5 4.3 1.1 6.2L12 17l-5.5 3 1.1-6.2-4.5-4.3 6.2-.9L12 3z"/></svg>'; },
     starOff: function (s) { return '<svg class="ico star-off" width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.2.9-4.5 4.3 1.1 6.2L12 17l-5.5 3 1.1-6.2-4.5-4.3 6.2-.9L12 3z"/></svg>'; },
