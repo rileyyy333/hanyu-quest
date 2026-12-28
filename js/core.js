@@ -211,6 +211,8 @@
   function levelUnlocked(s, data, mi, li) {
     if (!mapUnlocked(s, data, mi)) return false;
     if (li === 0) return true;
+    const lv = data.maps[mi].levels[li];
+    if ((s.stars[lv.id] || 0) >= 1) return true;
     return (s.stars[data.maps[mi].levels[li - 1].id] || 0) >= 1;
   }
 

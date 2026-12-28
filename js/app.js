@@ -534,9 +534,10 @@
       if (open) {
         h += '<div class="map-body"><div class="lv-list">';
         m.levels.forEach(function (l, li) {
-          const ok = C.levelUnlocked(S, DATA, mi, li), s = S.stars[l.id] || 0, boss = l.type === 'dialogue';
-          h += '<button type="button" class="lv ' + (boss ? 'boss ' : '') + (ok ? '' : 'locked') + '" data-lv="' + mi + ',' + li + '">' +
-            '<span class="lv-num">' + (boss ? I.chat(16) : (li + 1)) + '</span>' +
+          const ok = C.levelUnlocked(S, DATA, mi, li), s = S.stars[l.id] || 0, boss = l.type === 'dialogue', vocab = l.type === 'vocab';
+          const numBadge = boss ? I.chat(16) : vocab ? I.book(16) : li;
+          h += '<button type="button" class="lv ' + (boss ? 'boss ' : '') + (vocab ? 'vocab ' : '') + (ok ? '' : 'locked') + '" data-lv="' + mi + ',' + li + '">' +
+            '<span class="lv-num">' + numBadge + '</span>' +
             '<div class="grow"><div style="font-weight:800;font-size:15.5px">' + esc(l.zh) + '</div><small>' + esc(l.vi) + '</small></div>' +
             (ok ? Ic.starsSvg(s, 17) : '<span class="muted">' + I.lock(18) + '</span>') + '</button>';
         });
@@ -698,10 +699,17 @@
     const a = document.createElement('a'); a.download = 'chungnhan-' + id + '.png'; a.href = cv.toDataURL('image/png'); a.click();
   }
 
-  // ---------- Màn chơi (Thường & Đối thoại BOSS) ----------
+  // ---------- Màn chơi (Từ vựng, Thường & Đối thoại BOSS) ----------
   function startLevel(mi, li) {
     Sp.stop(); clearPopups();
     const map = DATA.maps[mi], lv = map.levels[li];
+    if (lv.type === 'vocab') {
+      const steps = lv.words.map(function (w, idx) {
+        return { t: 'vocab', w: w, idx: idx, count: lv.words.length };
+      });
+      run = { mi: mi, li: li, lv: lv, steps: steps, retries: [], inRetry: false, i: 0, ok: 0, speakStars: 0, total: steps.length, combo: 0, maxCombo: 0 };
+      screen = 'level'; render(); return;
+    }
     if (lv.type === 'dialogue') {
       const steps = lv.lines.map(function (ln) {
         return { t: 'dialogue', npc: lv.npc, ln: ln, opts: shuffle([ln.answerZh].concat(ln.distractors)) };
@@ -786,7 +794,30 @@
     window.scrollTo(0, 0);
     const st = run.steps[run.i];
     let h = header();
-    if (st.t === 'learn') {
+    if (st.t === 'vocab') {
+      const w = st.w;
+      const exHtml = esc(w.exZh).replace(esc(w.zh), '<mark class="vocab-hl">' + esc(w.zh) + '</mark>');
+      h += '<div class="card hero vocab-card">' +
+        '<div class="row between"><span class="badge-tag">' + I.book(14) + ' Từ ' + (st.idx + 1) + '/' + st.count + ' · 词语</span><small>Nghe &amp; đọc theo · 跟读</small></div>' +
+        '<div class="vocab-zh">' + esc(w.zh) + '</div>' +
+        '<div class="vocab-py">' + esc(w.py) + '</div>' +
+        '<div class="vocab-vi">' + esc(w.vi) + '</div>' +
+        '<div class="vocab-audio-row">' +
+        '<button type="button" class="audio-circle" id="sp" aria-label="Nghe phát âm từ">' + I.volume(32) + '</button>' +
+        '<button type="button" class="btn ghost small" id="spSlow">' + I.volume(15) + ' 0.65x 慢速 · Chậm</button></div>' +
+        '<div class="vocab-tip">' + I.info(16) + '<div><b>Cách đọc · 读音提示:</b> ' + esc(w.tip) + '</div></div>' +
+        '<div class="vocab-ex">' +
+        '<div class="row between" style="margin-bottom:6px"><small><b>Nội dung &amp; ví dụ · 例句内容</b></small>' +
+        '<button type="button" class="btn ghost small vocab-ex-btn" id="spEx">' + I.volume(14) + ' Nghe câu</button></div>' +
+        '<div class="vocab-ex-zh">' + exHtml + '</div>' +
+        '<div class="word-py" style="margin-top:3px">' + esc(w.exPy) + '</div>' +
+        '<div class="word-vi" style="margin-top:2px">' + esc(w.exVi) + '</div></div>' +
+        '<div id="res"></div>' +
+        (Sp.hasSTT
+          ? '<button type="button" class="btn" id="mic">' + I.mic(19) + ' Bấm và đọc theo · 点击跟读</button><button type="button" class="btn alt" id="self">' + I.check(19) + ' Không có micro — Tự đọc · 我已跟读</button>'
+          : '<div class="warn">' + I.info(18) + '<span>Trình duyệt không hỗ trợ chấm điểm giọng nói. Bạn tự đọc to theo mẫu rồi bấm xác nhận nhé.</span></div><button type="button" class="btn" id="self">' + I.check(19) + ' Tôi đã đọc theo · 我已跟读</button>') +
+        '<button type="button" class="btn ghost" id="skip">Bỏ qua (0 điểm) · 跳过</button></div>';
+    } else if (st.t === 'learn') {
       h += '<div class="card"><div class="section-title" style="margin-bottom:8px">' + I.book(20) + '<h3>Học câu mới (HSK 3–4) · 学一学</h3></div>' +
         run.items.map(function (it, i) {
           return '<button type="button" class="word-row" data-say="' + i + '"><span class="word-em">' + it.em + '</span>' +
@@ -828,7 +859,47 @@
     $app.innerHTML = h;
     bindQuit();
 
-    if (st.t === 'learn') {
+    if (st.t === 'vocab') {
+      const w = st.w;
+      const isLastWord = st.idx === st.count - 1;
+      document.getElementById('sp').onclick = function () { Sp.speak(w.zh, 0.85); };
+      document.getElementById('spSlow').onclick = function () { Sp.speak(w.zh, 0.65); };
+      document.getElementById('spEx').onclick = function () { Sp.speak(w.exZh, 0.86); };
+      addTimer(function () { Sp.speak(w.zh, 0.85); }, 250);
+      document.getElementById('skip').onclick = function () { Sp.stop(); addCombo(false); next(); };
+      function doneVocab(n, msg) {
+        if (!run.inRetry) run.speakStars += n;
+        addCombo(n >= 2);
+        if (n >= 2) Sfx.ok(run.combo); else Sfx.wrong();
+        const resEl = document.getElementById('res');
+        resEl.innerHTML = '<div class="review-box ' + (n >= 2 ? 'ok' : '') + '">' + Ic.starsSvg(n, 28) +
+          '<div style="margin:6px 0 8px">' + msg + '</div><button type="button" class="btn alt" id="nx">' +
+          (isLastWord ? I.check(18) + ' Hoàn thành 10 từ · 完成本节' : 'Từ tiếp theo · 下一个词语 ' + I.chevron(17)) + '</button></div>';
+        resEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        document.getElementById('nx').onclick = next;
+        const m = document.getElementById('mic'), sf = document.getElementById('self');
+        if (m) m.style.display = 'none';
+        if (sf) sf.style.display = 'none';
+        document.getElementById('skip').style.display = 'none';
+      }
+      document.getElementById('self').onclick = function () { Sp.stop(); doneVocab(3, 'Tuyệt vời! Đã đọc xong “' + esc(w.zh) + '” · 已完成跟读'); };
+      if (Sp.hasSTT) {
+        const mic = document.getElementById('mic'); let tries = 0;
+        mic.onclick = function () {
+          mic.disabled = true; mic.classList.add('listening'); mic.innerHTML = I.mic(19) + ' Đang nghe… · 正在听…';
+          Sp.listen(w.zh).then(function (r) {
+            if (screen !== 'level' || !run || run.steps[run.i] !== st || !document.getElementById('res')) return;
+            mic.disabled = false; mic.classList.remove('listening'); mic.innerHTML = I.mic(19) + ' Thử lại · 再试一次'; tries++;
+            if (r.error && r.error !== 'no-speech') {
+              document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>' + (r.error === 'not-allowed' || r.error === 'service-not-allowed' ? 'Chưa cấp quyền micro. Bạn có thể bấm nút “Không có micro — Tự đọc” bên dưới.' : 'Không nhận dạng được (' + esc(r.error) + '). Hãy thử lại.') + '</span></div>'; return;
+            }
+            if (!r.heard) { document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>Không nghe thấy gì. Hãy đọc to rõ từ “' + esc(w.zh) + '” nhé.</span></div>'; return; }
+            if (r.stars >= 2 || tries >= 3) doneVocab(r.stars, 'Tôi nghe được: <b>' + esc(r.heard) + '</b><br>' + (r.stars === 3 ? 'Phát âm chuẩn quá!' : r.stars === 2 ? 'Khá tốt!' : 'Cố lên nhé!'));
+            else document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>Tôi nghe được: <b>' + esc(r.heard) + '</b> — đọc lại một lần nữa nhé (' + tries + '/3)</span></div>';
+          });
+        };
+      }
+    } else if (st.t === 'learn') {
       $app.querySelectorAll('[data-say]').forEach(function (e) { e.onclick = function () { Sp.speak(run.items[+e.dataset.say].zh, 0.88); }; });
       document.getElementById('nx').onclick = next;
     } else if (st.t === 'listen' || st.t === 'read') {

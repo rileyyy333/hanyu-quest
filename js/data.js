@@ -11,6 +11,18 @@ window.GAME_DATA = {
     {
       id: 'm1', zh: '餐厅街', vi: 'Phố nhà hàng', theme: 'noodle', tag: '美食 · Ẩm thực',
       levels: [
+        { id: 'm1v', zh: '高频词语跟读', vi: '10 từ & cụm từ cốt lõi', type: 'vocab', words: [
+          { zh: '预约', py: 'yùyuē', vi: 'Đặt trước', exZh: '我们提前预约了两位。', exPy: 'Wǒmen tíqián yùyuēle liǎng wèi.', exVi: 'Chúng tôi đã đặt trước bàn hai người.', tip: 'Thanh 4 (yù, tròn môi) + thanh 1 (yuē, ngang cao)' },
+          { zh: '靠窗', py: 'kàochuāng', vi: 'Cạnh cửa sổ', exZh: '请问还有靠窗的座位吗？', exPy: 'Qǐngwèn hái yǒu kàochuāng de zuòwèi ma?', exVi: 'Xin hỏi còn chỗ ngồi cạnh cửa sổ không?', tip: 'k- bật hơi (kào thanh 4) + ch- cong lưỡi bật hơi (chuāng thanh 1)' },
+          { zh: '招牌菜', py: 'zhāopáicài', vi: 'Món đặc sản của quán', exZh: '请问你们这儿有什么招牌菜？', exPy: 'Qǐngwèn nǐmen zhèr yǒu shénme zhāopáicài?', exVi: 'Xin hỏi quán mình có món đặc sản nào?', tip: 'zh- cong lưỡi (thanh 1) + p- bật hơi (thanh 2) + c- bật hơi (thanh 4)' },
+          { zh: '菜单', py: 'càidān', vi: 'Thực đơn', exZh: '稍微等一下，我再看看菜单。', exPy: 'Shāowēi děng yíxià, wǒ zài kànkan càidān.', exVi: 'Đợi một chút, tôi xem thêm thực đơn đã.', tip: 'cài (c- bật hơi, thanh 4 dứt khoát) + dān (thanh 1 ngang cao)' },
+          { zh: '过敏', py: 'guòmǐn', vi: 'Dị ứng', exZh: '我对花生过敏，千万别放花生。', exPy: 'Wǒ duì huāshēng guòmǐn, qiānwàn bié fàng huāshēng.', exVi: 'Tôi dị ứng đậu phộng, tuyệt đối đừng cho vào.', tip: 'guò (thanh 4 xuống mạnh) + mǐn (thanh 3 hạ thấp rồi nhích nhẹ)' },
+          { zh: '清淡', py: 'qīngdàn', vi: 'Thanh đạm, ít dầu mỡ', exZh: '少放点儿油，清淡一点儿最好。', exPy: 'Shǎo fàng diǎnr yóu, qīngdàn yìdiǎnr zuì hǎo.', exVi: 'Cho ít dầu thôi, thanh đạm một chút là tốt nhất.', tip: 'q- bật hơi nhẹ đầu lưỡi (qīng thanh 1) + dàn (thanh 4)' },
+          { zh: '筷子', py: 'kuàizi', vi: 'Đũa', exZh: '能帮我换一双干净的筷子吗？', exPy: 'Néng bāng wǒ huàn yì shuāng gānjìng de kuàizi ma?', exVi: 'Có thể đổi giúp tôi một đôi đũa sạch không?', tip: 'kuài (k- bật hơi, thanh 4) + zi (thanh nhẹ, đọc ngắn và khẽ)' },
+          { zh: '结账', py: 'jiézhàng', vi: 'Tính tiền, thanh toán', exZh: '麻烦结一下账，请问可以扫码吗？', exPy: 'Máfan jié yíxià zhàng, qǐngwèn kěyǐ sǎomǎ ma?', exVi: 'Làm phiền tính tiền, có thể quét mã được không?', tip: 'jié (thanh 2 đi lên) + zhàng (zh- cong lưỡi, thanh 4)' },
+          { zh: '打包', py: 'dǎbāo', vi: 'Gói mang về', exZh: '吃不完别浪费，帮我打包吧。', exPy: 'Chī bu wán bié làngfèi, bāng wǒ dǎbāo ba.', exVi: 'Ăn không hết đừng lãng phí, gói mang về giúp tôi nhé.', tip: 'dǎ (nửa thanh 3 trầm) + bāo (thanh 1 ngang cao)' },
+          { zh: '请客', py: 'qǐngkè', vi: 'Mời khách, bao ăn', exZh: '今天我请客，大家别客气！', exPy: 'Jīntiān wǒ qǐngkè, dàjiā bié kèqi!', exVi: 'Hôm nay tôi mời, mọi người đừng khách sáo!', tip: 'qǐng (q- bật hơi, nửa thanh 3) + kè (k- bật hơi, thanh 4)' }
+        ] },
         { id: 'm1l1', zh: '预约与入座', vi: 'Đặt bàn & chọn chỗ', items: [
           ['请问还有靠窗的座位吗？', 'Qǐngwèn hái yǒu kàochuāng de zuòwèi ma?', 'Xin hỏi còn chỗ ngồi cạnh cửa sổ không?', '💺'],
           ['我们提前预约了两位。', 'Wǒmen tíqián yùyuēle liǎng wèi.', 'Chúng tôi đã đặt trước bàn hai người.', '📅'],
@@ -58,6 +70,18 @@ window.GAME_DATA = {
     {
       id: 'm2', zh: '老城区', vi: 'Phố cổ', theme: 'lantern', tag: '出行 · Di chuyển',
       levels: [
+        { id: 'm2v', zh: '高频词语跟读', vi: '10 từ & cụm từ cốt lõi', type: 'vocab', words: [
+          { zh: '红绿灯', py: 'hónglǜdēng', vi: 'Đèn giao thông', exZh: '沿着这条路一直往前走，到红绿灯左转。', exPy: 'Yánzhe zhè tiáo lù yìzhí wǎng qián zǒu, dào hónglǜdēng zuǒ zhuǎn.', exVi: 'Đi thẳng dọc theo con đường này, đến đèn đỏ rẽ trái.', tip: 'hóng (thanh 2) + lǜ (âm ü tròn môi, thanh 4) + dēng (thanh 1)' },
+          { zh: '对面', py: 'duìmiàn', vi: 'Đối diện', exZh: '就在邮局的对面，很容易找到。', exPy: 'Jiù zài yóujú de duìmiàn, hěn róngyì zhǎodào.', exVi: 'Ngay đối diện bưu điện, rất dễ tìm thấy.', tip: 'Hai thanh 4 liên tiếp: duì (xuống dứt khoát) + miàn (xuống mạnh)' },
+          { zh: '步行', py: 'bùxíng', vi: 'Đi bộ', exZh: '大概步行十分钟左右就到了。', exPy: 'Dàgài bùxíng shí fēnzhōng zuǒyòu jiù dàole.', exVi: 'Đi bộ khoảng chừng mười phút là tới nơi.', tip: 'bù (thanh 4) + xíng (x- nhẹ đầu lưỡi, thanh 2 đi lên)' },
+          { zh: '导航', py: 'dǎoháng', vi: 'Chỉ đường, định vị GPS', exZh: '如果你不确定，可以打开地图导航。', exPy: 'Rúguǒ nǐ bú quèdìng, kěyǐ dǎkāi dìtú dǎoháng.', exVi: 'Nếu bạn không chắc, có thể mở bản đồ chỉ đường.', tip: 'dǎo (nửa thanh 3 trầm) + háng (thanh 2 lên giọng)' },
+          { zh: '换乘', py: 'huànchéng', vi: 'Chuyển tuyến (tàu/xe)', exZh: '坐三站以后在中心广场换乘四号线。', exPy: 'Zuò sān zhàn yǐhòu zài Zhōngxīn Guǎngchǎng huànchéng sì hào xiàn.', exVi: 'Đi 3 trạm rồi đổi sang tuyến số 4 ở Quảng trường Trung tâm.', tip: 'huàn (thanh 4) + chéng (ch- cong lưỡi bật hơi, thanh 2)' },
+          { zh: '堵车', py: 'dǔchē', vi: 'Tắc đường, kẹt xe', exZh: '前面有点儿堵车，我们绕一下路吧。', exPy: 'Qiánmiàn yǒudiǎnr dǔchē, wǒmen rào yíxià lù ba.', exVi: 'Phía trước hơi tắc đường, chúng ta đi đường vòng chút nhé.', tip: 'dǔ (nửa thanh 3) + chē (ch- cong lưỡi bật hơi, thanh 1)' },
+          { zh: '末班车', py: 'mòbānchē', vi: 'Chuyến xe cuối cùng', exZh: '请问去机场的末班车是几点？', exPy: 'Qǐngwèn qù jīchǎng de mòbānchē shì jǐ diǎn?', exVi: 'Xin hỏi chuyến xe cuối cùng đi sân bay là mấy giờ?', tip: 'mò (thanh 4) + bān (thanh 1) + chē (ch- cong lưỡi, thanh 1)' },
+          { zh: '靠边', py: 'kàobiān', vi: 'Tấp vào lề, sát bên', exZh: '麻烦在前面那个路口靠边停一下。', exPy: 'Máfan zài qiánmiàn nàge lùkǒu kàobiān tíng yíxià.', exVi: 'Làm phiền tấp vào lề dừng ở ngã rẽ phía trước.', tip: 'kào (k- bật hơi, thanh 4) + biān (thanh 1 ngang cao)' },
+          { zh: '充电宝', py: 'chōngdiànbǎo', vi: 'Sạc dự phòng', exZh: '我的手机没电了，能借用一下充电宝吗？', exPy: 'Wǒ de shǒujī méi diàn le, néng jièyòng yíxià chōngdiànbǎo ma?', exVi: 'Điện thoại tôi hết pin, có thể mượn sạc dự phòng chút không?', tip: 'chōng (cong lưỡi, thanh 1) + diàn (thanh 4) + bǎo (thanh 3)' },
+          { zh: '迷路', py: 'mílù', vi: 'Lạc đường', exZh: '多亏了你的热心指路，不然我肯定迷路。', exPy: 'Duōkuīle nǐ de rèxīn zhǐlù, bùrán wǒ kěndìng mílù.', exVi: 'May nhờ bạn nhiệt tình chỉ đường, không thì tôi chắc chắn bị lạc.', tip: 'mí (thanh 2 đi lên) + lù (thanh 4 rơi xuống dứt khoát)' }
+        ] },
         { id: 'm2l1', zh: '问路与方向', vi: 'Hỏi đường & phương hướng', items: [
           ['请问去老城区的博物馆怎么走方便？', 'Qǐngwèn qù lǎochéngqū de bówùguǎn zěnme zǒu fāngbiàn?', 'Xin hỏi đi bảo tàng ở phố cổ đường nào tiện nhất?', '🏛️'],
           ['沿着这条路一直往前走，到红绿灯左转。', 'Yánzhe zhè tiáo lù yìzhí wǎng qián zǒu, dào hónglǜdēng zuǒ zhuǎn.', 'Đi thẳng dọc theo con đường này, đến đèn đỏ rẽ trái.', '🚦'],
@@ -102,6 +126,18 @@ window.GAME_DATA = {
     {
       id: 'm3', zh: '朋友圈', vi: 'Vòng bạn bè', theme: 'friends', tag: '社交 · Giao tiếp',
       levels: [
+        { id: 'm3v', zh: '高频词语跟读', vi: '10 từ & cụm từ cốt lõi', type: 'vocab', words: [
+          { zh: '负责', py: 'fùzé', vi: 'Phụ trách, chịu trách nhiệm', exZh: '我在一家外贸公司负责市场推广。', exPy: 'Wǒ zài yì jiā wàimào gōngsī fùzé shìchǎng tuīguǎng.', exVi: 'Tôi phụ trách tiếp thị ở một công ty xuất nhập khẩu.', tip: 'fù (thanh 4) + zé (z- không bật hơi, thanh 2 đi lên)' },
+          { zh: '同事', py: 'tóngshì', vi: 'Đồng nghiệp', exZh: '虽然工作挺忙的，但是同事们都很友好。', exPy: 'Suīrán gōngzuò tǐng máng de, dànshì tóngshìmen dōu hěn yǒuhǎo.', exVi: 'Tuy công việc khá bận nhưng đồng nghiệp đều rất thân thiện.', tip: 'tóng (t- bật hơi, thanh 2) + shì (sh- cong lưỡi, thanh 4)' },
+          { zh: '习惯', py: 'xíguàn', vi: 'Quen, thói quen', exZh: '我来中国已经快两年了，越来越习惯这里的生活。', exPy: 'Wǒ lái Zhōngguó yǐjīng kuài liǎng nián le, yuèláiyuè xíguàn zhèlǐ de shēnghuó.', exVi: 'Tôi đến Trung Quốc gần hai năm rồi, càng ngày càng quen cuộc sống ở đây.', tip: 'xí (thanh 2 lên giọng) + guàn (thanh 4 rơi mạnh)' },
+          { zh: '缘分', py: 'yuánfèn', vi: 'Duyên phận', exZh: '认识你真是太有缘分了！', exPy: 'Rènshi nǐ zhēn shì tài yǒu yuánfèn le!', exVi: 'Quen được bạn thật sự là rất có duyên!', tip: 'yuán (tròn môi, thanh 2) + fèn (thanh 4, trong khẩu ngữ đọc hơi nhẹ)' },
+          { zh: '感兴趣', py: 'gǎn xìngqù', vi: 'Có hứng thú, quan tâm', exZh: '我对摄影很感兴趣，经常周末去拍风景。', exPy: 'Wǒ duì shèyǐng hěn gǎn xìngqù, jīngcháng zhōumò qù pāi fēngjǐng.', exVi: 'Tôi rất hứng thú với nhiếp ảnh, cuối tuần hay đi chụp phong cảnh.', tip: 'gǎn (nửa thanh 3) + xìng (thanh 4) + qù (q- tròn môi, thanh 4)' },
+          { zh: '口碑', py: 'kǒubēi', vi: 'Đánh giá tốt, tiếng vang', exZh: '最近有一部新电影口碑特别好。', exPy: 'Zuìjìn yǒu yí bù xīn diànyǐng kǒubēi tèbié hǎo.', exVi: 'Gần đây có một bộ phim mới được đánh giá rất tốt.', tip: 'kǒu (k- bật hơi, nửa thanh 3) + bēi (thanh 1 ngang cao)' },
+          { zh: '临时', py: 'línshí', vi: 'Đột xuất, tạm thời', exZh: '真不好意思，临时有点儿急事，可能要晚到一刻钟。', exPy: 'Zhēn bù hǎoyìsi, línshí yǒudiǎnr jíshì, kěnéng yào wǎn dào yíkèzhōng.', exVi: 'Thật ngại quá, đột xuất có việc gấp, chắc sẽ đến muộn 15 phút.', tip: 'Hai thanh 2 đi lên: lín + shí (sh- cong lưỡi)' },
+          { zh: '联系', py: 'liánxì', vi: 'Liên hệ, liên lạc', exZh: '咱们加个微信吧，有空随时联系。', exPy: 'Zánmen jiā ge Wēixìn ba, yǒu kòng suíshí liánxì.', exVi: 'Chúng mình kết bạn WeChat nhé, rảnh lúc nào liên hệ lúc đó.', tip: 'lián (thanh 2 đi lên) + xì (thanh 4 dứt khoát)' },
+          { zh: '开玩笑', py: 'kāi wánxiào', vi: 'Nói đùa, trêu đùa', exZh: '别往心里去，他只是跟你开个玩笑。', exPy: 'Bié wǎng xīnli qù, tā zhǐshì gēn nǐ kāi ge wánxiào.', exVi: 'Đừng để bụng nhé, anh ấy chỉ đùa bạn chút thôi.', tip: 'kāi (k- bật hơi, thanh 1) + wán (thanh 2) + xiào (thanh 4)' },
+          { zh: '坚持', py: 'jiānchí', vi: 'Kiên trì', exZh: '万事开头难，坚持下去一定能成功。', exPy: 'Wànshì kāitóu nán, jiānchí xiàqù yídìng néng chénggōng.', exVi: 'Vạn sự khởi đầu nan, kiên trì chắc chắn sẽ thành công.', tip: 'jiān (thanh 1 ngang cao) + chí (ch- cong lưỡi bật hơi, thanh 2)' }
+        ] },
         { id: 'm3l1', zh: '自我介绍与工作', vi: 'Giới thiệu & công việc', items: [
           ['我在一家外贸公司负责市场推广。', 'Wǒ zài yì jiā wàimào gōngsī fùzé shìchǎng tuīguǎng.', 'Tôi phụ trách tiếp thị ở một công ty xuất nhập khẩu.', '💼'],
           ['虽然工作挺忙的，但是同事们都很友好。', 'Suīrán gōngzuò tǐng máng de, dànshì tóngshìmen dōu hěn yǒuhǎo.', 'Tuy công việc khá bận nhưng đồng nghiệp đều rất thân thiện.', '🤝'],
@@ -146,6 +182,18 @@ window.GAME_DATA = {
     {
       id: 'm4', zh: '咖啡厅', vi: 'Quán cà phê', theme: 'coffee', tag: '休闲 · Thư giãn',
       levels: [
+        { id: 'm4v', zh: '高频词语跟读', vi: '10 từ & cụm từ cốt lõi', type: 'vocab', words: [
+          { zh: '拿铁', py: 'nátiě', vi: 'Cà phê Latte', exZh: '请给我一杯冰拿铁，少冰而且不要加糖。', exPy: 'Qǐng gěi wǒ yì bēi bīng nátiě, shǎo bīng érqiě bú yào jiā táng.', exVi: 'Cho tôi một ly latte đá, ít đá và đừng thêm đường.', tip: 'ná (thanh 2 lên giọng) + tiě (t- bật hơi, thanh 3)' },
+          { zh: '燕麦奶', py: 'yànmàinǎi', vi: 'Sữa yến mạch', exZh: '请问你们这儿可以把牛奶换成燕麦奶吗？', exPy: 'Qǐngwèn nǐmen zhèr kěyǐ bǎ niúnǎi huànchéng yànmàinǎi ma?', exVi: 'Xin hỏi ở đây có thể đổi sữa bò sang sữa yến mạch không?', tip: 'yàn (thanh 4) + mài (thanh 4) + nǎi (thanh 3 trầm)' },
+          { zh: '手冲', py: 'shǒuchōng', vi: 'Pha thủ công (Pour-over)', exZh: '除了手冲咖啡以外，我还想点一块芝士蛋糕。', exPy: 'Chúle shǒuchōng kāfēi yǐwài, wǒ hái xiǎng diǎn yí kuài zhīshì dàngāo.', exVi: 'Ngoài cà phê pha tay ra, tôi còn muốn gọi một miếng bánh phô mai.', tip: 'shǒu (sh- cong lưỡi, nửa thanh 3) + chōng (ch- bật hơi, thanh 1)' },
+          { zh: '加热', py: 'jiārè', vi: 'Hâm nóng, làm nóng', exZh: '麻烦帮我把面包稍微加热一下。', exPy: 'Máfan bāng wǒ bǎ miànbāo shāowēi jiārè yíxià.', exVi: 'Làm phiền hâm nóng bánh mì giúp tôi một chút.', tip: 'jiā (thanh 1) + rè (r- cong lưỡi rung nhẹ, thanh 4)' },
+          { zh: '插座', py: 'chāzuò', vi: 'Ổ cắm điện', exZh: '请问这附近有带电源插座的座位吗？', exPy: 'Qǐngwèn zhè fùjìn yǒu dài diànyuán chāzuò de zuòwèi ma?', exVi: 'Xin hỏi gần đây có chỗ ngồi kèm ổ cắm điện không?', tip: 'chā (ch- cong lưỡi bật hơi, thanh 1) + zuò (z- thẳng lưỡi, thanh 4)' },
+          { zh: '密码', py: 'mìmǎ', vi: 'Mật khẩu', exZh: '不好意思，请问店里的无线网密码是多少？', exPy: 'Bù hǎoyìsi, qǐngwèn diàn lǐ de wúxiànwǎng mìmǎ shì duōshao?', exVi: 'Xin lỗi, cho hỏi mật khẩu Wi-Fi của quán là gì ạ?', tip: 'mì (thanh 4 xuống dứt khoát) + mǎ (thanh 3 trầm)' },
+          { zh: '注意力', py: 'zhùyìlì', vi: 'Sự tập trung, chú ý', exZh: '这里环境既安静又舒适，非常适合集中注意力。', exPy: 'Zhèlǐ huánjìng jì ānjìng yòu shūshì, fēicháng shìhé jízhōng zhùyìlì.', exVi: 'Không gian ở đây vừa yên tĩnh vừa thoải mái, rất thích hợp tập trung.', tip: 'Ba thanh 4 rõ ràng: zhù (cong lưỡi) + yì + lì' },
+          { zh: '效率', py: 'xiàolǜ', vi: 'Hiệu suất, hiệu quả', exZh: '一到下午我就容易犯困，喝杯美式能提高效率。', exPy: 'Yí dào xiàwǔ wǒ jiù róngyì fànkùn, hē bēi měishì néng tígāo xiàolǜ.', exVi: 'Cứ đến chiều là tôi dễ buồn ngủ, uống ly Americano giúp tăng hiệu suất.', tip: 'xiào (thanh 4) + lǜ (ü tròn môi, thanh 4)' },
+          { zh: '浓郁', py: 'nóngyù', vi: 'Đậm đà, thơm nồng', exZh: '这杯咖啡的香味特别浓郁，喝起来苦中带甜。', exPy: 'Zhè bēi kāfēi de xiāngwèi tèbié nóngyù, hē qilai kǔ zhōng dài tián.', exVi: 'Ly cà phê này hương thơm rất đậm, uống vào đắng dịu hậu ngọt.', tip: 'nóng (thanh 2 đi lên) + yù (tròn môi, thanh 4)' },
+          { zh: '放松', py: 'fàngsōng', vi: 'Thư giãn, thả lỏng', exZh: '店里放的轻音乐让人觉得特别放松。', exPy: 'Diàn lǐ fàng de qīngyīnyuè ràng rén juéde tèbié fàngsōng.', exVi: 'Nhạc nhẹ phát trong quán khiến người ta cảm thấy vô cùng thư giãn.', tip: 'fàng (thanh 4) + sōng (s- thẳng lưỡi, thanh 1 ngang cao)' }
+        ] },
         { id: 'm4l1', zh: '点单与定制', vi: 'Gọi đồ & tùy chỉnh', items: [
           ['请给我一杯冰拿铁，少冰而且不要加糖。', 'Qǐng gěi wǒ yì bēi bīng nátiě, shǎo bīng érqiě bú yào jiā táng.', 'Cho tôi một ly latte đá, ít đá và đừng thêm đường.', '🥤'],
           ['请问你们这儿可以把牛奶换成燕麦奶吗？', 'Qǐngwèn nǐmen zhèr kěyǐ bǎ niúnǎi huànchéng yànmàinǎi ma?', 'Xin hỏi ở đây có thể đổi sữa bò sang sữa yến mạch không?', '🥛'],
@@ -190,6 +238,18 @@ window.GAME_DATA = {
     {
       id: 'm5', zh: '谈恋爱', vi: 'Chuyện tình yêu', theme: 'love', tag: '浪漫 · Lãng mạn',
       levels: [
+        { id: 'm5v', zh: '高频词语跟读', vi: '10 từ & cụm từ cốt lõi', type: 'vocab', words: [
+          { zh: '印象', py: 'yìnxiàng', vi: 'Ấn tượng', exZh: '第一次见面的时候，你就给我留下了深刻的印象。', exPy: 'Dì yī cì jiànmiàn de shíhou, nǐ jiù gěi wǒ liúxiàle shēnkè de yìnxiàng.', exVi: 'Ngay lần đầu gặp mặt, cậu đã để lại cho mình ấn tượng sâu sắc.', tip: 'Hai thanh 4: yìn (xuống gọn) + xiàng (thanh 4 rõ)' },
+          { zh: '期待', py: 'qīdài', vi: 'Mong chờ, kỳ vọng', exZh: '一想到马上要见你，我心里既期待又有点儿紧张。', exPy: 'Yì xiǎngdào mǎshàng yào jiàn nǐ, wǒ xīnli jì qīdài yòu yǒudiǎnr jǐnzhāng.', exVi: 'Cứ nghĩ sắp được gặp cậu là lòng mình vừa mong chờ vừa hơi hồi hộp.', tip: 'qī (q- bật hơi nhẹ, thanh 1) + dài (thanh 4)' },
+          { zh: '浪漫', py: 'làngmàn', vi: 'Lãng mạn', exZh: '为了今天的约会，我提前选了一家很浪漫的餐厅。', exPy: 'Wèile jīntiān de yuēhuì, wǒ tíqián xuǎnle yì jiā hěn làngmàn de cāntīng.', exVi: 'Vì buổi hẹn hôm nay, mình đã chọn trước một nhà hàng rất lãng mạn.', tip: 'Hai thanh 4 rõ ràng: làng + màn' },
+          { zh: '打扮', py: 'dǎban', vi: 'Trang điểm, ăn diện', exZh: '你今天特意打扮了一下，看起来特别迷人！', exPy: 'Nǐ jīntiān tèyì dǎbanle yíxià, kàn qilai tèbié mírén!', exVi: 'Hôm nay cậu đặc biệt chăm chút bản thân, trông thật sự rất cuốn hút!', tip: 'dǎ (thanh 3 trầm) + ban (thanh nhẹ, đọc ngắn nhẹ)' },
+          { zh: '着凉', py: 'zháoliáng', vi: 'Bị cảm lạnh', exZh: '天气降温了，出门记得多穿一件外套，别着凉。', exPy: 'Tiānqì jiàngwēn le, chūmén jìde duō chuān yí jiàn wàitào, bié zháoliáng.', exVi: 'Trời trở lạnh rồi, ra ngoài cậu nhớ mặc thêm áo khoác, đừng để bị cảm nhé.', tip: 'Chú ý đa âm: 着 đọc zháo (thanh 2, không đọc zhe) + liáng (thanh 2)' },
+          { zh: '担心', py: 'dānxīn', vi: 'Lo lắng', exZh: '到家以后一定要告诉我一声，免得我一直担心。', exPy: 'Dào jiā yǐhòu yídìng yào gàosu wǒ yì shēng, miǎnde wǒ yìzhí dānxīn.', exVi: 'Về đến nhà nhất định phải báo mình một tiếng, kẻo mình cứ lo lắng mãi.', tip: 'Hai thanh 1 ngang cao đều nhau: dān + xīn' },
+          { zh: '道歉', py: 'dàoqiàn', vi: 'Xin lỗi', exZh: '刚才是我太冲动了，真心向你道歉，别生气了好吗？', exPy: 'Gāngcái shì wǒ tài chōngdòng le, zhēnxīn xiàng nǐ dàoqiàn, bié shēngqì le hǎo ma?', exVi: 'Lúc nãy là mình quá nóng nảy, thật lòng xin lỗi cậu, đừng giận nữa nhé?', tip: 'dào (thanh 4) + qiàn (q- bật hơi, thanh 4)' },
+          { zh: '包容', py: 'bāoróng', vi: 'Bao dung, vị tha', exZh: '两个人在一起，最重要的是互相理解和包容。', exPy: 'Liǎng ge rén zài yìqǐ, zuì zhòngyào de shì hùxiāng lǐjiě hé bāoróng.', exVi: 'Hai người ở bên nhau, điều quan trọng nhất là thấu hiểu và bao dung lẫn nhau.', tip: 'bāo (thanh 1) + róng (r- cong lưỡi nhẹ, thanh 2 đi lên)' },
+          { zh: '安全感', py: 'ānquángǎn', vi: 'Cảm giác an toàn', exZh: '只要能和你一起面对困难，我就觉得很有安全感。', exPy: 'Zhǐyào néng hé nǐ yìqǐ miànduì kùnnan, wǒ jiù juéde hěn yǒu ānquángǎn.', exVi: 'Chỉ cần có thể cùng cậu đối mặt khó khăn, mình liền thấy rất có cảm giác an toàn.', tip: 'ān (thanh 1) + quán (q- tròn môi, thanh 2) + gǎn (thanh 3)' },
+          { zh: '珍惜', py: 'zhēnxī', vi: 'Trân trọng, quý trọng', exZh: '我会好好珍惜这段感情，不会让你受委屈的。', exPy: 'Wǒ huì hǎohǎo zhēnxī zhè duàn gǎnqíng, bú huì ràng nǐ shòu wěiqu de.', exVi: 'Mình sẽ thật trân trọng tình cảm này, không để cậu phải chịu ấm ức đâu.', tip: 'Hai thanh 1 ngang cao: zhēn (cong lưỡi) + xī' }
+        ] },
         { id: 'm5l1', zh: '心动与约会', vi: 'Rung động & hẹn hò', items: [
           ['第一次见面的时候，你就给我留下了深刻的印象。', 'Dì yī cì jiànmiàn de shíhou, nǐ jiù gěi wǒ liúxiàle shēnkè de yìnxiàng.', 'Ngay lần đầu gặp mặt, cậu đã để lại cho mình ấn tượng sâu sắc.', '💓'],
           ['一想到马上要见你，我心里既期待又有点儿紧张。', 'Yì xiǎngdào mǎshàng yào jiàn nǐ, wǒ xīnli jì qīdài yòu yǒudiǎnr jǐnzhāng.', 'Cứ nghĩ sắp được gặp cậu là lòng mình vừa mong chờ vừa hơi hồi hộp.', '😳'],

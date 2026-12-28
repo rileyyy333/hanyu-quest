@@ -500,6 +500,9 @@ html[data-theme="dark"] .map-card[data-map-theme="love"] .map-banner { backgroun
 .lv:hover:not(.locked) { background: var(--surface-hover); border-color: var(--border-strong); }
 .lv.boss { background: var(--honey-soft); border-color: var(--honey-border); }
 .lv.boss:hover:not(.locked) { filter: brightness(1.03); }
+.lv.vocab { background: var(--primary-soft); border-color: var(--primary-border); }
+.lv.vocab:hover:not(.locked) { filter: brightness(1.02); }
+.lv.vocab .lv-num { background: var(--primary); border-color: var(--primary-deep); color: var(--primary-ink); }
 .lv.locked { opacity: 0.5; cursor: not-allowed; background: var(--locked-bg); }
 
 .lv-num {
@@ -993,6 +996,70 @@ html[data-theme="dark"] .toast { background: #F5EAEF; color: #282025; border-col
 .key-prompt { margin: 5px 0 2px; font-weight: 800; line-height: 1.45; }
 .key-py { font-size: 12.5px; color: var(--ink-muted); margin-bottom: 5px; }
 .key-line { margin-top: 3px; line-height: 1.45; }
+
+/* Vocab Follow-Read Stage */
+.vocab-card { text-align: center; }
+.vocab-zh {
+  font-size: 38px;
+  font-weight: 900;
+  line-height: 1.25;
+  margin-top: 12px;
+  color: var(--ink);
+  letter-spacing: 0.04em;
+}
+.vocab-py {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--primary);
+  margin-top: 4px;
+}
+.vocab-vi {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-top: 4px;
+}
+.vocab-audio-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+.vocab-audio-row .audio-circle { margin: 4px auto; }
+.vocab-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  text-align: left;
+  background: var(--honey-soft);
+  border: 1.5px solid var(--honey-border);
+  border-radius: var(--r-md);
+  padding: 10px 13px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+.vocab-tip .ico { margin-top: 2px; color: var(--honey-deep); }
+html:not([data-theme="dark"]) .vocab-tip { color: var(--honey-ink); }
+.vocab-ex {
+  text-align: left;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+.vocab-ex-btn { min-height: 34px !important; padding: 5px 10px !important; font-size: 12.5px !important; }
+.vocab-ex-zh { font-size: 17px; font-weight: 800; line-height: 1.5; color: var(--ink); }
+.vocab-hl {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-radius: 6px;
+  padding: 0 4px;
+  font-weight: 900;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

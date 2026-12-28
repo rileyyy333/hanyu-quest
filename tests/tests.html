@@ -9,17 +9,21 @@ const out=[];let fail=0;
 function t(name,cond){out.push((cond?'PASS ':'FAIL ')+name);if(!cond)fail++;}
 const C=Core,Sp=Speech;
 // data
-let dataOk=true,count=0,dialogues=0;
+let dataOk=true,count=0,dialogues=0,vocabLevels=0,vocabWords=0;
 GAME_DATA.maps.forEach(m=>m.levels.forEach(l=>{
   if(l.type==='dialogue'){
     dialogues++;
     if(!l.npc||!l.lines||l.lines.length<4)dataOk=false;
     l.lines.forEach(x=>{if(!x.npcZh||!x.npcPy||!x.npcVi||!x.answerZh||!x.answerPy||!x.answerVi||x.distractors.length!==3)dataOk=false;});
+  } else if(l.type==='vocab'){
+    vocabLevels++;
+    if(!Array.isArray(l.words)||l.words.length!==10)dataOk=false;
+    l.words.forEach(w=>{vocabWords++;if(!w.zh||!w.py||!w.vi||!w.exZh||!w.exPy||!w.exVi||!w.tip)dataOk=false;});
   } else {
     l.items.forEach(i=>{count++;if(i.length!==4||!i[0]||!i[1]||!i[2]||!i[3])dataOk=false;});
   }
 }));
-t('data complete ('+count+' items, '+dialogues+' dialogue boss levels)',dataOk&&GAME_DATA.maps.length===5&&count===100&&dialogues===5);
+t('data complete ('+count+' items, '+dialogues+' dialogue boss levels, '+vocabLevels+' vocab stages / '+vocabWords+' words)',dataOk&&GAME_DATA.maps.length===5&&count===100&&dialogues===5&&vocabLevels===5&&vocabWords===50);
 t('placement test 5 questions',Array.isArray(GAME_DATA.placement)&&GAME_DATA.placement.length===5);
 // item unlock descriptions
 t('all items have unlock desc',Object.keys(C.ITEMS).every(k=>!!C.ITEMS[k].unlock));
