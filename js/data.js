@@ -1,12 +1,5 @@
-// Dữ liệu màn chơi HSK 3–4 / HSK 3–4 关卡与情景对话数据（完整标点 + 同场景高区分度 BOSS 干扰项）
+// Dữ liệu màn chơi HSK 3–4 / HSK 3–4 关卡与情景对话数据（完整标点 + 50 词高频跟读 + 同场景高区分度 BOSS 干扰项）
 window.GAME_DATA = {
-  placement: [
-    { zh: '虽然这家餐厅有点儿远，但是菜特别好吃。', py: 'Suīrán zhè jiā cāntīng yǒudiǎnr yuǎn, dànshì cài tèbié hǎochī.', vi: 'Tuy nhà hàng này hơi xa nhưng món ăn rất ngon.', opts: ['Tuy nhà hàng này hơi xa nhưng món ăn rất ngon.', 'Nhà hàng này vừa gần vừa rẻ.', 'Tôi không thích ăn ở nhà hàng này.', 'Nhà hàng này đóng cửa rồi.'] },
-    { zh: '如果明天不下雨，我们就去爬山吧。', py: 'Rúguǒ míngtiān bú xiàyǔ, wǒmen jiù qù páshān ba.', vi: 'Nếu ngày mai trời không mưa, chúng ta đi leo núi nhé.', opts: ['Nếu ngày mai trời không mưa, chúng ta đi leo núi nhé.', 'Hôm qua trời mưa nên tôi ở nhà.', 'Ngày mai chắc chắn sẽ có bão.', 'Tôi không biết đường lên núi.'] },
-    { zh: '除了咖啡以外，我还点了一份甜点。', py: 'Chúle kāfēi yǐwài, wǒ hái diǎnle yí fèn tiándiǎn.', vi: 'Ngoài cà phê ra, tôi còn gọi một phần tráng miệng.', opts: ['Ngoài cà phê ra, tôi còn gọi một phần tráng miệng.', 'Tôi chỉ uống trà, không uống cà phê.', 'Cà phê ở đây quá đắt.', 'Món tráng miệng này quá ngọt.'] },
-    { zh: '你坐地铁到人民广场，然后再换乘二号线。', py: 'Nǐ zuò dìtiě dào Rénmín Guǎngchǎng, ránhòu zài huànchéng èr hào xiàn.', vi: 'Bạn đi tàu điện ngầm đến Quảng trường Nhân dân, sau đó đổi sang tuyến số 2.', opts: ['Bạn đi tàu điện ngầm đến Quảng trường Nhân dân, sau đó đổi sang tuyến số 2.', 'Tàu điện ngầm tuyến số 2 hôm nay tạm ngừng.', 'Đi bộ từ đây đến quảng trường mất hai tiếng.', 'Bạn nên bắt taxi cho nhanh.'] },
-    { zh: '她不但中文说得流利，而且还会写汉字。', py: 'Tā búdàn Zhōngwén shuō de liúlì, érqiě hái huì xiě Hànzì.', vi: 'Cô ấy không chỉ nói tiếng Trung lưu loát mà còn biết viết chữ Hán.', opts: ['Cô ấy không chỉ nói tiếng Trung lưu loát mà còn biết viết chữ Hán.', 'Cô ấy mới học tiếng Trung được hai ngày.', 'Cô ấy chỉ biết nghe, không biết viết.', 'Tiếng Trung đối với cô ấy rất khó.'] }
-  ],
   maps: [
     {
       id: 'm1', zh: '餐厅街', vi: 'Phố nhà hàng', theme: 'noodle', tag: '美食 · Ẩm thực',
@@ -19,7 +12,7 @@ window.GAME_DATA = {
           { zh: '过敏', py: 'guòmǐn', vi: 'Dị ứng', exZh: '我对花生过敏，千万别放花生。', exPy: 'Wǒ duì huāshēng guòmǐn, qiānwàn bié fàng huāshēng.', exVi: 'Tôi dị ứng đậu phộng, tuyệt đối đừng cho vào.', tip: 'guò (thanh 4 xuống mạnh) + mǐn (thanh 3 hạ thấp rồi nhích nhẹ)' },
           { zh: '清淡', py: 'qīngdàn', vi: 'Thanh đạm, ít dầu mỡ', exZh: '少放点儿油，清淡一点儿最好。', exPy: 'Shǎo fàng diǎnr yóu, qīngdàn yìdiǎnr zuì hǎo.', exVi: 'Cho ít dầu thôi, thanh đạm một chút là tốt nhất.', tip: 'q- bật hơi nhẹ đầu lưỡi (qīng thanh 1) + dàn (thanh 4)' },
           { zh: '筷子', py: 'kuàizi', vi: 'Đũa', exZh: '能帮我换一双干净的筷子吗？', exPy: 'Néng bāng wǒ huàn yì shuāng gānjìng de kuàizi ma?', exVi: 'Có thể đổi giúp tôi một đôi đũa sạch không?', tip: 'kuài (k- bật hơi, thanh 4) + zi (thanh nhẹ, đọc ngắn và khẽ)' },
-          { zh: '结账', py: 'jiézhàng', vi: 'Tính tiền, thanh toán', exZh: '麻烦结一下账，请问可以扫码吗？', exPy: 'Máfan jié yíxià zhàng, qǐngwèn kěyǐ sǎomǎ ma?', exVi: 'Làm phiền tính tiền, có thể quét mã được không?', tip: 'jié (thanh 2 đi lên) + zhàng (zh- cong lưỡi, thanh 4)' },
+          { zh: '结账', hl: '结一下账', py: 'jiézhàng', vi: 'Tính tiền, thanh toán', exZh: '麻烦结一下账，请问可以扫码吗？', exPy: 'Máfan jié yíxià zhàng, qǐngwèn kěyǐ sǎomǎ ma?', exVi: 'Làm phiền tính tiền, có thể quét mã được không?', tip: 'jié (thanh 2) + zhàng (thanh 4). Động từ ly hợp: có thể tách thành “结一下账”' },
           { zh: '打包', py: 'dǎbāo', vi: 'Gói mang về', exZh: '吃不完别浪费，帮我打包吧。', exPy: 'Chī bu wán bié làngfèi, bāng wǒ dǎbāo ba.', exVi: 'Ăn không hết đừng lãng phí, gói mang về giúp tôi nhé.', tip: 'dǎ (nửa thanh 3 trầm) + bāo (thanh 1 ngang cao)' },
           { zh: '请客', py: 'qǐngkè', vi: 'Mời khách, bao ăn', exZh: '今天我请客，大家别客气！', exPy: 'Jīntiān wǒ qǐngkè, dàjiā bié kèqi!', exVi: 'Hôm nay tôi mời, mọi người đừng khách sáo!', tip: 'qǐng (q- bật hơi, nửa thanh 3) + kè (k- bật hơi, thanh 4)' }
         ] },
@@ -71,7 +64,7 @@ window.GAME_DATA = {
       id: 'm2', zh: '老城区', vi: 'Phố cổ', theme: 'lantern', tag: '出行 · Di chuyển',
       levels: [
         { id: 'm2v', zh: '高频词语跟读', vi: '10 từ & cụm từ cốt lõi', type: 'vocab', words: [
-          { zh: '红绿灯', py: 'hónglǜdēng', vi: 'Đèn giao thông', exZh: '沿着这条路一直往前走，到红绿灯左转。', exPy: 'Yánzhe zhè tiáo lù yìzhí wǎng qián zǒu, dào hónglǜdēng zuǒ zhuǎn.', exVi: 'Đi thẳng dọc theo con đường này, đến đèn đỏ rẽ trái.', tip: 'hóng (thanh 2) + lǜ (âm ü tròn môi, thanh 4) + dēng (thanh 1)' },
+          { zh: '红绿灯', py: 'hónglǜdēng', vi: 'Đèn giao thông', exZh: '沿着这条路一直往前走，到红绿灯左转。', exPy: 'Yánzhe zhè tiáo lù yìzhí wǎng qián zǒu, dào hónglǜdēng zuǒ zhuǎn.', exVi: 'Đi thẳng dọc theo con đường này, đến đèn giao thông rẽ trái.', tip: 'hóng (thanh 2) + lǜ (âm ü tròn môi, thanh 4) + dēng (thanh 1)' },
           { zh: '对面', py: 'duìmiàn', vi: 'Đối diện', exZh: '就在邮局的对面，很容易找到。', exPy: 'Jiù zài yóujú de duìmiàn, hěn róngyì zhǎodào.', exVi: 'Ngay đối diện bưu điện, rất dễ tìm thấy.', tip: 'Hai thanh 4 liên tiếp: duì (xuống dứt khoát) + miàn (xuống mạnh)' },
           { zh: '步行', py: 'bùxíng', vi: 'Đi bộ', exZh: '大概步行十分钟左右就到了。', exPy: 'Dàgài bùxíng shí fēnzhōng zuǒyòu jiù dàole.', exVi: 'Đi bộ khoảng chừng mười phút là tới nơi.', tip: 'bù (thanh 4) + xíng (x- nhẹ đầu lưỡi, thanh 2 đi lên)' },
           { zh: '导航', py: 'dǎoháng', vi: 'Chỉ đường, định vị GPS', exZh: '如果你不确定，可以打开地图导航。', exPy: 'Rúguǒ nǐ bú quèdìng, kěyǐ dǎkāi dìtú dǎoháng.', exVi: 'Nếu bạn không chắc, có thể mở bản đồ chỉ đường.', tip: 'dǎo (nửa thanh 3 trầm) + háng (thanh 2 lên giọng)' },
@@ -135,7 +128,7 @@ window.GAME_DATA = {
           { zh: '口碑', py: 'kǒubēi', vi: 'Đánh giá tốt, tiếng vang', exZh: '最近有一部新电影口碑特别好。', exPy: 'Zuìjìn yǒu yí bù xīn diànyǐng kǒubēi tèbié hǎo.', exVi: 'Gần đây có một bộ phim mới được đánh giá rất tốt.', tip: 'kǒu (k- bật hơi, nửa thanh 3) + bēi (thanh 1 ngang cao)' },
           { zh: '临时', py: 'línshí', vi: 'Đột xuất, tạm thời', exZh: '真不好意思，临时有点儿急事，可能要晚到一刻钟。', exPy: 'Zhēn bù hǎoyìsi, línshí yǒudiǎnr jíshì, kěnéng yào wǎn dào yíkèzhōng.', exVi: 'Thật ngại quá, đột xuất có việc gấp, chắc sẽ đến muộn 15 phút.', tip: 'Hai thanh 2 đi lên: lín + shí (sh- cong lưỡi)' },
           { zh: '联系', py: 'liánxì', vi: 'Liên hệ, liên lạc', exZh: '咱们加个微信吧，有空随时联系。', exPy: 'Zánmen jiā ge Wēixìn ba, yǒu kòng suíshí liánxì.', exVi: 'Chúng mình kết bạn WeChat nhé, rảnh lúc nào liên hệ lúc đó.', tip: 'lián (thanh 2 đi lên) + xì (thanh 4 dứt khoát)' },
-          { zh: '开玩笑', py: 'kāi wánxiào', vi: 'Nói đùa, trêu đùa', exZh: '别往心里去，他只是跟你开个玩笑。', exPy: 'Bié wǎng xīnli qù, tā zhǐshì gēn nǐ kāi ge wánxiào.', exVi: 'Đừng để bụng nhé, anh ấy chỉ đùa bạn chút thôi.', tip: 'kāi (k- bật hơi, thanh 1) + wán (thanh 2) + xiào (thanh 4)' },
+          { zh: '开玩笑', hl: '开个玩笑', py: 'kāi wánxiào', vi: 'Nói đùa, trêu đùa', exZh: '别往心里去，他只是跟你开个玩笑。', exPy: 'Bié wǎng xīnli qù, tā zhǐshì gēn nǐ kāi ge wánxiào.', exVi: 'Đừng để bụng nhé, anh ấy chỉ đùa bạn chút thôi.', tip: 'kāi (k- bật hơi, thanh 1) + wán (thanh 2) + xiào (thanh 4). Động từ ly hợp: “开个玩笑”' },
           { zh: '坚持', py: 'jiānchí', vi: 'Kiên trì', exZh: '万事开头难，坚持下去一定能成功。', exPy: 'Wànshì kāitóu nán, jiānchí xiàqù yídìng néng chénggōng.', exVi: 'Vạn sự khởi đầu nan, kiên trì chắc chắn sẽ thành công.', tip: 'jiān (thanh 1 ngang cao) + chí (ch- cong lưỡi bật hơi, thanh 2)' }
         ] },
         { id: 'm3l1', zh: '自我介绍与工作', vi: 'Giới thiệu & công việc', items: [

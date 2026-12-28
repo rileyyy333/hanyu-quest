@@ -77,7 +77,7 @@
           shuffled: ['两年了', '已经', '学习中文', '我', '来中国'],
           endPunc: '。',
           answer: '我已经来中国学习中文两年了。',
-          answers: ['我已经来中国学习中文两年了', '我来中国学习中文已经两年了', '我已经来中国两年了学习中文'],
+          answers: ['我已经来中国学习中文两年了', '我来中国学习中文已经两年了'],
           py: 'Wǒ yǐjīng lái Zhōngguó xuéxí Zhōngwén liǎng nián le.',
           exp: 'Tôi đã đến Trung Quốc học tiếng Trung 2 năm rồi. (Cả “我已经来中国学习中文两年了” và “我来中国学习中文已经两年了” đều đúng ngữ pháp.)' },
         { sec: 'write', kind: 'order',
@@ -170,7 +170,7 @@
           shuffled: ['只好', '足球比赛', '推迟了', '由于', '突然下起大雨'],
           endPunc: '。',
           answer: '由于突然下起大雨，足球比赛只好推迟了。',
-          answers: ['由于突然下起大雨足球比赛只好推迟了'],
+          answers: ['由于突然下起大雨足球比赛只好推迟了', '足球比赛由于突然下起大雨只好推迟了'],
           py: 'Yóuyú tūrán xià qǐ dàyǔ, zúqiú bǐsài zhǐhǎo tuīchí le.',
           exp: 'Cấu trúc 由于……，只好…… (Do ... nên đành phải ...): Do trời đột ngột mưa to, trận bóng đành phải hoãn.' },
         { sec: 'write', kind: 'order',
@@ -221,16 +221,19 @@
       if (good) counts[q.sec].ok++;
       return { q: q, user: a, good: good, idx: idx };
     });
-    const listen = Math.round((counts.listen.ok / counts.listen.tot) * 100);
-    const read = Math.round((counts.read.ok / counts.read.tot) * 100);
-    const write = Math.round((counts.write.ok / counts.write.tot) * 100);
+    const listen = counts.listen.tot ? Math.round((counts.listen.ok / counts.listen.tot) * 100) : 0;
+    const read = counts.read.tot ? Math.round((counts.read.ok / counts.read.tot) * 100) : 0;
+    const write = counts.write.tot ? Math.round((counts.write.ok / counts.write.tot) * 100) : 0;
     const total = listen + read + write;
     return { listen: listen, read: read, write: write, total: total, passed: total >= 180, details: details };
   }
 
   const KEY = 'hanyuquest_mock_best';
   function loadBest() {
-    try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
+    try {
+      const r = JSON.parse(localStorage.getItem(KEY));
+      return (r && typeof r === 'object' && !Array.isArray(r)) ? r : {};
+    } catch (e) { return {}; }
   }
   function saveBest(examId, score) {
     const b = loadBest();

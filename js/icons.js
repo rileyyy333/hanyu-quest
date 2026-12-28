@@ -145,10 +145,12 @@
         '<path d="M65 14c1.2-2 3.8-2 4.4 0 .5 2-2 4-4.4 5.4-2.4-1.4-4.9-3.4-4.4-5.4.6-2 3.2-2 4.4 0z" fill="#FF6B93" stroke="#3E2D28" stroke-width="1.6"/>';
     }
 
+    const clipId = 'mc_' + (charId || 'c') + '_' + (topId || 't') + '_' + size;
     return '<svg class="mascot-svg" width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' +
+      '<defs><clipPath id="' + clipId + '"><circle cx="50" cy="54" r="44"/></clipPath></defs>' +
       '<circle cx="50" cy="54" r="44" fill="var(--primary-soft)"/>' +
       '<circle cx="20" cy="24" r="3" fill="#FFD166" opacity=".8"/><circle cx="82" cy="28" r="2.2" fill="#FF9EBB" opacity=".8"/>' +
-      body + head + face + hat + '</svg>';
+      '<g clip-path="url(#' + clipId + ')">' + body + '</g>' + head + face + hat + '</svg>';
   }
 
   // NPC 专属可爱头像（5 张地图各有专属角色）
@@ -163,7 +165,7 @@
       '<path d="M25 53 C25 25, 75 25, 75 53 C64 41, 36 41, 25 53 Z" fill="#5A3A31" stroke="#3E2D28" stroke-width="2.3"/><path d="M74 24c2-3 6-3 7 0 1 3-3 6-7 9-4-3-8-6-7-9 1-3 5-3 7 0z" fill="#FF6B93" stroke="#3E2D28" stroke-width="1.6"/>'
     ];
     return '<svg class="npc-svg" width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' +
-      '<circle cx="50" cy="50" r="46" fill="' + bg + '" stroke="#F0E4D8" stroke-width="2"/>' +
+      '<circle cx="50" cy="50" r="46" fill="' + bg + '" stroke="var(--border)" stroke-width="2"/>' +
       '<circle cx="50" cy="56" r="23" fill="#FFE6D4" stroke="#3E2D28" stroke-width="2.5"/>' + (hats[mapIdx] || hats[0]) +
       '<circle cx="41" cy="56" r="2.8" fill="#3E2D28"/><circle cx="59" cy="56" r="2.8" fill="#3E2D28"/>' +
       '<ellipse cx="34" cy="61" rx="3.8" ry="2.4" fill="#FF9AA2" opacity=".75"/><ellipse cx="66" cy="61" rx="3.8" ry="2.4" fill="#FF9AA2" opacity=".75"/>' +

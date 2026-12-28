@@ -2,14 +2,15 @@
 <html><head><meta charset="utf-8"><title>Tests</title></head>
 <body><pre id="out">running…</pre>
 <script src="../js/data.js"></script>
+<script src="../js/mock.js"></script>
 <script src="../js/core.js"></script>
 <script src="../js/speech.js"></script>
 <script>
 const out=[];let fail=0;
 function t(name,cond){out.push((cond?'PASS ':'FAIL ')+name);if(!cond)fail++;}
-const C=Core,Sp=Speech;
+const C=Core,Sp=Speech,M=MockExam;
 // data
-let dataOk=true,count=0,dialogues=0,vocabLevels=0,vocabWords=0;
+let dataOk=true,count=0,dialogues=0,vocabLevels=0,vocabWords=0,vocabHlOk=true;
 GAME_DATA.maps.forEach(m=>m.levels.forEach(l=>{
   if(l.type==='dialogue'){
     dialogues++;
@@ -18,28 +19,34 @@ GAME_DATA.maps.forEach(m=>m.levels.forEach(l=>{
   } else if(l.type==='vocab'){
     vocabLevels++;
     if(!Array.isArray(l.words)||l.words.length!==10)dataOk=false;
-    l.words.forEach(w=>{vocabWords++;if(!w.zh||!w.py||!w.vi||!w.exZh||!w.exPy||!w.exVi||!w.tip)dataOk=false;});
+    l.words.forEach(w=>{
+      vocabWords++;
+      if(!w.zh||!w.py||!w.vi||!w.exZh||!w.exPy||!w.exVi||!w.tip)dataOk=false;
+      if(w.exZh.indexOf(w.hl||w.zh)<0)vocabHlOk=false;
+    });
   } else {
     l.items.forEach(i=>{count++;if(i.length!==4||!i[0]||!i[1]||!i[2]||!i[3])dataOk=false;});
   }
 }));
 t('data complete ('+count+' items, '+dialogues+' dialogue boss levels, '+vocabLevels+' vocab stages / '+vocabWords+' words)',dataOk&&GAME_DATA.maps.length===5&&count===100&&dialogues===5&&vocabLevels===5&&vocabWords===50);
-t('placement test 5 questions',Array.isArray(GAME_DATA.placement)&&GAME_DATA.placement.length===5);
+t('all 50 vocab words highlight cleanly in exZh (including separable verbs)',vocabHlOk);
 // item unlock descriptions
 t('all items have unlock desc',Object.keys(C.ITEMS).every(k=>!!C.ITEMS[k].unlock));
 // similarity & multi-digit Chinese number conversion
 t('sim exact',Sp.similarity('我要这个','我要这个')===1);
 t('sim punctuation',Sp.similarity('你好，我叫小明。','你好我叫小明')===1);
 t('sim multi-digit 88 & 24 & 10',Sp.similarity('人民路88号','人民路八十八号')===1&&Sp.similarity('24小时','二十四小时')===1&&Sp.similarity('步行10分钟','步行十分钟')===1);
+t('numToZh edge cases 0/100/105/115',Sp.numToZh(0)==='零'&&Sp.numToZh(100)==='一百'&&Sp.numToZh(105)==='一百零五'&&Sp.numToZh(115)==='一百一十五');
 t('sim 2 vs 两 & 的/地/得',Sp.similarity('2位','两位')===1&&Sp.similarity('安安静静的陪着你','安安静静地陪着你')===1);
 t('sim wrong low',Sp.starsFor(Sp.similarity('你好','我要这个'))===0);
+t('short 2-char vocab fair 2-star scoring',Sp.starsFor(0.5,2)===2&&Sp.starsFor(0.5,6)===1);
 // punctuation check on all 100 items
 let punctOk=true;
 GAME_DATA.maps.forEach(m=>m.levels.forEach(l=>{if(l.items)l.items.forEach(i=>{if(!/[。？！]$/.test(i[0])||!/[.?!]$/.test(i[2]))punctOk=false;});}));
 t('all 100 items end with punctuation',punctOk);
-// 60% pass threshold & anti-farm
-t('stars threshold <60% fails',C.levelStars(.59)===0&&C.levelStars(.3)===0);
-t('stars thresholds >=60%',C.levelStars(.6)===1&&C.levelStars(.75)===2&&C.levelStars(.85)===3);
+// 60% pass threshold & NaN guard & anti-farm
+t('stars threshold <60% & NaN fail',C.levelStars(.59)===0&&C.levelStars(.3)===0&&C.levelStars(NaN)===0);
+t('stars thresholds >=60%',C.levelStars(.6)===1&&C.levelStars(.72)===2&&C.levelStars(.85)===3);
 let s=C.newState();
 let failRes=C.finishLevel(s,'m1l1',0,'2026-01-01',0);
 t('fail level no pass no coins no checkin',!failRes.passed&&failRes.coins===0&&s.coins===0&&s.streak===0);
@@ -62,7 +69,7 @@ t('placement 5/5 unlocks all 5 maps',C.mapUnlocked(s,GAME_DATA,3)&&C.mapUnlocked
 s=C.newState();C.checkin(s,'2026-01-05');
 let back=C.checkin(s,'2026-01-04');
 t('negative date gap blocked',!back.isNew&&s.streak===1&&s.days.length===1&&s.last==='2026-01-05');
-// streak
+// streak & passes edge cases
 s=C.newState();
 let r=C.checkin(s,'2026-01-01');
 t('day1 reward',r.rewards.length===1&&r.rewards[0].days===1&&s.owned.includes('hat_cap'));
@@ -81,6 +88,11 @@ s=C.newState();s.coins=100;C.checkin(s,'2026-01-01');C.checkin(s,'2026-01-02');
 t('buy pass',C.buyPass(s,'2026-01-03').ok&&s.passes===1&&s.coins===50);
 C.checkin(s,'2026-01-04');
 t('pass keeps streak',s.streak===4);
+// 2 missed days with only 1 pass must NOT consume the 1 pass; 3 missed days with 3 passes breaks streak
+s=C.newState();s.passes=1;C.checkin(s,'2026-01-01');C.checkin(s,'2026-01-04');
+t('2 missed days with 1 pass breaks streak without wasting pass',s.streak===1&&s.passes===1);
+s=C.newState();s.passes=3;C.checkin(s,'2026-01-01');C.checkin(s,'2026-01-05');
+t('3 missed days exceeds max 2-day pass limit',s.streak===1&&s.passes===3);
 // pass limit
 s=C.newState();s.coins=500;C.buyPass(s,'2026-02-01');C.buyPass(s,'2026-02-02');
 t('pass limit 2/month',C.buyPass(s,'2026-02-03').ok===false&&C.buyPass(s,'2026-03-01').ok===true);
@@ -89,11 +101,19 @@ s=C.newState();let got=[];
 for(let i=0;i<365;i++){const d=new Date(Date.UTC(2026,0,1+i));const ds=d.toISOString().slice(0,10);C.checkin(s,ds).rewards.forEach(x=>got.push(x.days));}
 t('all 8 milestones',got.join()===C.MILESTONES.join());
 t('year items',s.owned.includes('c365')&&s.owned.includes('char_panda')&&s.owned.includes('hat_crown'));
-// map unlock by clearing all 5 levels
+// map unlock backward compat (existing save cleared m1l1..m1l5 without m1v still unlocks map 2)
 s=C.newState();
-GAME_DATA.maps[0].levels.forEach(l=>s.stars[l.id]=1);
-t('map2 unlocked after map1 clear',C.mapUnlocked(s,GAME_DATA,1));
-t('level order',C.levelUnlocked(s,GAME_DATA,1,0)&&!C.levelUnlocked(s,GAME_DATA,1,1));
+GAME_DATA.maps[0].levels.forEach(l=>{if(l.type!=='vocab')s.stars[l.id]=1;});
+t('map2 unlocked for legacy saves without vocab stage',C.mapUnlocked(s,GAME_DATA,1));
+t('level order & legacy cleared level remains unlocked',C.levelUnlocked(s,GAME_DATA,1,0)&&!C.levelUnlocked(s,GAME_DATA,1,1)&&C.levelUnlocked(s,GAME_DATA,0,1));
+// corrupted localStorage resilience
+try{
+  const bak=localStorage.getItem('hanyuquest_v1');
+  localStorage.setItem('hanyuquest_v1','{"name":"X","equip":null,"owned":"bad","stars":[]}');
+  const loaded=C.Store.load();
+  t('Store.load sanitizes corrupted JSON',loaded.name==='X'&&loaded.equip&&Array.isArray(loaded.owned)&&!Array.isArray(loaded.stars));
+  if(bak!==null)localStorage.setItem('hanyuquest_v1',bak);else localStorage.removeItem('hanyuquest_v1');
+}catch(e){t('Store.load sanitizes corrupted JSON',false);}
 // 100% perfect rewards (strict per-map binding, no cross-map spoiler)
 s=C.newState();
 let p1=C.finishLevel(s,'m1l1',3,'2026-01-01',0,true,'m1');
@@ -105,6 +125,31 @@ let p4=C.finishLevel(s,'m5l1',3,'2026-01-01',0,true,'m5');
 t('100% clear m1 grants chef hat then chef outfit, no dup & no cross-map spoiler',p1.perfectItem==='hat_chef'&&p1dup.perfectItem===null&&p2.perfectItem==='top_chef'&&p2extra.perfectItem===null);
 t('100% clear m4 & m5 grants beret & heart headband',p3.perfectItem==='hat_beret'&&p4.perfectItem==='hat_heart');
 t('10 total perfect rewards exist',C.ALL_PERFECT_POOL.length===10&&C.ALL_PERFECT_POOL.every(id=>!!C.ITEMS[id]));
+// MockExam structure & grading
+let mockStructOk=true;
+['hsk3','hsk4'].forEach(id=>{
+  const ex=M.EXAMS[id];
+  if(!ex||ex.questions.length!==15)mockStructOk=false;
+  ex.questions.forEach(q=>{
+    if(q.kind==='order'){
+      const a=q.words.slice().sort().join('|'),b=q.shuffled.slice().sort().join('|');
+      if(a!==b)mockStructOk=false;
+    }
+  });
+});
+t('MockExam HSK 3 & HSK 4 structure valid (15 Qs each, exact permutations)',mockStructOk);
+const emptyRes=M.gradeExam(M.EXAMS.hsk3,M.EXAMS.hsk3.questions.map(q=>q.kind==='order'?[]:null));
+t('MockExam empty submission scores 0/300 fail',emptyRes.total===0&&!emptyRes.passed);
+const altAns=M.EXAMS.hsk3.questions.map((q,i)=>{
+  if(i===12)return ['我','来中国','学习中文','已经','两年了'];
+  if(i===14)return ['她','一边','做饭','一边','听音乐'];
+  return q.kind==='order'?q.words.slice():q.answer;
+});
+const fullRes=M.gradeExam(M.EXAMS.hsk3,altAns);
+t('MockExam HSK 3 full score 300/300 with valid alt word orders',fullRes.total===300&&fullRes.passed&&fullRes.details[12].good&&fullRes.details[14].good);
+const h4Alt=M.EXAMS.hsk4.questions.map((q,i)=>i===11?['足球比赛','由于','突然下起大雨','只好','推迟了']:(q.kind==='order'?q.words.slice():q.answer));
+const h4Res=M.gradeExam(M.EXAMS.hsk4,h4Alt);
+t('MockExam HSK 4 accepts valid alt order on Q12',h4Res.total===300&&h4Res.details[11].good);
 document.getElementById('out').textContent=out.join('\n')+'\n\n'+(fail?fail+' FAILED':'ALL PASSED');
 document.title=fail?'FAIL':'PASS';
 </script></body></html>

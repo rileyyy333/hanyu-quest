@@ -4,7 +4,7 @@
   let S = C.Store.load();
   const $app = document.getElementById('app');
   let screen = 'home', run = null, tab = 'home', mockRun = null, mockTick = null, mockPaused = false;
-  let popupQueue = [], popupOpen = false, pendingTimers = [];
+  let popupQueue = [], popupOpen = false, pendingTimers = [], activePopupClosers = [];
 
   // Chế độ màu (Dâu tây / Kem sữa) + Sáng / Đêm dịu mắt
   const THEME_KEY = 'hanyuquest_theme', PALETTE_KEY = 'hanyuquest_palette';
@@ -56,7 +56,7 @@
   }
 
   function save() { C.Store.save(S); }
-  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function cap(t) { t = String(t || ''); return t ? t.charAt(0).toUpperCase() + t.slice(1) : ''; }
   function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toast.h); toast.h = setTimeout(function () { t.classList.add('hidden'); }, 2800); }
@@ -65,11 +65,11 @@
   function addTimer(fn, ms) { const id = setTimeout(fn, ms); pendingTimers.push(id); return id; }
   function clearTimers() { pendingTimers.forEach(clearTimeout); pendingTimers = []; }
 
-  // 串行弹窗队列：防止 100% 奖励弹窗与打卡奖励弹窗重叠，统一锁定滚动与 Esc 关闭
-  function openPopupBox(html, onBind) {
+  // 串行弹窗队列：防止奖励弹窗重叠，统一锁定滚动、焦点循环与 Esc 回调
+  function openPopupBox(html, onBind, onCancel) {
+    const prevFocus = document.activeElement;
     clearFocus();
     popupOpen = true;
-    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const d = document.createElement('div');
     d.className = 'popup';
@@ -77,19 +77,42 @@
     d.setAttribute('aria-modal', 'true');
     d.innerHTML = '<div class="box">' + html + '</div>';
     document.body.appendChild(d);
-    function close() {
-      document.removeEventListener('keydown', onEsc);
+    let closed = false;
+    function close(fromEsc) {
+      if (closed) return;
+      closed = true;
+      document.removeEventListener('keydown', onKey);
+      const idx = activePopupClosers.indexOf(close);
+      if (idx >= 0) activePopupClosers.splice(idx, 1);
       d.remove();
-      if (!document.querySelector('.popup')) { document.body.style.overflow = ''; mockPaused = false; }
-      popupOpen = false;
-      if (popupQueue.length) {
+      if (!document.querySelector('.popup')) {
+        document.body.style.overflow = '';
+        popupOpen = false;
+      }
+      if (fromEsc && typeof onCancel === 'function') onCancel();
+      if (prevFocus && prevFocus.focus && document.contains(prevFocus)) {
+        try { prevFocus.focus(); } catch (e) {}
+      }
+      if (!popupOpen && popupQueue.length) {
         const nextFn = popupQueue.shift();
         addTimer(nextFn, 160);
       }
     }
-    function onEsc(e) { if (e.key === 'Escape') close(); }
-    document.addEventListener('keydown', onEsc);
-    onBind(d, close);
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); close(true); return; }
+      if (e.key === 'Tab') {
+        const btns = Array.prototype.slice.call(d.querySelectorAll('button:not(:disabled), [tabindex]:not([tabindex="-1"])'));
+        if (!btns.length) return;
+        const first = btns[0], last = btns[btns.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    }
+    activePopupClosers.push(close);
+    document.addEventListener('keydown', onKey);
+    onBind(d, function () { close(false); });
+    const firstBtn = d.querySelector('button:not(:disabled)');
+    if (firstBtn) try { firstBtn.focus(); } catch (e) {}
   }
   function enqueuePopup(fn) {
     if (popupOpen) popupQueue.push(fn);
@@ -98,10 +121,15 @@
   function clearPopups() {
     clearTimers();
     if (mockTick) { clearInterval(mockTick); mockTick = null; }
+    mockPaused = false;
     popupQueue = [];
+    activePopupClosers.slice().forEach(function (fn) { fn(false); });
+    document.querySelectorAll('.popup').forEach(function (el) { el.remove(); });
+    document.body.style.overflow = '';
+    popupOpen = false;
   }
 
-  function modal(title, bodyHtml, buttons) {
+  function modal(title, bodyHtml, buttons, onCancel) {
     openPopupBox(
       '<h2>' + esc(title) + '</h2><div style="margin:12px 0;color:var(--ink-muted)">' + bodyHtml + '</div>' +
       '<div class="row" style="margin-top:14px">' + buttons.map(function (b, i) {
@@ -111,14 +139,20 @@
         d.querySelectorAll('[data-mb]').forEach(function (el) {
           el.onclick = function () { close(); if (buttons[+el.dataset.mb].fn) buttons[+el.dataset.mb].fn(); };
         });
-      }
+      },
+      onCancel
     );
   }
 
-  // 键盘快捷键：A/B/C/D 或 1/2/3/4 快速选答
+  // 键盘快捷键：A/B/C/D 或 1/2/3/4 快速选答，Enter 推进下一步
   document.addEventListener('keydown', function (e) {
     if (popupOpen || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    const ae = document.activeElement;
+    if (ae && (['INPUT', 'TEXTAREA', 'SELECT'].indexOf(ae.tagName) >= 0 || ae.isContentEditable)) return;
+    if (e.key === 'Enter' && screen === 'level' && (!ae || ae.tagName !== 'BUTTON')) {
+      const nx = document.getElementById('nx');
+      if (nx && !nx.disabled) { e.preventDefault(); nx.click(); return; }
+    }
     const map = { a: 0, b: 1, c: 2, d: 3, '1': 0, '2': 1, '3': 2, '4': 3 };
     const idx = map[String(e.key || '').toLowerCase()];
     if (idx !== undefined && (screen === 'level' || screen === 'mockRun')) {
@@ -197,7 +231,7 @@
       const b = best[ex.id];
       h += '<div class="card hero exam-card">' +
         '<div class="row between"><span class="badge-tag">' + esc(ex.id.toUpperCase()) + ' · 300 điểm</span>' +
-        (b !== undefined ? '<span class="pill ' + (b >= 180 ? '' : 'honey') + '">Cao nhất: ' + b + '/300 ' + (b >= 180 ? '✓' : '') + '</span>' : '<span class="pill">Chưa thi</span>') + '</div>' +
+        (b !== undefined ? '<span class="pill ' + (b >= 180 ? '' : 'honey') + '">Cao nhất: ' + b + '/300' + (b >= 180 ? ' ' + I.check(13) : '') + '</span>' : '<span class="pill">Chưa thi</span>') + '</div>' +
         '<h2 style="margin-top:8px">' + esc(ex.title) + ' · ' + esc(ex.viTitle) + '</h2>' +
         '<p class="muted" style="margin-top:4px">' + esc(ex.desc) + '</p>' +
         '<div class="exam-meta"><span class="pill">' + I.volume(14) + ' Nghe 5 câu</span><span class="pill">' + I.book(14) + ' Đọc 5 câu</span><span class="pill">' + I.check(14) + ' Viết 5 câu</span><span class="pill honey">' + I.clock(14) + ' ' + ex.mins + ' phút</span></div>' +
@@ -266,8 +300,7 @@
 
   function renderMockRun(opts) {
     opts = opts || {};
-    clearFocus();
-    if (opts.scrollTop) window.scrollTo(0, 0);
+    if (opts.scrollTop) { clearFocus(); window.scrollTo(0, 0); }
     const ex = mockRun.exam, q = ex.questions[mockRun.i], ans = mockRun.answers[mockRun.i];
     const total = ex.questions.length;
     const secName = { listen: '听力 · Nghe', read: '阅读 · Đọc', write: '书写 · Viết' };
@@ -275,7 +308,7 @@
 
     let h = '<div class="row"><button type="button" class="btn ghost icon-btn" id="mQuit" aria-label="Thoát">' + I.x(20) + '</button>' +
       '<div class="grow"><div class="row between"><b class="lv-title">' + esc(ex.title) + ' (' + (mockRun.i + 1) + '/' + total + ')</b>' +
-      '<span class="timer-pill" id="mockTimer">' + fmtTime(mockRun.secLeft) + '</span></div>' +
+      '<span class="timer-pill" id="mockTimer" role="timer">' + fmtTime(mockRun.secLeft) + '</span></div>' +
       '<div class="progress"><i style="width:' + ((mockRun.i + 1) / total * 100) + '%"></i></div></div></div>' +
       '<div class="sec-tabs">' +
       '<button type="button" class="sec-tab ' + (q.sec === 'listen' ? 'on' : '') + '" data-jump-sec="0">1. 听力 Nghe</button>' +
@@ -283,7 +316,7 @@
       '<button type="button" class="sec-tab ' + (q.sec === 'write' ? 'on' : '') + '" data-jump-sec="10">3. 书写 Viết</button></div>' +
       '<div class="q-nav" aria-label="Danh sách câu hỏi">';
     for (let k = 0; k < total; k++) {
-      h += '<button type="button" class="q-dot' + (k === mockRun.i ? ' on' : '') + (isMockAnswered(k) ? ' done' : '') + '" data-jump-q="' + k + '">' + (k + 1) + '</button>';
+      h += '<button type="button" class="q-dot' + (k === mockRun.i ? ' on' : '') + (isMockAnswered(k) ? ' done' : '') + '" data-jump-q="' + k + '" aria-label="Câu ' + (k + 1) + '"' + (k === mockRun.i ? ' aria-current="step"' : '') + '>' + (k + 1) + '</button>';
     }
     h += '</div>';
 
@@ -298,19 +331,19 @@
       if (q.kind === 'tf') {
         h += '<div class="passage-box">' + esc(q.statement) + '<div class="word-py" style="margin-top:4px">' + esc(q.statementPy) + '</div></div>' +
           '<div class="opts">' +
-          '<button type="button" class="opt ' + (ans === true ? 'right' : '') + '" data-tf="1">' + I.check(18) + ' Đúng · 对</button>' +
-          '<button type="button" class="opt ' + (ans === false ? 'right' : '') + '" data-tf="0">' + I.x(18) + ' Sai · 错</button></div>';
+          '<button type="button" class="opt ' + (ans === true ? 'picked' : '') + '" data-tf="1" aria-pressed="' + (ans === true ? 'true' : 'false') + '">' + I.check(18) + ' Đúng · 对</button>' +
+          '<button type="button" class="opt ' + (ans === false ? 'picked' : '') + '" data-tf="0" aria-pressed="' + (ans === false ? 'true' : 'false') + '">' + I.x(18) + ' Sai · 错</button></div>';
       } else {
         h += '<h3 style="margin:8px 0 4px">' + esc(q.q) + '</h3><div class="word-py" style="margin-bottom:8px">' + esc(q.qPy) + '</div>' +
           '<div class="opts single">' + q.opts.map(function (o, i) {
-            return '<button type="button" class="opt zh ' + (ans === i ? 'right' : '') + '" data-mo="' + i + '"><span class="opt-key">' + LETTERS[i] + '</span><span class="grow">' + esc(o) + '</span></button>';
+            return '<button type="button" class="opt zh ' + (ans === i ? 'picked' : '') + '" data-mo="' + i + '" aria-pressed="' + (ans === i ? 'true' : 'false') + '"><span class="opt-key">' + LETTERS[i] + '</span><span class="grow">' + esc(o) + '</span></button>';
           }).join('') + '</div>';
       }
     } else if (q.sec === 'read') {
       if (q.passage) h += '<div class="passage-box">' + esc(q.passage) + '</div>';
       h += '<h3 style="margin:10px 0 4px;font-size:18px;line-height:1.45">' + fmtCloze(q.q) + '</h3><div class="word-py" style="margin-bottom:10px">' + esc(q.qPy) + '</div>' +
         '<div class="opts single">' + q.opts.map(function (o, i) {
-          return '<button type="button" class="opt zh ' + (ans === i ? 'right' : '') + '" data-mo="' + i + '"><span class="opt-key">' + LETTERS[i] + '</span><span class="grow">' + esc(o) + '</span></button>';
+          return '<button type="button" class="opt zh ' + (ans === i ? 'picked' : '') + '" data-mo="' + i + '" aria-pressed="' + (ans === i ? 'true' : 'false') + '"><span class="opt-key">' + LETTERS[i] + '</span><span class="grow">' + esc(o) + '</span></button>';
         }).join('') + '</div>';
     } else if (q.sec === 'write') {
       h += '<h3 style="margin:10px 0 4px">连词成句 · Sắp xếp thành câu hoàn chỉnh</h3>' +
@@ -324,7 +357,7 @@
         '<div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">' +
         q.shuffled.map(function (w, idx) {
           const used = ans.indexOf(idx) >= 0;
-          return '<button type="button" class="word-chip ' + (used ? 'used' : '') + '" data-pick="' + idx + '">' + esc(w) + '</button>';
+          return '<button type="button" class="word-chip ' + (used ? 'used' : '') + '" data-pick="' + idx + '"' + (used ? ' disabled' : '') + '>' + esc(w) + '</button>';
         }).join('') + '</div>' +
         (ans.length ? '<button type="button" class="btn ghost small" id="mClear">' + I.refresh(15) + ' Xếp lại · 重排</button>' : '');
     }
@@ -338,11 +371,12 @@
     $app.innerHTML = h;
 
     document.getElementById('mQuit').onclick = function () {
+      Sp.stop(); clearTimers();
       mockPaused = true;
       modal('Thoát bài thi? · 退出考试', '<p>Kết quả bài thi đang làm sẽ không được lưu.<br><small>当前答卷进度不会保存（计时已暂停）。</small></p>', [
         { text: 'Thi tiếp · 继续', cls: 'ghost', fn: function () { mockPaused = false; } },
-        { text: 'Thoát · 退出', fn: function () { Sp.stop(); clearTimers(); stopMockTimer(); clearPopups(); screen = 'mockLobby'; render(); } }
-      ]);
+        { text: 'Thoát · 退出', fn: function () { Sp.stop(); clearTimers(); stopMockTimer(); clearPopups(); mockRun = null; screen = 'mockLobby'; render(); } }
+      ], function () { mockPaused = false; });
     };
 
     $app.querySelectorAll('[data-jump-sec]').forEach(function (b) {
@@ -392,9 +426,9 @@
       if (missed > 0) {
         mockPaused = true;
         modal('Xác nhận nộp bài · 确认交卷', '<p>Bạn còn <b>' + missed + ' câu</b> chưa trả lời.<br><small>还有 ' + missed + ' 题未作答，确定现在交卷吗？</small></p>', [
-          { text: 'Làm tiếp · 继续答题', cls: 'ghost', fn: function () { mockPaused = false; } },
-          { text: 'Nộp bài · 仍要交卷', fn: function () { submitMockExam(false); } }
-        ]);
+          { text: 'Làm tiếp · 继续', cls: 'ghost', fn: function () { mockPaused = false; } },
+          { text: 'Nộp bài · 交卷', fn: function () { submitMockExam(false); } }
+        ], function () { mockPaused = false; });
       } else {
         submitMockExam(false);
       }
@@ -411,6 +445,7 @@
     });
     const res = Mock.gradeExam(ex, normalized);
     mockRun.result = res;
+    mockRun.timeout = !!timeout;
     Mock.saveBest(ex.id, res.total);
     let unlockMsg = '';
     if (res.passed) {
@@ -421,8 +456,9 @@
     } else {
       Sfx.fail();
     }
+    mockRun.unlockMsg = unlockMsg;
     screen = 'mockResult';
-    renderMockResult(timeout, unlockMsg);
+    renderMockResult();
   }
 
   function formatUserAnswer(q, u) {
@@ -440,9 +476,9 @@
     return 'Chưa trả lời · 未作答';
   }
 
-  function renderMockResult(timeout, unlockMsg) {
+  function renderMockResult() {
     window.scrollTo(0, 0);
-    const ex = mockRun.exam, res = mockRun.result;
+    const ex = mockRun.exam, res = mockRun.result, timeout = !!mockRun.timeout, unlockMsg = mockRun.unlockMsg || '';
     let h = '<div class="section-head mock-lobby-head"><button type="button" class="btn ghost small" id="mLobbyBack">' + I.x(16) + ' Chọn đề khác · 换题</button>' + themeBtnHtml() + '</div>' +
       '<div class="card hero" style="text-align:center;padding:24px 18px">' +
       '<span class="badge-tag">' + esc(ex.title) + ' · ' + (res.passed ? 'ĐẠT · 合格' : 'CHƯA ĐẠT · 未合格') + '</span>' +
@@ -471,7 +507,7 @@
 
       h += '<div class="key-item ' + (d.good ? 'ok' : 'bad') + '">' +
         '<div class="row between"><b>Câu ' + (d.idx + 1) + ' (' + (q.sec === 'listen' ? '听力' : q.sec === 'read' ? '阅读' : '书写') + ')</b>' +
-        '<span>' + (d.good ? '✓ Đúng' : '✕ Sai') + '</span></div>' +
+        '<span class="key-status">' + (d.good ? I.check(14) + ' Đúng' : I.x(14) + ' Sai') + '</span></div>' +
         promptHtml +
         (pyText ? '<div class="key-py">' + esc(pyText) + '</div>' : '') +
         '<div class="key-line"><small><b>Bạn chọn · 你的作答:</b> ' + esc(userText) + '</small></div>' +
@@ -529,13 +565,15 @@
         '<div class="map-banner">' + Ic.mapArt(mi, !open) +
         '<div class="grow"><div class="row between"><span class="map-tag">Chặng ' + (mi + 1) + ' · ' + esc(m.tag || 'HSK 3–4') + '</span>' +
         (open ? '<span class="pill" style="padding:2px 9px;font-size:12px">' + cleared + '/' + m.levels.length + '</span>' : '<span class="pill" style="padding:2px 8px;font-size:11.5px">' + I.lock(12) + ' Khóa</span>') + '</div>' +
-        '<h3 style="margin-top:2px">' + m.zh + ' · ' + m.vi + '</h3>' +
+        '<h3 style="margin-top:2px">' + esc(m.zh) + ' · ' + esc(m.vi) + '</h3>' +
         (open ? '<div class="bar" style="height:6px;margin-top:6px"><i style="width:' + (cleared / m.levels.length * 100) + '%"></i></div>' : '<small>Hoàn thành ' + esc(prevMap.zh) + ' (' + esc(prevMap.vi) + ') để mở khóa</small>') + '</div></div>';
       if (open) {
         h += '<div class="map-body"><div class="lv-list">';
+        let seq = 0;
         m.levels.forEach(function (l, li) {
           const ok = C.levelUnlocked(S, DATA, mi, li), s = S.stars[l.id] || 0, boss = l.type === 'dialogue', vocab = l.type === 'vocab';
-          const numBadge = boss ? I.chat(16) : vocab ? I.book(16) : li;
+          if (!boss && !vocab) seq++;
+          const numBadge = boss ? I.chat(16) : vocab ? I.book(16) : seq;
           h += '<button type="button" class="lv ' + (boss ? 'boss ' : '') + (vocab ? 'vocab ' : '') + (ok ? '' : 'locked') + '" data-lv="' + mi + ',' + li + '">' +
             '<span class="lv-num">' + numBadge + '</span>' +
             '<div class="grow"><div style="font-weight:800;font-size:15.5px">' + esc(l.zh) + '</div><small>' + esc(l.vi) + '</small></div>' +
@@ -615,7 +653,7 @@
     document.getElementById('resetSave').onclick = function () {
       modal('Đặt lại tiến độ · 重置存档', '<p>Bạn có chắc muốn xóa toàn bộ tiến độ và chơi lại từ đầu?<br><small>确定清除全部进度并重新开始吗？</small></p>', [
         { text: 'Hủy · 取消', cls: 'ghost' },
-        { text: 'Xóa · 重置', fn: function () { S = C.Store.reset(); Mock.clearBest(); screen = 'home'; tab = 'home'; render(); } }
+        { text: 'Xóa · 重置', fn: function () { S = C.Store.reset(); Mock.clearBest(); run = null; mockRun = null; screen = 'home'; tab = 'home'; render(); } }
       ]);
     };
   }
@@ -636,7 +674,7 @@
     C.MILESTONES.forEach(function (m) {
       const got = S.claimed.indexOf(m) >= 0;
       h += '<div class="mile ' + (got ? 'done' : '') + '"><div class="mile-ic">' + (got ? I.check(18) : I.lock(16)) + '</div>' +
-        '<div class="grow"><b>' + C.LABELS[m] + '</b><div class="mile-chips">' +
+        '<div class="grow"><b>' + esc(C.LABELS[m]) + '</b><div class="mile-chips">' +
         C.MILESTONE_REWARDS[m].map(function (id) {
           const it = C.ITEMS[id];
           return '<span class="mile-chip">' + Ic.itemArt(id, 22) + '<span>' + esc(it.zh) + ' (' + esc(it.vi) + ')</span></span>';
@@ -648,7 +686,7 @@
     if (certs.length) {
       h += '<div class="card"><h3>Chứng nhận · 电子证书</h3>';
       certs.forEach(function (id) {
-        h += '<button type="button" class="btn alt" data-cert="' + id + '">' + Ic.certArt(id, 24) + ' ' + C.ITEMS[id].zh + ' · ' + C.ITEMS[id].vi + ' ' + I.download(17) + '</button>';
+        h += '<button type="button" class="btn alt" data-cert="' + id + '">' + Ic.certArt(id, 24) + ' ' + esc(C.ITEMS[id].zh) + ' · ' + esc(C.ITEMS[id].vi) + ' ' + I.download(17) + '</button>';
       });
       h += '</div>';
     }
@@ -781,11 +819,12 @@
   function bindQuit() {
     document.getElementById('quit').onclick = function () {
       const wasAutoNext = !!($app.querySelector('#fb .review-box.ok') && !$app.querySelector('#nx'));
+      Sp.stop();
       clearTimers();
       modal('Thoát màn chơi? · 退出关卡', '<p>Tiến độ màn này sẽ không được lưu.<br><small>本关进度不会保存。</small></p>', [
         { text: 'Chơi tiếp · 继续', cls: 'ghost', fn: function () { if (wasAutoNext) next(); } },
-        { text: 'Thoát · 退出', fn: function () { Sp.stop(); clearPopups(); screen = 'map'; tab = 'map'; render(); } }
-      ]);
+        { text: 'Thoát · 退出', fn: function () { Sp.stop(); clearPopups(); run = null; screen = 'map'; tab = 'map'; render(); } }
+      ], function () { if (wasAutoNext) next(); });
     };
   }
 
@@ -796,7 +835,8 @@
     let h = header();
     if (st.t === 'vocab') {
       const w = st.w;
-      const exHtml = esc(w.exZh).replace(esc(w.zh), '<mark class="vocab-hl">' + esc(w.zh) + '</mark>');
+      const targetHl = esc(w.hl || w.zh);
+      const exHtml = esc(w.exZh).replace(targetHl, function () { return '<mark class="vocab-hl">' + targetHl + '</mark>'; });
       h += '<div class="card hero vocab-card">' +
         '<div class="row between"><span class="badge-tag">' + I.book(14) + ' Từ ' + (st.idx + 1) + '/' + st.count + ' · 词语</span><small>Nghe &amp; đọc theo · 跟读</small></div>' +
         '<div class="vocab-zh">' + esc(w.zh) + '</div>' +
@@ -812,7 +852,7 @@
         '<div class="vocab-ex-zh">' + exHtml + '</div>' +
         '<div class="word-py" style="margin-top:3px">' + esc(w.exPy) + '</div>' +
         '<div class="word-vi" style="margin-top:2px">' + esc(w.exVi) + '</div></div>' +
-        '<div id="res"></div>' +
+        '<div id="res" aria-live="polite"></div>' +
         (Sp.hasSTT
           ? '<button type="button" class="btn" id="mic">' + I.mic(19) + ' Bấm và đọc theo · 点击跟读</button><button type="button" class="btn alt" id="self">' + I.check(19) + ' Không có micro — Tự đọc · 我已跟读</button>'
           : '<div class="warn">' + I.info(18) + '<span>Trình duyệt không hỗ trợ chấm điểm giọng nói. Bạn tự đọc to theo mẫu rồi bấm xác nhận nhé.</span></div><button type="button" class="btn" id="self">' + I.check(19) + ' Tôi đã đọc theo · 我已跟读</button>') +
@@ -820,7 +860,7 @@
     } else if (st.t === 'learn') {
       h += '<div class="card"><div class="section-title" style="margin-bottom:8px">' + I.book(20) + '<h3>Học câu mới (HSK 3–4) · 学一学</h3></div>' +
         run.items.map(function (it, i) {
-          return '<button type="button" class="word-row" data-say="' + i + '"><span class="word-em">' + it.em + '</span>' +
+          return '<button type="button" class="word-row" data-say="' + i + '"><span class="word-em">' + esc(it.em) + '</span>' +
             '<div class="grow"><div class="word-zh">' + esc(it.zh) + '</div><div class="word-py">' + esc(it.py) + '</div><div class="word-vi">' + esc(it.vi) + '</div></div>' +
             '<span style="color:var(--primary)">' + I.volume(20) + '</span></button>';
         }).join('') + '</div><button type="button" class="btn" id="nx">Bắt đầu thử thách · 开始挑战 ' + I.chevron(18) + '</button>';
@@ -832,12 +872,12 @@
         '<div class="opts ' + (st.kind === 'vi' ? 'single' : '') + '">' + st.opts.map(function (o, i) {
           return st.kind === 'vi'
             ? '<button type="button" class="opt" data-o="' + i + '"><span class="opt-key">' + LETTERS[i] + '</span><span class="grow">' + esc(o.vi) + '</span></button>'
-            : '<button type="button" class="opt pic" data-o="' + i + '" aria-label="' + esc(o.vi) + '"><span class="opt-key">' + LETTERS[i] + '</span>' + o.em + '</button>';
-        }).join('') + '</div><div id="fb"></div></div>';
+            : '<button type="button" class="opt pic" data-o="' + i + '" aria-label="' + esc(o.vi) + '"><span class="opt-key">' + LETTERS[i] + '</span>' + esc(o.em) + '</button>';
+        }).join('') + '</div><div id="fb" aria-live="polite"></div></div>';
     } else if (st.t === 'speak') {
       h += '<div class="card"><div class="section-title">' + I.mic(20) + '<h3>Nói theo · 跟我说</h3></div>' +
         '<div class="big-zh">' + esc(st.it.zh) + '</div><div class="py">' + esc(st.it.py) + '</div><div class="vi">' + esc(st.it.vi) + '</div>' +
-        '<button type="button" class="audio-circle" id="sp" aria-label="Nghe câu mẫu">' + I.volume(32) + '</button><div id="res"></div>' +
+        '<button type="button" class="audio-circle" id="sp" aria-label="Nghe câu mẫu">' + I.volume(32) + '</button><div id="res" aria-live="polite"></div>' +
         (Sp.hasSTT
           ? '<button type="button" class="btn" id="mic">' + I.mic(19) + ' Bấm và nói · 点击说话</button><button type="button" class="btn alt" id="self">' + I.check(19) + ' Không có micro — Tự đọc · 无麦跟读</button>'
           : '<div class="warn">' + I.info(18) + '<span>Trình duyệt không hỗ trợ chấm điểm giọng nói. Bạn tự đọc to rồi bấm xác nhận nhé.</span></div><button type="button" class="btn" id="self">' + I.check(19) + ' Tôi đã tự đọc xong · 我已跟读</button>') +
@@ -845,7 +885,7 @@
     } else if (st.t === 'read') {
       h += '<div class="card"><div class="section-title">' + I.book(20) + '<h3>Pinyin → Chữ Hán · 拼音选汉字</h3></div>' +
         '<div class="py" style="font-size:19px;margin:12px 0 4px">' + esc(st.it.py) + '</div><div class="vi">' + esc(st.it.vi) + '</div>' +
-        '<div class="opts single">' + st.opts.map(function (o, i) { return '<button type="button" class="opt zh" data-o="' + i + '"><span class="opt-key">' + LETTERS[i] + '</span><span class="grow">' + esc(o.zh) + '</span></button>'; }).join('') + '</div><div id="fb"></div></div>';
+        '<div class="opts single">' + st.opts.map(function (o, i) { return '<button type="button" class="opt zh" data-o="' + i + '"><span class="opt-key">' + LETTERS[i] + '</span><span class="grow">' + esc(o.zh) + '</span></button>'; }).join('') + '</div><div id="fb" aria-live="polite"></div></div>';
     } else if (st.t === 'dialogue') {
       const ln = st.ln;
       h += '<div class="card"><div class="section-title">' + I.chat(20) + '<h3>Đối thoại tình huống · 情景对话</h3></div>' +
@@ -854,7 +894,7 @@
         '<div id="dHint" class="hidden"><div class="word-py">' + esc(ln.npcPy) + '</div><small>' + esc(ln.npcVi) + '</small></div>' +
         '<div class="row" style="margin-top:8px"><button type="button" class="btn ghost small" id="dsp">' + I.volume(16) + ' Nghe</button><button type="button" class="btn ghost small" id="dtrans">' + I.eye(16) + ' Gợi ý</button></div></div></div>' +
         '<p style="margin:10px 0 4px;font-weight:800;font-size:14.5px">Bạn trả lời thế nào? · 你怎么回答？</p>' +
-        '<div class="opts single">' + st.opts.map(function (o, i) { return '<button type="button" class="opt zh" data-o="' + i + '"><span class="opt-key">' + LETTERS[i] + '</span><span class="grow">' + esc(o) + '</span></button>'; }).join('') + '</div><div id="fb"></div></div>';
+        '<div class="opts single">' + st.opts.map(function (o, i) { return '<button type="button" class="opt zh" data-o="' + i + '"><span class="opt-key">' + LETTERS[i] + '</span><span class="grow">' + esc(o) + '</span></button>'; }).join('') + '</div><div id="fb" aria-live="polite"></div></div>';
     }
     $app.innerHTML = h;
     bindQuit();
@@ -862,12 +902,15 @@
     if (st.t === 'vocab') {
       const w = st.w;
       const isLastWord = st.idx === st.count - 1;
+      let finished = false;
       document.getElementById('sp').onclick = function () { Sp.speak(w.zh, 0.85); };
       document.getElementById('spSlow').onclick = function () { Sp.speak(w.zh, 0.65); };
       document.getElementById('spEx').onclick = function () { Sp.speak(w.exZh, 0.86); };
       addTimer(function () { Sp.speak(w.zh, 0.85); }, 250);
-      document.getElementById('skip').onclick = function () { Sp.stop(); addCombo(false); next(); };
+      document.getElementById('skip').onclick = function () { finished = true; Sp.stop(); addCombo(false); next(); };
       function doneVocab(n, msg) {
+        if (finished) return;
+        finished = true;
         if (!run.inRetry) run.speakStars += n;
         addCombo(n >= 2);
         if (n >= 2) Sfx.ok(run.combo); else Sfx.wrong();
@@ -888,12 +931,16 @@
         mic.onclick = function () {
           mic.disabled = true; mic.classList.add('listening'); mic.innerHTML = I.mic(19) + ' Đang nghe… · 正在听…';
           Sp.listen(w.zh).then(function (r) {
-            if (screen !== 'level' || !run || run.steps[run.i] !== st || !document.getElementById('res')) return;
-            mic.disabled = false; mic.classList.remove('listening'); mic.innerHTML = I.mic(19) + ' Thử lại · 再试一次'; tries++;
+            if (finished || r.error === 'aborted' || screen !== 'level' || !run || run.steps[run.i] !== st || !document.getElementById('res')) return;
+            mic.disabled = false; mic.classList.remove('listening'); mic.innerHTML = I.mic(19) + ' Thử lại · 再试一次';
+            if (r.error === 'timeout') {
+              document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>Hết thời gian nghe, bạn hãy bấm nói lại nhé · 录音超时，请重试。</span></div>'; return;
+            }
             if (r.error && r.error !== 'no-speech') {
               document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>' + (r.error === 'not-allowed' || r.error === 'service-not-allowed' ? 'Chưa cấp quyền micro. Bạn có thể bấm nút “Không có micro — Tự đọc” bên dưới.' : 'Không nhận dạng được (' + esc(r.error) + '). Hãy thử lại.') + '</span></div>'; return;
             }
             if (!r.heard) { document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>Không nghe thấy gì. Hãy đọc to rõ từ “' + esc(w.zh) + '” nhé.</span></div>'; return; }
+            tries++;
             if (r.stars >= 2 || tries >= 3) doneVocab(r.stars, 'Tôi nghe được: <b>' + esc(r.heard) + '</b><br>' + (r.stars === 3 ? 'Phát âm chuẩn quá!' : r.stars === 2 ? 'Khá tốt!' : 'Cố lên nhé!'));
             else document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>Tôi nghe được: <b>' + esc(r.heard) + '</b> — đọc lại một lần nữa nhé (' + tries + '/3)</span></div>';
           });
@@ -993,10 +1040,13 @@
         };
       });
     } else if (st.t === 'speak') {
+      let finished = false;
       document.getElementById('sp').onclick = function () { Sp.speak(st.it.zh, 0.85); };
       Sp.speak(st.it.zh, 0.85);
-      document.getElementById('skip').onclick = function () { Sp.stop(); addCombo(false); next(); };
+      document.getElementById('skip').onclick = function () { finished = true; Sp.stop(); addCombo(false); next(); };
       function done(n, msg) {
+        if (finished) return;
+        finished = true;
         if (!run.inRetry) run.speakStars += n;
         addCombo(n >= 2);
         if (n >= 2) Sfx.ok(run.combo); else Sfx.wrong();
@@ -1014,12 +1064,16 @@
         mic.onclick = function () {
           mic.disabled = true; mic.classList.add('listening'); mic.innerHTML = I.mic(19) + ' Đang nghe… · 正在听…';
           Sp.listen(st.it.zh).then(function (r) {
-            if (screen !== 'level' || !run || run.steps[run.i] !== st || !document.getElementById('res')) return;
-            mic.disabled = false; mic.classList.remove('listening'); mic.innerHTML = I.mic(19) + ' Thử lại · 再试一次'; tries++;
+            if (finished || r.error === 'aborted' || screen !== 'level' || !run || run.steps[run.i] !== st || !document.getElementById('res')) return;
+            mic.disabled = false; mic.classList.remove('listening'); mic.innerHTML = I.mic(19) + ' Thử lại · 再试一次';
+            if (r.error === 'timeout') {
+              document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>Hết thời gian nghe, bạn hãy bấm nói lại nhé · 录音超时，请重试。</span></div>'; return;
+            }
             if (r.error && r.error !== 'no-speech') {
               document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>' + (r.error === 'not-allowed' || r.error === 'service-not-allowed' ? 'Chưa cấp quyền micro. Bạn có thể bấm nút “Không có micro — Tự đọc” bên dưới.' : 'Không nhận dạng được (' + esc(r.error) + '). Hãy thử lại.') + '</span></div>'; return;
             }
             if (!r.heard) { document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>Không nghe thấy gì. Hãy nói to hơn và thử lại.</span></div>'; return; }
+            tries++;
             if (r.stars >= 2 || tries >= 3) done(r.stars, 'Tôi nghe được: <b>' + esc(r.heard) + '</b><br>' + (r.stars === 3 ? 'Tuyệt vời!' : r.stars === 2 ? 'Khá tốt!' : 'Cố lên nhé!'));
             else document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>Tôi nghe được: <b>' + esc(r.heard) + '</b> — thử lại nhé (' + tries + '/3)</span></div>';
           });
@@ -1034,9 +1088,13 @@
     const score = (run.ok + run.speakStars / 3) / run.total;
     const pct = Math.round(score * 100);
     const n = C.levelStars(score);
-    const comboBonus = run.maxCombo >= 3 ? Math.min(run.maxCombo, 5) : 0;
+    const comboBonus = run.lv.type === 'vocab' ? 0 : (run.maxCombo >= 3 ? Math.min(run.maxCombo, 5) : 0);
+    const canPerfect = pct === 100 && run.lv.type !== 'vocab';
     const mapId = DATA.maps[run.mi].id;
-    const res = C.finishLevel(S, run.lv.id, n, today(), comboBonus, pct === 100, mapId);
+    const res = C.finishLevel(S, run.lv.id, n, today(), comboBonus, canPerfect, mapId);
+    if (res.passed && run.mi + 1 < DATA.maps.length && C.mapUnlocked(S, DATA, run.mi + 1)) {
+      if (S.unlockedMaps.indexOf(run.mi + 1) < 0) S.unlockedMaps.push(run.mi + 1);
+    }
     save();
     if (!res.passed) {
       Sfx.fail();
@@ -1093,7 +1151,7 @@
 
   function popupReward(r) {
     openPopupBox(
-      '<div class="result-badge">' + I.gift(34) + '</div><h2>Mốc ' + C.LABELS[r.days] + '!</h2>' +
+      '<div class="result-badge">' + I.gift(34) + '</div><h2>Mốc ' + esc(C.LABELS[r.days]) + '!</h2>' +
       '<p class="muted" style="margin:6px 0 12px">Phần thưởng điểm danh của bạn:</p>' +
       '<div class="mile-chips" style="justify-content:center">' +
       r.items.map(function (id) { return '<span class="mile-chip">' + Ic.itemArt(id, 24) + '<span>' + esc(C.ITEMS[id].zh) + ' · ' + esc(C.ITEMS[id].vi) + '</span></span>'; }).join('') +
@@ -1102,14 +1160,16 @@
     );
   }
 
+  if (Sp.onVoiceReady) Sp.onVoiceReady(function () { if (screen === 'home' && S.name) renderHome(); });
+
   function render() {
     clearFocus();
     window.scrollTo(0, 0);
     if (!S.name) return renderWelcome();
     if (screen === 'mockLobby') return renderMockLobby();
-    if (screen === 'mockRun') return renderMockRun({ autoPlay: false, scrollTop: false });
-    if (screen === 'mockResult') return renderMockResult(false, '');
-    if (screen === 'level') return renderLevel();
+    if (screen === 'mockRun') { if (!mockRun) { screen = 'mockLobby'; return renderMockLobby(); } return renderMockRun({ autoPlay: false, scrollTop: false }); }
+    if (screen === 'mockResult') { if (!mockRun || !mockRun.result) { screen = 'mockLobby'; return renderMockLobby(); } return renderMockResult(); }
+    if (screen === 'level') { if (!run) { screen = 'map'; tab = 'map'; return renderMap(); } return renderLevel(); }
     if (screen === 'map') return renderMap();
     if (screen === 'char') return renderChar();
     if (screen === 'rewards') return renderRewards();

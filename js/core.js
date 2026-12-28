@@ -91,8 +91,8 @@
   function checkin(s, date) {
     if (s.last) {
       const gap = dayNum(date) - dayNum(s.last);
-      // 防止同一天重复打卡，也防止回调系统时间/向西跨时区刷连胜 (gap <= 0)
-      if (gap <= 0) return { isNew: false, streak: s.streak, used: 0, rewards: [] };
+      // 防止同一天重复打卡，也防止回调系统时间/向西跨时区刷连胜或异常日期 (NaN / gap <= 0)
+      if (!Number.isFinite(gap) || gap <= 0) return { isNew: false, streak: s.streak, used: 0, rewards: [] };
       let used = 0;
       if (gap > 1) {
         const missed = gap - 1;
@@ -152,7 +152,7 @@
   }
 
   function levelStars(score) {
-    if (score < 0.6) return 0;
+    if (!(score >= 0.6)) return 0;
     return score >= 0.85 ? 3 : score >= 0.72 ? 2 : 1;
   }
 
@@ -188,7 +188,8 @@
     }
     if (stars > prev) s.stars[levelId] = stars;
     s.coins += coins; s.xp += xp;
-    const perfectItem = isPerfect ? grantPerfectReward(s, mapId || String(levelId).slice(0, 2), levelId) : null;
+    const mMatch = String(levelId).match(/^m\d+/);
+    const perfectItem = isPerfect ? grantPerfectReward(s, mapId || (mMatch ? mMatch[0] : ''), levelId) : null;
     const ci = checkin(s, date);
     return { passed: true, coins: coins, xp: xp, isReplay: isReplay, perfectItem: perfectItem, checkin: ci };
   }
@@ -206,7 +207,7 @@
   function mapUnlocked(s, data, idx) {
     if (idx === 0) return true;
     if (Array.isArray(s.unlockedMaps) && s.unlockedMaps.indexOf(idx) >= 0) return true;
-    return data.maps[idx - 1].levels.every(function (l) { return (s.stars[l.id] || 0) >= 1; });
+    return data.maps[idx - 1].levels.every(function (l) { return l.type === 'vocab' || (s.stars[l.id] || 0) >= 1; });
   }
   function levelUnlocked(s, data, mi, li) {
     if (!mapUnlocked(s, data, mi)) return false;
@@ -217,14 +218,24 @@
   }
 
   const KEY = 'hanyuquest_v1';
+  function isObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   const Store = {
     load: function () {
       try {
         const r = JSON.parse(localStorage.getItem(KEY));
-        if (r) {
-          const st = Object.assign(newState(), r);
+        if (isObj(r)) {
+          const base = newState();
+          const st = Object.assign(base, r);
+          if (!isObj(st.stars)) st.stars = {};
+          if (!isObj(st.passLog)) st.passLog = {};
+          if (!isObj(st.equip)) st.equip = { hat: null, top: null };
+          if (!Array.isArray(st.days)) st.days = [];
+          if (!Array.isArray(st.owned)) st.owned = ['char_boy', 'char_girl'];
+          if (!Array.isArray(st.claimed)) st.claimed = [];
           if (!Array.isArray(st.unlockedMaps)) st.unlockedMaps = [0];
           if (!Array.isArray(st.perfectLevels)) st.perfectLevels = [];
+          if (typeof st.coins !== 'number' || !Number.isFinite(st.coins)) st.coins = 0;
+          if (typeof st.xp !== 'number' || !Number.isFinite(st.xp)) st.xp = 0;
           return st;
         }
       } catch (e) {}

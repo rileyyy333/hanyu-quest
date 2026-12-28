@@ -46,17 +46,23 @@
     if (!a || !b) return 0;
     return 1 - lev(a, b) / Math.max(a.length, b.length);
   }
-  function starsFor(sim) { return sim >= 0.85 ? 3 : sim >= 0.65 ? 2 : sim >= 0.4 ? 1 : 0; }
+  function starsFor(sim, targetLen) {
+    if (sim >= 0.85) return 3;
+    if (sim >= 0.65 || (targetLen && targetLen <= 2 && sim >= 0.5)) return 2;
+    return sim >= 0.4 ? 1 : 0;
+  }
 
   const SR = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
   const hasTTS = typeof window !== 'undefined' && 'speechSynthesis' in window;
-  let voice = null, activeRec = null;
+  let voice = null, activeRec = null, voiceListeners = [];
 
   function pickVoice() {
     if (!hasTTS) return;
     const vs = speechSynthesis.getVoices();
+    const prev = !!voice;
     voice = vs.find(function (v) { return /zh[-_]CN/i.test(v.lang); }) ||
       vs.find(function (v) { return /^zh/i.test(v.lang); }) || null;
+    if (!prev && voice) voiceListeners.forEach(function (fn) { try { fn(); } catch (e) {} });
   }
   if (hasTTS) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 
@@ -81,15 +87,28 @@
       const r = new SR();
       activeRec = r;
       r.lang = 'zh-CN'; r.maxAlternatives = 5; r.interimResults = false;
-      let done = false;
-      function fin(o) { if (!done) { done = true; if (activeRec === r) activeRec = null; resolve(o); } }
+      const targetLen = normalize(target).length;
+      let done = false, watchdog = null;
+      function fin(o) {
+        if (!done) {
+          done = true;
+          if (watchdog) { clearTimeout(watchdog); watchdog = null; }
+          if (activeRec === r) activeRec = null;
+          resolve(o);
+        }
+      }
+      watchdog = setTimeout(function () {
+        try { r.stop(); } catch (e) {}
+        fin({ error: 'timeout', heard: '', sim: 0, stars: 0 });
+      }, 9000);
       r.onresult = function (e) {
-        let best = 0, heard = '';
+        let best = -1, heard = '';
         for (let i = 0; i < e.results[0].length; i++) {
           const t = e.results[0][i].transcript, s = similarity(t, target);
-          if (s >= best) { best = s; heard = t; }
+          if (s > best) { best = s; heard = t; }
         }
-        fin({ heard: heard, sim: best, stars: starsFor(best) });
+        const score = Math.max(0, best);
+        fin({ heard: heard, sim: score, stars: starsFor(score, targetLen) });
       };
       r.onerror = function (e) { fin({ error: e.error || 'error', heard: '', sim: 0, stars: 0 }); };
       r.onend = function () { fin({ error: 'no-speech', heard: '', sim: 0, stars: 0 }); };
@@ -98,6 +117,7 @@
   }
 
   const api = { numToZh, normalize, similarity, starsFor, speak, listen, stop,
-    hasTTS: hasTTS, hasSTT: !!SR, hasVoice: function () { return !!voice; } };
+    hasTTS: hasTTS, hasSTT: !!SR, hasVoice: function () { return !!voice; },
+    onVoiceReady: function (fn) { if (typeof fn === 'function') voiceListeners.push(fn); } };
   if (typeof module !== 'undefined') module.exports = api; else root.Speech = api;
 })(typeof window !== 'undefined' ? window : this);
