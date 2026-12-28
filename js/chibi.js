@@ -1,75 +1,48 @@
-// chibi.js — 特别角色「小如 · Bé Như」Canvas 透明抠图 + 比心施法动画引擎
+// chibi.js — 特别角色「小如 · Bé Như」透明 PNG + 比心施法 Canvas 动画引擎（无白边/无障碍/高性能）
 (function (root) {
-  const IDLE_SRC = './assets/idle.jpg';
-  const CAST_SRC = './assets/cast.jpg';
-  const CYCLE_DURATION = 1.85;
+  const IDLE_SRC = './assets/idle.png';
+  const CAST_SRC = './assets/cast.png';
+  const CAST_DURATION = 1.15;
+  const MAX_PARTICLES = 56;
+  const MAX_RINGS = 6;
+  const CLICK_COOLDOWN_MS = 260;
 
   let spritesPromise = null;
 
-  function makeTransparentSprite(img) {
-    const off = document.createElement('canvas');
-    off.width = img.naturalWidth;
-    off.height = img.naturalHeight;
-    const octx = off.getContext('2d');
-    octx.drawImage(img, 0, 0);
-
-    const imgData = octx.getImageData(0, 0, off.width, off.height);
-    const data = imgData.data;
-    const w = off.width, h = off.height;
-    const bgR = data[0], bgG = data[1], bgB = data[2];
-
-    const visited = new Uint8Array(w * h);
-    const queue = new Int32Array(w * h);
-    let head = 0, tail = 0;
-
-    function isBg(i) {
-      const p = i * 4;
-      return Math.abs(data[p] - bgR) < 28 &&
-        Math.abs(data[p + 1] - bgG) < 28 &&
-        Math.abs(data[p + 2] - bgB) < 28;
-    }
-
-    for (let x = 0; x < w; x++) {
-      if (!visited[x] && isBg(x)) { visited[x] = 1; queue[tail++] = x; }
-      const b = (h - 1) * w + x;
-      if (!visited[b] && isBg(b)) { visited[b] = 1; queue[tail++] = b; }
-    }
-    for (let y = 0; y < h; y++) {
-      const l = y * w, r = l + w - 1;
-      if (!visited[l] && isBg(l)) { visited[l] = 1; queue[tail++] = l; }
-      if (!visited[r] && isBg(r)) { visited[r] = 1; queue[tail++] = r; }
-    }
-
-    while (head < tail) {
-      const idx = queue[head++];
-      const x = idx % w, y = (idx - x) / w;
-      data[idx * 4 + 3] = 0;
-      if (x > 0 && !visited[idx - 1] && isBg(idx - 1)) { visited[idx - 1] = 1; queue[tail++] = idx - 1; }
-      if (x < w - 1 && !visited[idx + 1] && isBg(idx + 1)) { visited[idx + 1] = 1; queue[tail++] = idx + 1; }
-      if (y > 0 && !visited[idx - w] && isBg(idx - w)) { visited[idx - w] = 1; queue[tail++] = idx - w; }
-      if (y < h - 1 && !visited[idx + w] && isBg(idx + w)) { visited[idx + w] = 1; queue[tail++] = idx + w; }
-    }
-
-    octx.putImageData(imgData, 0, 0);
-    return off;
-  }
-
-  function loadSprite(src) {
+  function loadImage(src) {
     return new Promise(function (resolve, reject) {
       const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = function () { resolve(makeTransparentSprite(img)); };
-      img.onerror = reject;
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { reject(new Error('Failed to load ' + src)); };
       img.src = src;
     });
   }
 
   function getSprites() {
     if (!spritesPromise) {
-      spritesPromise = Promise.all([loadSprite(IDLE_SRC), loadSprite(CAST_SRC)])
+      spritesPromise = Promise.all([loadImage(IDLE_SRC), loadImage(CAST_SRC)])
         .catch(function () { spritesPromise = null; return [null, null]; });
     }
     return spritesPromise;
+  }
+
+  function resetCache() { spritesPromise = null; }
+
+  function prefersReducedMotion() {
+    return typeof window !== 'undefined' && window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function getThemeStyle() {
+    const el = typeof document !== 'undefined' ? document.documentElement : null;
+    const isDark = el && el.getAttribute('data-theme') === 'dark';
+    const isCream = el && el.getAttribute('data-palette') === 'cream';
+    const shadow = isDark ? 'rgba(0, 0, 0, 0.36)' : isCream ? 'rgba(156, 43, 28, 0.14)' : 'rgba(190, 24, 93, 0.15)';
+    const colors = isCream
+      ? ['#E85D4A', '#F59E0B', '#FB7185', '#FF9F68', '#F472B6']
+      : ['#EC4899', '#F472B6', '#F59E0B', '#FB7185', '#C084FC'];
+    const rings = isCream ? ['#E85D4A', '#F59E0B'] : ['#EC4899', '#F59E0B'];
+    return { shadow: shadow, colors: colors, rings: rings };
   }
 
   function mountCanvas(canvas) {
@@ -78,59 +51,62 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let cycleTime = 0, hasBurst = false, lastTs = 0;
+    const mode = canvas.dataset.chibiMode || 'home';
+    const autoInterval = mode === 'showcase' ? 3.2 : 5.2;
+    let idleTime = 0, castTime = mode === 'celebrate' ? 0.01 : -1;
+    let hasBurst = false, lastTs = 0, lastClickTs = 0, reducedCastTimer = null;
     let idleSprite = null, castSprite = null;
     const particles = [], rings = [];
 
     function spawnHeartBurst(cx, cy) {
-      rings.push({ x: cx, y: cy, radius: 14, maxRadius: 210, alpha: 0.9, color: '#EC4899' });
-      rings.push({ x: cx, y: cy, radius: 8, maxRadius: 160, alpha: 0.8, color: '#F59E0B' });
-      const colors = ['#EC4899', '#F472B6', '#F59E0B', '#FB7185', '#A855F7'];
-      for (let i = 0; i < 20; i++) {
-        const a = (Math.PI * 2 * i) / 20 + (Math.random() - 0.5) * 0.25;
-        const sp = 2 + Math.random() * 3.8;
+      const th = getThemeStyle();
+      rings.push({ x: cx, y: cy, radius: 14, maxRadius: 185, alpha: 0.85, color: th.rings[0] });
+      rings.push({ x: cx, y: cy, radius: 8, maxRadius: 140, alpha: 0.75, color: th.rings[1] });
+      while (rings.length > MAX_RINGS) rings.shift();
+
+      for (let i = 0; i < 16; i++) {
+        const a = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.28;
+        const sp = 1.6 + Math.random() * 2.4;
         particles.push({
           type: i % 3 === 0 ? 'star' : 'heart',
-          x: cx + Math.cos(a) * 12,
-          y: cy + Math.sin(a) * 12,
+          x: cx + Math.cos(a) * 10,
+          y: cy + Math.sin(a) * 10,
           vx: Math.cos(a) * sp,
-          vy: Math.sin(a) * sp - 1,
-          size: 9 + Math.random() * 12,
+          vy: Math.sin(a) * sp - 0.8,
+          size: 9 + Math.random() * 11,
           rot: (Math.random() - 0.5) * 0.6,
           vr: (Math.random() - 0.5) * 0.05,
           life: 1,
-          decay: 0.013 + Math.random() * 0.01,
-          color: colors[i % colors.length]
+          decay: 0.019 + Math.random() * 0.012,
+          color: th.colors[i % th.colors.length]
         });
       }
+      while (particles.length > MAX_PARTICLES) particles.shift();
+    }
+
+    function drawHeartShape(s) {
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.35);
+      ctx.bezierCurveTo(-s, -s * 0.35, -s * 0.9, -s * 1.15, 0, -s * 0.5);
+      ctx.bezierCurveTo(s * 0.9, -s * 1.15, s, -s * 0.35, 0, s * 0.35);
+      ctx.fill();
     }
 
     function drawHeart(x, y, size, rot, color, alpha) {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(rot);
-      ctx.globalAlpha = Math.max(0, alpha);
       ctx.fillStyle = color;
-      ctx.shadowColor = color;
-      ctx.shadowBlur = 10;
       const s = size * 0.5;
-      ctx.beginPath();
-      ctx.moveTo(0, s * 0.35);
-      ctx.bezierCurveTo(-s, -s * 0.35, -s * 0.9, -s * 1.15, 0, -s * 0.5);
-      ctx.bezierCurveTo(s * 0.9, -s * 1.15, s, -s * 0.35, 0, s * 0.35);
-      ctx.fill();
+      // 柔和光晕底（替代高开销 shadowBlur，保证手机 60fps 流畅）
+      ctx.globalAlpha = Math.max(0, alpha * 0.26);
+      drawHeartShape(s * 1.38);
+      ctx.globalAlpha = Math.max(0, alpha);
+      drawHeartShape(s);
       ctx.restore();
     }
 
-    function drawStar(x, y, size, rot, color, alpha) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(rot);
-      ctx.globalAlpha = Math.max(0, alpha);
-      ctx.fillStyle = color;
-      ctx.shadowColor = color;
-      ctx.shadowBlur = 8;
-      const r = size * 0.55;
+    function drawStarShape(r) {
       ctx.beginPath();
       for (let i = 0; i < 4; i++) {
         const a = (i * Math.PI) / 2;
@@ -139,63 +115,42 @@
       }
       ctx.closePath();
       ctx.fill();
+    }
+
+    function drawStar(x, y, size, rot, color, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.fillStyle = color;
+      const r = size * 0.55;
+      ctx.globalAlpha = Math.max(0, alpha * 0.26);
+      drawStarShape(r * 1.35);
+      ctx.globalAlpha = Math.max(0, alpha);
+      drawStarShape(r);
       ctx.restore();
     }
 
-    function tick(ts) {
-      // 离开当前页面后自动释放动画循环，避免泄漏
-      if (!document.contains(canvas)) return;
-      if (!lastTs) lastTs = ts;
-      const dt = Math.min(0.05, (ts - lastTs) / 1000);
-      lastTs = ts;
+    function drawFrame(useCast, sx, sy, oy, tilt) {
+      const w = canvas.width, h = canvas.height;
+      const scale = h / 640;
+      ctx.clearRect(0, 0, w, h);
+      ctx.save();
+      ctx.scale(scale, scale);
 
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      cycleTime += dt;
-      if (cycleTime >= CYCLE_DURATION) {
-        cycleTime = 0;
-        hasBurst = false;
-      }
-
-      const p = cycleTime / CYCLE_DURATION;
-      let sx = 1, sy = 1, oy = 0, tilt = 0, useCast = false;
-
-      if (p < 0.25) {
-        const b = Math.sin((p / 0.25) * Math.PI * 2);
-        sx = 1 + b * 0.018; sy = 1 - b * 0.022; oy = b * 3;
-      } else if (p < 0.38) {
-        const e = Math.sin(((p - 0.25) / 0.13) * Math.PI * 0.5);
-        sx = 1 + e * 0.08; sy = 1 - e * 0.09; oy = e * 12;
-      } else if (p < 0.78) {
-        useCast = true;
-        const t = (p - 0.38) / 0.40;
-        const hop = Math.sin(t * Math.PI);
-        oy = -hop * 44; sx = 1 - hop * 0.03; sy = 1 + hop * 0.05;
-        tilt = hop * -0.035;
-        if (!hasBurst && t > 0.12) {
-          hasBurst = true;
-          spawnHeartBurst(canvas.width * 0.46, canvas.height * 0.53 + oy);
-        }
-      } else {
-        const sq = Math.sin(((p - 0.78) / 0.22) * Math.PI);
-        sx = 1 + sq * 0.05; sy = 1 - sq * 0.055; oy = sq * 7;
-      }
-
-      const cx = canvas.width / 2;
-      const footY = canvas.height * 0.89;
-
+      const cx = 320, footY = 568;
+      const th = getThemeStyle();
       const sh = Math.max(0.65, 1 + oy / 150);
       ctx.save();
-      ctx.fillStyle = 'rgba(190, 24, 93, 0.14)';
+      ctx.fillStyle = th.shadow;
       ctx.beginPath();
-      ctx.ellipse(cx, footY + 5, 92 * sh, 15 * sh, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, footY + 4, 82 * sh, 13 * sh, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
       for (let i = rings.length - 1; i >= 0; i--) {
         const r = rings[i];
-        r.radius += (r.maxRadius - r.radius) * 0.12 + 2;
-        r.alpha -= 0.026;
+        r.radius += (r.maxRadius - r.radius) * 0.12 + 1.6;
+        r.alpha -= 0.028;
         if (r.alpha <= 0) { rings.splice(i, 1); continue; }
         ctx.save();
         ctx.strokeStyle = r.color;
@@ -207,10 +162,10 @@
         ctx.restore();
       }
 
-      const sprite = useCast ? castSprite : idleSprite;
+      const sprite = (useCast && castSprite) ? castSprite : idleSprite;
       if (sprite) {
-        const drawH = 440;
-        const drawW = (sprite.width / sprite.height) * drawH;
+        const drawH = 448;
+        const drawW = (sprite.naturalWidth / sprite.naturalHeight) * drawH;
         ctx.save();
         ctx.translate(cx, footY + oy);
         ctx.rotate(tilt);
@@ -221,26 +176,112 @@
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const pt = particles[i];
-        pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.03;
+        pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.025;
         pt.rot += pt.vr; pt.life -= pt.decay;
         if (pt.life <= 0) { particles.splice(i, 1); continue; }
         if (pt.type === 'heart') drawHeart(pt.x, pt.y, pt.size, pt.rot, pt.color, pt.life);
         else drawStar(pt.x, pt.y, pt.size, pt.rot, pt.color, pt.life);
       }
+      ctx.restore();
+    }
 
+    function tick(ts) {
+      if (!canvas.isConnected) return;
+      if (typeof document !== 'undefined' && document.hidden) {
+        lastTs = 0;
+        requestAnimationFrame(tick);
+        return;
+      }
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      let sx = 1, sy = 1, oy = 0, tilt = 0, useCast = false;
+
+      if (castTime >= 0) {
+        castTime += dt;
+        const p = castTime / CAST_DURATION;
+        if (p < 0.16) {
+          const e = Math.sin((p / 0.16) * Math.PI * 0.5);
+          sx = 1 + e * 0.07; sy = 1 - e * 0.08; oy = e * 10;
+        } else if (p < 0.78) {
+          useCast = true;
+          const t = (p - 0.16) / 0.62;
+          const hop = Math.sin(t * Math.PI);
+          oy = -hop * 38; sx = 1 - hop * 0.03; sy = 1 + hop * 0.045;
+          tilt = hop * -0.032;
+          if (!hasBurst && t > 0.10) {
+            hasBurst = true;
+            spawnHeartBurst(294, 338 + oy);
+          }
+        } else if (p < 1) {
+          const sq = Math.sin(((p - 0.78) / 0.22) * Math.PI);
+          sx = 1 + sq * 0.045; sy = 1 - sq * 0.05; oy = sq * 6;
+        } else {
+          castTime = -1;
+          idleTime = 0;
+          hasBurst = false;
+        }
+      } else {
+        idleTime += dt;
+        const b = Math.sin(idleTime * 2.6);
+        sx = 1 + b * 0.015; sy = 1 - b * 0.018; oy = b * 2.5;
+        if (idleTime >= autoInterval) {
+          castTime = 0;
+          hasBurst = false;
+        }
+      }
+
+      drawFrame(useCast, sx, sy, oy, tilt);
       requestAnimationFrame(tick);
     }
 
-    canvas.addEventListener('click', function () {
-      cycleTime = CYCLE_DURATION * 0.38;
-      hasBurst = false;
+    function triggerCast() {
+      const now = Date.now();
+      if (now - lastClickTs < CLICK_COOLDOWN_MS) return;
+      lastClickTs = now;
       if (root.Sfx && root.Sfx.tap) root.Sfx.tap();
+      if (prefersReducedMotion()) {
+        if (!idleSprite) return;
+        drawFrame(true, 1, 1, -8, 0);
+        clearTimeout(reducedCastTimer);
+        reducedCastTimer = setTimeout(function () {
+          if (canvas.isConnected) drawFrame(false, 1, 1, 0, 0);
+        }, 850);
+        return;
+      }
+      castTime = CAST_DURATION * 0.16;
+      hasBurst = false;
+    }
+
+    canvas.addEventListener('click', triggerCast);
+    canvas.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        triggerCast();
+      }
     });
+    canvas._chibiTrigger = triggerCast;
 
     getSprites().then(function (pair) {
       idleSprite = pair[0];
       castSprite = pair[1];
-      if (idleSprite && document.contains(canvas)) requestAnimationFrame(tick);
+      const wrap = canvas.parentElement;
+      if (wrap) wrap.classList.remove('chibi-loading');
+      if (!canvas.isConnected) return;
+      if (!idleSprite) {
+        // 加载失败时优雅降级为内置女孩萌宠，避免空白圆
+        if (wrap && root.Icons && root.Icons.mascot) {
+          const sz = Math.round(wrap.clientWidth || 100);
+          wrap.innerHTML = root.Icons.mascot('char_girl', null, null, Math.min(124, sz));
+        }
+        return;
+      }
+      if (prefersReducedMotion()) {
+        drawFrame(false, 1, 1, 0, 0);
+      } else {
+        requestAnimationFrame(tick);
+      }
     });
   }
 
@@ -249,5 +290,11 @@
     scope.querySelectorAll('canvas[data-chibi]').forEach(mountCanvas);
   }
 
-  root.Chibi = { mountAll: mountAll, getSprites: getSprites };
+  root.Chibi = {
+    mountAll: mountAll,
+    getSprites: getSprites,
+    resetCache: resetCache,
+    MAX_PARTICLES: MAX_PARTICLES,
+    MAX_RINGS: MAX_RINGS
+  };
 })(typeof window !== 'undefined' ? window : this);

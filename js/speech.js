@@ -71,12 +71,22 @@
     if (activeRec) { try { activeRec.abort(); } catch (e) {} activeRec = null; }
   }
 
-  function speak(text, rate) {
-    if (!hasTTS) return;
+  function speak(text, rate, onEnd) {
+    if (activeRec) { try { activeRec.abort(); } catch (e) {} activeRec = null; }
+    if (!hasTTS) {
+      if (typeof onEnd === 'function') setTimeout(onEnd, 1100);
+      return;
+    }
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'zh-CN'; u.rate = rate || 0.85;
     if (voice) u.voice = voice;
+    if (typeof onEnd === 'function') {
+      let called = false;
+      const done = function () { if (!called) { called = true; onEnd(); } };
+      u.onend = done;
+      u.onerror = done;
+    }
     speechSynthesis.speak(u);
   }
 
@@ -102,6 +112,7 @@
         fin({ error: 'timeout', heard: '', sim: 0, stars: 0 });
       }, 9000);
       r.onresult = function (e) {
+        if (!e.results || !e.results[0] || !e.results[0].length) return;
         let best = -1, heard = '';
         for (let i = 0; i < e.results[0].length; i++) {
           const t = e.results[0][i].transcript, s = similarity(t, target);

@@ -208,7 +208,7 @@
   function gradeExam(exam, answers) {
     const counts = { listen: { ok: 0, tot: 0 }, read: { ok: 0, tot: 0 }, write: { ok: 0, tot: 0 } };
     const details = exam.questions.map(function (q, idx) {
-      const a = answers[idx];
+      const a = Array.isArray(answers) ? answers[idx] : undefined;
       counts[q.sec].tot++;
       let good = false;
       if (q.kind === 'tf') good = a === q.answer;
@@ -237,7 +237,7 @@
   }
   function saveBest(examId, score) {
     const b = loadBest();
-    if (b[examId] === undefined || score > b[examId]) {
+    if (typeof b[examId] !== 'number' || !Number.isFinite(b[examId]) || score > b[examId]) {
       b[examId] = score;
       try { localStorage.setItem(KEY, JSON.stringify(b)); } catch (e) {}
     }

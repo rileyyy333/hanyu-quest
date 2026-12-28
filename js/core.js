@@ -81,8 +81,9 @@
 
   function grant(s, ids) {
     ids.forEach(function (id) {
-      if (s.owned.indexOf(id) < 0) s.owned.push(id);
       const it = ITEMS[id];
+      if (!it) return;
+      if (s.owned.indexOf(id) < 0) s.owned.push(id);
       if (it.type === 'hat' && !s.equip.hat) s.equip.hat = id;
       if (it.type === 'top' && !s.equip.top) s.equip.top = id;
       if (it.type === 'title' && !s.title) s.title = id;
@@ -213,13 +214,18 @@
   function levelUnlocked(s, data, mi, li) {
     if (!mapUnlocked(s, data, mi)) return false;
     if (li === 0) return true;
-    const lv = data.maps[mi].levels[li];
+    const levels = data.maps[mi].levels;
+    if (li === 1 && levels[0] && levels[0].type === 'vocab') return true;
+    const lv = levels[li];
     if ((s.stars[lv.id] || 0) >= 1) return true;
-    return (s.stars[data.maps[mi].levels[li - 1].id] || 0) >= 1;
+    return (s.stars[levels[li - 1].id] || 0) >= 1;
   }
 
   const KEY = 'hanyuquest_v1';
+  const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   function isObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
+  function hasItem(id) { return typeof id === 'string' && Object.prototype.hasOwnProperty.call(ITEMS, id); }
+  function toNonNegInt(v) { return (typeof v === 'number' && Number.isFinite(v) && v >= 0) ? Math.floor(v) : 0; }
   const Store = {
     load: function () {
       try {
@@ -227,17 +233,35 @@
         if (isObj(r)) {
           const base = newState();
           const st = Object.assign(base, r);
+          st.name = typeof st.name === 'string' ? st.name.slice(0, 24) : '';
+          st.last = (typeof st.last === 'string' && DATE_RE.test(st.last)) ? st.last : null;
+          st.coins = toNonNegInt(st.coins);
+          st.xp = toNonNegInt(st.xp);
+          st.streak = toNonNegInt(st.streak);
+          st.best = Math.max(st.streak, toNonNegInt(st.best));
+          st.passes = toNonNegInt(st.passes);
           if (!isObj(st.stars)) st.stars = {};
           if (!isObj(st.passLog)) st.passLog = {};
+          st.days = Array.isArray(st.days) ? st.days.filter(function (d) { return typeof d === 'string' && DATE_RE.test(d); }) : [];
+          const cleanOwned = [];
+          (Array.isArray(st.owned) ? st.owned : []).forEach(function (id) {
+            if (hasItem(id) && cleanOwned.indexOf(id) < 0) cleanOwned.push(id);
+          });
+          ['char_boy', 'char_girl', 'char_nhu'].forEach(function (id) {
+            if (cleanOwned.indexOf(id) < 0) cleanOwned.push(id);
+          });
+          st.owned = cleanOwned;
+          st.char = (hasItem(st.char) && ITEMS[st.char].type === 'char' && st.owned.indexOf(st.char) >= 0) ? st.char : 'char_boy';
+          st.title = (hasItem(st.title) && ITEMS[st.title].type === 'title') ? st.title : null;
           if (!isObj(st.equip)) st.equip = { hat: null, top: null };
-          if (!Array.isArray(st.days)) st.days = [];
-          if (!Array.isArray(st.owned)) st.owned = ['char_boy', 'char_girl', 'char_nhu'];
-          if (st.owned.indexOf('char_nhu') < 0) st.owned.push('char_nhu');
-          if (!Array.isArray(st.claimed)) st.claimed = [];
-          if (!Array.isArray(st.unlockedMaps)) st.unlockedMaps = [0];
-          if (!Array.isArray(st.perfectLevels)) st.perfectLevels = [];
-          if (typeof st.coins !== 'number' || !Number.isFinite(st.coins)) st.coins = 0;
-          if (typeof st.xp !== 'number' || !Number.isFinite(st.xp)) st.xp = 0;
+          st.equip = {
+            hat: (hasItem(st.equip.hat) && ITEMS[st.equip.hat].type === 'hat') ? st.equip.hat : null,
+            top: (hasItem(st.equip.top) && ITEMS[st.equip.top].type === 'top') ? st.equip.top : null
+          };
+          st.claimed = Array.isArray(st.claimed) ? st.claimed.filter(function (m) { return MILESTONES.indexOf(m) >= 0; }) : [];
+          st.unlockedMaps = Array.isArray(st.unlockedMaps) ? st.unlockedMaps.filter(function (i) { return typeof i === 'number' && Number.isFinite(i) && i >= 0; }) : [0];
+          if (st.unlockedMaps.indexOf(0) < 0) st.unlockedMaps.unshift(0);
+          st.perfectLevels = Array.isArray(st.perfectLevels) ? st.perfectLevels.filter(function (id) { return typeof id === 'string'; }) : [];
           return st;
         }
       } catch (e) {}

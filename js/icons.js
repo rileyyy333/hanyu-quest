@@ -43,6 +43,7 @@
     return out + '</span>';
   }
 
+  let clipSeq = 0;
   // 可爱矢量角色纸娃娃（角色 + 服装 + 帽子按角色头型精准适配，避免龙角/熊猫耳/丸子头穿模）
   function mascot(charId, hatId, topId, size) {
     size = size || 88;
@@ -145,7 +146,7 @@
         '<path d="M65 14c1.2-2 3.8-2 4.4 0 .5 2-2 4-4.4 5.4-2.4-1.4-4.9-3.4-4.4-5.4.6-2 3.2-2 4.4 0z" fill="#FF6B93" stroke="#3E2D28" stroke-width="1.6"/>';
     }
 
-    const clipId = 'mc_' + (charId || 'c') + '_' + (topId || 't') + '_' + size;
+    const clipId = 'mc_' + (++clipSeq);
     return '<svg class="mascot-svg" width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' +
       '<defs><clipPath id="' + clipId + '"><circle cx="50" cy="54" r="44"/></clipPath></defs>' +
       '<circle cx="50" cy="54" r="44" fill="var(--primary-soft)"/>' +
@@ -233,7 +234,7 @@
   function itemArt(id, size) {
     size = size || 46;
     if (id === 'char_nhu') {
-      return '<span class="chibi-thumb-wrap" style="width:' + size + 'px;height:' + size + 'px"><img class="chibi-thumb" src="assets/idle.jpg" alt="小如">' +
+      return '<span class="chibi-thumb-wrap" style="width:' + size + 'px;height:' + size + 'px"><img class="chibi-thumb" src="assets/idle.png" alt="小如">' +
         '<span class="chibi-sp-tag" aria-hidden="true">' + I.sparkle(10) + '</span></span>';
     }
     if (id.indexOf('char_') === 0) return mascot(id, null, null, size);

@@ -5,6 +5,8 @@
 <script src="../js/mock.js"></script>
 <script src="../js/core.js"></script>
 <script src="../js/speech.js"></script>
+<script src="../js/icons.js"></script>
+<script src="../js/chibi.js"></script>
 <script>
 const out=[];let fail=0;
 function t(name,cond){out.push((cond?'PASS ':'FAIL ')+name);if(!cond)fail++;}
@@ -105,15 +107,18 @@ t('year items',s.owned.includes('c365')&&s.owned.includes('char_panda')&&s.owned
 s=C.newState();
 GAME_DATA.maps[0].levels.forEach(l=>{if(l.type!=='vocab')s.stars[l.id]=1;});
 t('map2 unlocked for legacy saves without vocab stage',C.mapUnlocked(s,GAME_DATA,1));
-t('level order & legacy cleared level remains unlocked',C.levelUnlocked(s,GAME_DATA,1,0)&&!C.levelUnlocked(s,GAME_DATA,1,1)&&C.levelUnlocked(s,GAME_DATA,0,1));
-// corrupted localStorage resilience
+t('level order & vocab+lesson1 parallel unlock',C.levelUnlocked(s,GAME_DATA,1,0)&&C.levelUnlocked(s,GAME_DATA,1,1)&&!C.levelUnlocked(s,GAME_DATA,1,2)&&C.levelUnlocked(s,GAME_DATA,0,1));
+// corrupted localStorage deep resilience
 try{
   const bak=localStorage.getItem('hanyuquest_v1');
-  localStorage.setItem('hanyuquest_v1','{"name":"X","equip":null,"owned":"bad","stars":[]}');
+  localStorage.setItem('hanyuquest_v1','{"name":123,"last":999,"title":"t999","char":"hack","streak":"5","best":-4,"passes":null,"equip":{"hat":"char_boy","top":"unknown"},"owned":["bad_id","char_boy"],"stars":[]}');
   const loaded=C.Store.load();
-  t('Store.load sanitizes corrupted JSON',loaded.name==='X'&&loaded.equip&&Array.isArray(loaded.owned)&&!Array.isArray(loaded.stars));
+  t('Store.load deep-sanitizes corrupted JSON fields',
+    loaded.name===''&&loaded.last===null&&loaded.title===null&&loaded.char==='char_boy'&&
+    loaded.streak===0&&loaded.best===0&&loaded.passes===0&&loaded.equip.hat===null&&loaded.equip.top===null&&
+    loaded.owned.includes('char_nhu')&&!loaded.owned.includes('bad_id')&&!Array.isArray(loaded.stars));
   if(bak!==null)localStorage.setItem('hanyuquest_v1',bak);else localStorage.removeItem('hanyuquest_v1');
-}catch(e){t('Store.load sanitizes corrupted JSON',false);}
+}catch(e){t('Store.load deep-sanitizes corrupted JSON fields',false);}
 // 100% perfect rewards (strict per-map binding, no cross-map spoiler)
 s=C.newState();
 let p1=C.finishLevel(s,'m1l1',3,'2026-01-01',0,true,'m1');
@@ -159,6 +164,33 @@ t('MockExam HSK 3 full score 300/300 with valid alt word orders',fullRes.total==
 const h4Alt=M.EXAMS.hsk4.questions.map((q,i)=>i===11?['足球比赛','由于','突然下起大雨','只好','推迟了']:(q.kind==='order'?q.words.slice():q.answer));
 const h4Res=M.gradeExam(M.EXAMS.hsk4,h4Alt);
 t('MockExam HSK 4 accepts valid alt order on Q12',h4Res.total===300&&h4Res.details[11].good);
+// MockExam boundary 180 pass vs 160 fail, null answers guard, corrupted saveBest recovery
+const b180Ans=M.EXAMS.hsk3.questions.map((q,i)=>i<9?(q.kind==='order'?q.words.slice():q.answer):(q.kind==='order'?[]:null));
+const b160Ans=M.EXAMS.hsk3.questions.map((q,i)=>i<8?(q.kind==='order'?q.words.slice():q.answer):(q.kind==='order'?[]:null));
+const r180=M.gradeExam(M.EXAMS.hsk3,b180Ans),r160=M.gradeExam(M.EXAMS.hsk3,b160Ans),rNull=M.gradeExam(M.EXAMS.hsk3,null);
+t('MockExam boundary 180 pass / 160 fail & null guard',r180.total===180&&r180.passed&&r160.total===160&&!r160.passed&&rNull.total===0);
+try{
+  const mbak=localStorage.getItem('hanyuquest_mock_best');
+  localStorage.setItem('hanyuquest_mock_best','{"hsk3":"corrupted"}');
+  const saved=M.saveBest('hsk3',220);
+  t('MockExam saveBest recovers from corrupted value',saved.hsk3===220);
+  if(mbak!==null)localStorage.setItem('hanyuquest_mock_best',mbak);else localStorage.removeItem('hanyuquest_mock_best');
+}catch(e){t('MockExam saveBest recovers from corrupted value',false);}
+// Speech extra boundaries & buyPass coins check
+t('Speech numToZh >=1000 & NaN & starsFor boundaries',Sp.numToZh(2026)==='二零二六'&&Sp.numToZh(NaN)===''&&Sp.starsFor(0.39)===0&&Sp.starsFor(0.4)===1&&Sp.starsFor(0.65)===2&&Sp.starsFor(0.85)===3);
+s=C.newState();s.coins=10;
+const lowCoin=C.buyPass(s,'2026-04-01');
+t('buyPass fails with reason coins when <50',!lowCoin.ok&&lowCoin.reason==='coins');
+// Icons & Chibi checks
+let iconsOk=true;
+Object.keys(C.ITEMS).forEach(id=>{try{const html=Icons.itemArt(id,40);if(!html||typeof html!=='string')iconsOk=false;}catch(e){iconsOk=false;}});
+const m1=Icons.mascot('char_boy',null,null,80),m2=Icons.mascot('char_boy',null,null,80);
+t('Icons renders all items & generates unique clipPath IDs',iconsOk&&m1!==m2&&Icons.itemArt('char_nhu',46).indexOf('idle.png')>=0);
+const tmpCv=document.createElement('canvas');tmpCv.setAttribute('data-chibi','1');
+Chibi.mountAll({querySelectorAll:()=>[tmpCv]});
+const boundOnce=tmpCv.dataset.chibiBound==='1';
+Chibi.mountAll({querySelectorAll:()=>[tmpCv]});
+t('Chibi API intact & mountAll idempotent',boundOnce&&Chibi.MAX_PARTICLES===56&&Chibi.MAX_RINGS===6&&typeof Chibi.resetCache==='function');
 document.getElementById('out').textContent=out.join('\n')+'\n\n'+(fail?fail+' FAILED':'ALL PASSED');
 document.title=fail?'FAIL':'PASS';
 </script></body></html>

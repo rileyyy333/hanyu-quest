@@ -109,6 +109,7 @@
       }
     }
     activePopupClosers.push(close);
+    d.addEventListener('click', function (e) { if (e.target === d) close(true); });
     document.addEventListener('keydown', onKey);
     onBind(d, function () { close(false); });
     const firstBtn = d.querySelector('button:not(:disabled)');
@@ -161,17 +162,18 @@
     }
   });
 
-  function avatar(size) {
+  function avatar(size, mode) {
     if (S.char === 'char_nhu') {
-      const s = size >= 110 ? 210 : 114;
-      return '<div class="mascot-wrap chibi-wrap" style="width:' + s + 'px;height:' + s + 'px" title="Chạm để thả tim · 点击比心">' +
-        '<canvas class="chibi-canvas" data-chibi="1" width="640" height="640"></canvas></div>';
+      const m = mode || (size >= 120 ? 'showcase' : 'home');
+      const s = m === 'showcase' ? 200 : m === 'celebrate' ? 116 : 96;
+      return '<div class="mascot-wrap chibi-wrap chibi-loading" style="width:' + s + 'px;height:' + s + 'px" title="Chạm để thả tim · 点击比心">' +
+        '<canvas class="chibi-canvas" data-chibi="1" data-chibi-mode="' + m + '" width="640" height="640" role="button" tabindex="0" aria-label="Bé Như — Chạm để thả tim · 小如，点击比心"></canvas></div>';
     }
     return '<div class="mascot-wrap">' + Ic.mascot(S.char, S.equip.hat, S.equip.top, size || 84) + '</div>';
   }
   function titleBadgeHtml() {
-    if (!S.title) return '<span class="badge-tag">' + I.sparkle(14) + ' Người mới · 新手</span>';
-    const it = C.ITEMS[S.title];
+    const it = S.title ? C.ITEMS[S.title] : null;
+    if (!it) return '<span class="badge-tag">' + I.sparkle(14) + ' Người mới · 新手</span>';
     return '<span class="title-pill">' + Ic.titleArt(S.title, 20) + '<span>' + esc(it.zh) + ' · ' + esc(it.vi) + '</span></span>';
   }
   const LETTERS = ['A', 'B', 'C', 'D'];
@@ -195,16 +197,27 @@
 
   // ---------- Chào mừng & Định cấp ----------
   function renderWelcome() {
-    $app.innerHTML = '<div class="card hero" style="text-align:center;padding:28px 20px">' +
-      '<div style="margin-bottom:8px">' + Ic.mascot('char_dragon', null, null, 112) + '</div>' +
+    const starters = ['char_nhu', 'char_girl', 'char_boy'];
+    $app.innerHTML = '<div class="card hero" style="text-align:center;padding:26px 20px">' +
+      '<div style="margin-bottom:8px">' + avatar(112, 'celebrate') + '</div>' +
       '<span class="badge-tag">HSK 3–4 · Nghe &amp; Nói</span>' +
       '<h1 style="margin-top:10px">Hán Ngữ Phiêu Lưu</h1>' +
       '<p class="muted" style="margin-top:4px">汉语冒险 · Học tiếng Trung qua hành trình vui nhộn</p>' +
-      '<p style="margin-top:14px;font-size:15px">5 chặng phiêu lưu: gọi món, phố cổ, kết bạn, quán cà phê và chuyện tình yêu!</p>' +
-      '<label for="nm" style="display:block;text-align:left;font-weight:800;font-size:14px;margin-top:16px">Tên của bạn · 你的名字</label>' +
+      '<p style="margin-top:12px;font-size:14.5px">5 chặng phiêu lưu: gọi món, phố cổ, kết bạn, quán cà phê và chuyện tình yêu!</p>' +
+      '<div style="text-align:left;font-weight:800;font-size:14px;margin-top:14px">Chọn nhân vật đồng hành · 选择初始角色</div>' +
+      '<div class="starter-grid">' + starters.map(function (id) {
+        const it = C.ITEMS[id];
+        return '<button type="button" class="starter-btn ' + (S.char === id ? 'on' : '') + '" data-pick-char="' + id + '">' +
+          Ic.itemArt(id, 42) + '<span>' + esc(it.zh) + '</span><small>' + esc(id === 'char_nhu' ? 'Đặc biệt' : it.vi) + '</small></button>';
+      }).join('') + '</div>' +
+      '<label for="nm" style="display:block;text-align:left;font-weight:800;font-size:14px;margin-top:14px">Tên của bạn · 你的名字</label>' +
       '<input id="nm" class="input" maxlength="24" placeholder="Nhập tên của bạn…">' +
       '<button type="button" class="btn" id="go">' + I.map(19) + ' Bắt đầu từ đầu · 从头开始</button>' +
       '<button type="button" class="btn alt" id="test">' + I.target(19) + ' Thi thử HSK 3–4 · HSK 3–4 模拟考</button></div>';
+    if (Chibi) Chibi.mountAll($app);
+    $app.querySelectorAll('[data-pick-char]').forEach(function (b) {
+      b.onclick = function () { S.char = b.dataset.pickChar; Sfx.tap(); renderWelcome(); };
+    });
     const startWith = function (goTest) {
       S.name = document.getElementById('nm').value.trim() || 'Bạn mới';
       save();
@@ -267,7 +280,10 @@
       if (mockPaused) return;
       mockRun.secLeft--;
       const el = document.getElementById('mockTimer');
-      if (el) el.textContent = fmtTime(mockRun.secLeft);
+      if (el) {
+        el.textContent = fmtTime(mockRun.secLeft);
+        if (mockRun.secLeft <= 60) el.classList.add('urgent');
+      }
       if (mockRun.secLeft <= 0) { stopMockTimer(); submitMockExam(true); }
     }, 1000);
     screen = 'mockRun';
@@ -285,8 +301,8 @@
   }
 
   function isMockAnswered(idx) {
-    const a = mockRun.answers[idx];
-    return Array.isArray(a) ? a.length > 0 : a !== null && a !== undefined;
+    const a = mockRun.answers[idx], q = mockRun.exam.questions[idx];
+    return Array.isArray(a) ? a.length === q.shuffled.length : a !== null && a !== undefined;
   }
 
   function countMockUnanswered() {
@@ -311,14 +327,22 @@
     const secName = { listen: '听力 · Nghe', read: '阅读 · Đọc', write: '书写 · Viết' };
     const scriptShown = !!mockRun.scriptOpen[mockRun.i];
 
+    const secFirst = {
+      listen: Math.max(0, ex.questions.findIndex(function (x) { return x.sec === 'listen'; })),
+      read: Math.max(0, ex.questions.findIndex(function (x) { return x.sec === 'read'; })),
+      write: Math.max(0, ex.questions.findIndex(function (x) { return x.sec === 'write'; }))
+    };
+    const isDark = theme === 'dark';
+
     let h = '<div class="row"><button type="button" class="btn ghost icon-btn" id="mQuit" aria-label="Thoát">' + I.x(20) + '</button>' +
       '<div class="grow"><div class="row between"><b class="lv-title">' + esc(ex.title) + ' (' + (mockRun.i + 1) + '/' + total + ')</b>' +
-      '<span class="timer-pill" id="mockTimer" role="timer">' + fmtTime(mockRun.secLeft) + '</span></div>' +
+      '<div class="row" style="gap:6px"><button type="button" class="btn ghost icon-btn" id="mThemeBtn" aria-label="Đổi chế độ sáng tối" title="Sáng / Đêm · 日夜护眼">' + (isDark ? I.sun(18) : I.moon(18)) + '</button>' +
+      '<span class="timer-pill' + (mockRun.secLeft <= 60 ? ' urgent' : '') + '" id="mockTimer" role="timer">' + fmtTime(mockRun.secLeft) + '</span></div></div>' +
       '<div class="progress"><i style="width:' + ((mockRun.i + 1) / total * 100) + '%"></i></div></div></div>' +
       '<div class="sec-tabs">' +
-      '<button type="button" class="sec-tab ' + (q.sec === 'listen' ? 'on' : '') + '" data-jump-sec="0">1. 听力 Nghe</button>' +
-      '<button type="button" class="sec-tab ' + (q.sec === 'read' ? 'on' : '') + '" data-jump-sec="5">2. 阅读 Đọc</button>' +
-      '<button type="button" class="sec-tab ' + (q.sec === 'write' ? 'on' : '') + '" data-jump-sec="10">3. 书写 Viết</button></div>' +
+      '<button type="button" class="sec-tab ' + (q.sec === 'listen' ? 'on' : '') + '" data-jump-sec="' + secFirst.listen + '">1. 听力 Nghe</button>' +
+      '<button type="button" class="sec-tab ' + (q.sec === 'read' ? 'on' : '') + '" data-jump-sec="' + secFirst.read + '">2. 阅读 Đọc</button>' +
+      '<button type="button" class="sec-tab ' + (q.sec === 'write' ? 'on' : '') + '" data-jump-sec="' + secFirst.write + '">3. 书写 Viết</button></div>' +
       '<div class="q-nav" aria-label="Danh sách câu hỏi">';
     for (let k = 0; k < total; k++) {
       h += '<button type="button" class="q-dot' + (k === mockRun.i ? ' on' : '') + (isMockAnswered(k) ? ' done' : '') + '" data-jump-q="' + k + '" aria-label="Câu ' + (k + 1) + '"' + (k === mockRun.i ? ' aria-current="step"' : '') + '>' + (k + 1) + '</button>';
@@ -351,7 +375,7 @@
           return '<button type="button" class="opt zh ' + (ans === i ? 'picked' : '') + '" data-mo="' + i + '" aria-pressed="' + (ans === i ? 'true' : 'false') + '"><span class="opt-key">' + LETTERS[i] + '</span><span class="grow">' + esc(o) + '</span></button>';
         }).join('') + '</div>';
     } else if (q.sec === 'write') {
-      h += '<h3 style="margin:10px 0 4px">连词成句 · Sắp xếp thành câu hoàn chỉnh</h3>' +
+      h += '<div class="row between" style="margin:10px 0 4px"><h3>连词成句 · Sắp xếp thành câu hoàn chỉnh</h3><span class="pill" style="font-size:12px">' + ans.length + '/' + q.shuffled.length + ' từ</span></div>' +
         '<small>Chạm vào từng từ theo thứ tự đúng (chạm lại để bỏ) · 句末标点已自动补齐</small>' +
         '<div class="order-slot" id="orderSlot">' +
         (ans.length ? ans.map(function (wIdx, pos) {
@@ -374,6 +398,14 @@
       '<button type="button" class="btn ' + (isLast ? '' : 'alt') + ' grow" id="mNext">' + (isLast ? I.check(17) + ' Nộp bài · 交卷' : 'Tiếp · 下一题 ' + I.chevron(16)) + '</button></div>';
 
     $app.innerHTML = h;
+
+    const mtb = document.getElementById('mThemeBtn');
+    if (mtb) mtb.onclick = function () {
+      applyTheme(theme === 'dark' ? 'light' : 'dark');
+      Sfx.tap();
+      toast(theme === 'dark' ? 'Chế độ Đêm dịu mắt · 夜间护眼模式' : 'Chế độ Sáng · 日间模式');
+      renderMockRun({ autoPlay: false, scrollTop: false });
+    };
 
     document.getElementById('mQuit').onclick = function () {
       Sp.stop(); clearTimers();
@@ -486,6 +518,7 @@
     const ex = mockRun.exam, res = mockRun.result, timeout = !!mockRun.timeout, unlockMsg = mockRun.unlockMsg || '';
     let h = '<div class="section-head mock-lobby-head"><button type="button" class="btn ghost small" id="mLobbyBack">' + I.x(16) + ' Chọn đề khác · 换题</button>' + themeBtnHtml() + '</div>' +
       '<div class="card hero" style="text-align:center;padding:24px 18px">' +
+      (res.passed ? '<div style="margin-bottom:8px">' + avatar(116, 'celebrate') + '</div>' : '') +
       '<span class="badge-tag">' + esc(ex.title) + ' · ' + (res.passed ? 'ĐẠT · 合格' : 'CHƯA ĐẠT · 未合格') + '</span>' +
       (timeout ? '<p class="muted" style="margin-top:6px">Hết giờ làm bài · 时间到自动交卷</p>' : '') +
       '<div class="score-big">' + res.total + '<span style="font-size:20px;color:var(--ink-muted)">/300</span></div>' +
@@ -523,6 +556,7 @@
 
     $app.innerHTML = h;
     bindThemeBtn();
+    if (Chibi) Chibi.mountAll($app);
     document.getElementById('mLobbyBack').onclick = function () { openMockLobby(); };
     document.getElementById('mRetry').onclick = function () { startMockExam(ex.id); };
     document.getElementById('mMap').onclick = function () { screen = 'map'; tab = 'map'; render(); };
@@ -603,15 +637,19 @@
   // ---------- Nhân vật ----------
   function renderChar() {
     const slotName = { char: 'Nhân vật · 角色', hat: 'Mũ · 帽子', top: 'Trang phục · 服装', title: 'Danh hiệu · 称号' };
-    let h = '<div class="section-head"><div class="section-title">' + I.user(22) + '<h2>Nhân vật</h2></div>' + themeBtnHtml() + '</div>' +
-      '<div class="card hero" style="text-align:center;padding:22px">' + avatar(124) +
-      (S.char === 'char_nhu' ? '<div style="margin-top:4px"><span class="badge-tag">' + I.sparkle(13) + ' Chạm để thả tim · 点击角色比心</span></div>' : '') +
+    const isNhu = S.char === 'char_nhu';
+    let h = '<div class="section-head"><div class="section-title">' + I.user(22) + '<h2>Nhân vật · 角色</h2></div>' + themeBtnHtml() + '</div>' +
+      '<div class="card hero" style="text-align:center;padding:22px">' + avatar(124, 'showcase') +
+      (isNhu ? '<div style="margin-top:4px"><span class="badge-tag">' + I.sparkle(13) + ' Chạm để thả tim · 点击角色比心</span></div>' : '') +
       '<h2 style="margin-top:8px">' + esc(S.name) + '</h2>' +
       '<div style="margin-top:8px">' + titleBadgeHtml() + '</div></div>';
 
     ['char', 'hat', 'top', 'title'].forEach(function (type) {
       const ids = Object.keys(C.ITEMS).filter(function (id) { return C.ITEMS[id].type === type; });
-      h += '<div class="card"><h3>' + slotName[type] + '</h3><div class="items-grid">';
+      const dimForNhu = isNhu && (type === 'hat' || type === 'top');
+      h += '<div class="card"><h3>' + slotName[type] + '</h3>' +
+        (dimForNhu && type === 'hat' ? '<div class="nhu-note">' + I.info(16) + '<span>小如 là nhân vật minh họa đặc biệt có trang phục riêng — Mũ &amp; Trang phục bên dưới chỉ hiển thị trên 4 nhân vật thường.<br><small>小如为特别限定立绘角色，帽子与服装仅对其他4位萌宠生效。</small></span></div>' : '') +
+        '<div class="items-grid' + (dimForNhu ? ' nhu-muted' : '') + '">';
       if (type === 'hat' || type === 'top') {
         const isNone = !S.equip[type];
         h += '<button type="button" class="item-btn ' + (isNone ? 'on' : '') + '" data-eq="' + type + ':">' + I.x(22) + '<span>Không dùng</span><small>卸下</small></button>';
@@ -667,12 +705,29 @@
   }
 
   // ---------- Điểm danh & phần thưởng ----------
+  function renderWeekStrip() {
+    const now = new Date();
+    const dayLabels = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+    let out = '<div class="week-strip" aria-label="7 ngày gần nhất">';
+    for (let offset = 6; offset >= 0; offset--) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+      const ds = C.todayStr(d);
+      const checked = S.days.indexOf(ds) >= 0;
+      const isToday = offset === 0;
+      out += '<div class="week-day' + (checked ? ' done' : '') + (isToday ? ' today' : '') + '">' +
+        '<span>' + (isToday ? 'Nay' : dayLabels[d.getDay()]) + '</span>' +
+        '<span class="week-dot">' + (checked ? I.check(13) : d.getDate()) + '</span></div>';
+    }
+    return out + '</div>';
+  }
+
   function renderRewards() {
     const st = C.currentStreak(S, today()), month = today().slice(0, 7), bought = S.passLog[month] || 0;
     const canBuy = S.coins >= 50 && bought < 2;
     let h = '<div class="section-head"><div class="section-title">' + I.gift(22) + '<h2>Điểm danh · 打卡奖励</h2></div></div>' +
       '<div class="card hero"><div class="row between"><div class="section-title" style="color:var(--primary)">' + I.flame(22) + '<h3 style="white-space:nowrap">Chuỗi: ' + st + ' ngày</h3></div>' +
       '<span class="pill honey">' + I.coin(16) + ' ' + S.coins + '</span></div>' +
+      renderWeekStrip() +
       '<p class="muted" style="margin:6px 0 12px">Thẻ bù hiện có: <b>' + S.passes + '</b> · Đã mua tháng này: <b>' + bought + '/2</b></p>' +
       '<button type="button" class="btn gold small" id="buy"' + (canBuy ? '' : ' disabled') + '>' + I.ticket(18) + ' Mua thẻ bù (50 xu)</button>' +
       (canBuy ? '' : '<p class="muted" style="margin-top:6px;font-size:12.5px">' + (bought >= 2 ? 'Tháng này đã mua đủ 2 thẻ · 本月已达上限' : 'Cần 50 xu để mua thẻ bù · 满 50 金币可购买') + '</p>') +
@@ -690,7 +745,7 @@
     });
     h += '</div>';
 
-    const certs = S.owned.filter(function (id) { return C.ITEMS[id].type === 'cert'; });
+    const certs = S.owned.filter(function (id) { return C.ITEMS[id] && C.ITEMS[id].type === 'cert'; });
     if (certs.length) {
       h += '<div class="card"><h3>Chứng nhận · 电子证书</h3>';
       certs.forEach(function (id) {
@@ -753,14 +808,14 @@
       const steps = lv.words.map(function (w, idx) {
         return { t: 'vocab', w: w, idx: idx, count: lv.words.length };
       });
-      run = { mi: mi, li: li, lv: lv, steps: steps, retries: [], inRetry: false, i: 0, ok: 0, speakStars: 0, total: steps.length, combo: 0, maxCombo: 0 };
+      run = { mi: mi, li: li, lv: lv, steps: steps, retries: [], inRetry: false, i: 0, ok: 0, speakStars: 0, vocabScores: {}, total: steps.length, combo: 0, maxCombo: 0 };
       screen = 'level'; render(); return;
     }
     if (lv.type === 'dialogue') {
       const steps = lv.lines.map(function (ln) {
         return { t: 'dialogue', npc: lv.npc, ln: ln, opts: shuffle([ln.answerZh].concat(ln.distractors)) };
       });
-      run = { mi: mi, li: li, lv: lv, steps: steps, retries: [], inRetry: false, i: 0, ok: 0, speakStars: 0, total: steps.length, combo: 0, maxCombo: 0 };
+      run = { mi: mi, li: li, lv: lv, steps: steps, retries: [], inRetry: false, i: 0, ok: 0, speakStars: 0, vocabScores: {}, total: steps.length, combo: 0, maxCombo: 0 };
       screen = 'level'; render(); return;
     }
     const pool = [];
@@ -787,10 +842,12 @@
   function syncComboPill() {
     const slot = document.getElementById('comboSlot');
     if (!slot) return;
+    if (run && run.lv && run.lv.type === 'vocab') { slot.innerHTML = ''; return; }
     slot.innerHTML = run.combo >= 2 ? '<span class="pill combo">' + I.flame(14) + ' x' + run.combo + '</span>' : '';
   }
 
   function addCombo(good) {
+    if (run && run.lv && run.lv.type === 'vocab') return;
     if (good) { run.combo++; if (run.combo > run.maxCombo) run.maxCombo = run.combo; }
     else run.combo = 0;
     syncComboPill();
@@ -798,10 +855,11 @@
 
   function header() {
     const pct = Math.min(100, (run.i / run.steps.length) * 100);
+    const showCombo = run.lv.type !== 'vocab' && run.combo >= 2;
     return '<div class="row"><button type="button" class="btn ghost icon-btn" id="quit" aria-label="Thoát màn chơi">' + I.x(20) + '</button>' +
       '<div class="grow"><div class="row between"><b class="lv-title">' +
       (run.inRetry ? 'Ôn lại câu sai · 错题重练' : esc(run.lv.zh) + ' · ' + esc(run.lv.vi)) + '</b>' +
-      '<span id="comboSlot">' + (run.combo >= 2 ? '<span class="pill combo">' + I.flame(14) + ' x' + run.combo + '</span>' : '') + '</span>' +
+      '<span id="comboSlot">' + (showCombo ? '<span class="pill combo">' + I.flame(14) + ' x' + run.combo + '</span>' : '') + '</span>' +
       '</div><div class="progress"><i style="width:' + pct + '%"></i></div></div></div>';
   }
 
@@ -864,7 +922,9 @@
         (Sp.hasSTT
           ? '<button type="button" class="btn" id="mic">' + I.mic(19) + ' Bấm và đọc theo · 点击跟读</button><button type="button" class="btn alt" id="self">' + I.check(19) + ' Không có micro — Tự đọc · 我已跟读</button>'
           : '<div class="warn">' + I.info(18) + '<span>Trình duyệt không hỗ trợ chấm điểm giọng nói. Bạn tự đọc to theo mẫu rồi bấm xác nhận nhé.</span></div><button type="button" class="btn" id="self">' + I.check(19) + ' Tôi đã đọc theo · 我已跟读</button>') +
-        '<button type="button" class="btn ghost" id="skip">Bỏ qua (0 điểm) · 跳过</button></div>';
+        '<div class="row" style="margin-top:8px">' +
+        (st.idx > 0 ? '<button type="button" class="btn ghost grow" style="margin:0" id="vPrev">← Từ trước · 上一个</button>' : '') +
+        '<button type="button" class="btn ghost grow" style="margin:0" id="skip">Bỏ qua (0 điểm) · 跳过</button></div></div>';
     } else if (st.t === 'learn') {
       h += '<div class="card"><div class="section-title" style="margin-bottom:8px">' + I.book(20) + '<h3>Học câu mới (HSK 3–4) · 学一学</h3></div>' +
         run.items.map(function (it, i) {
@@ -880,7 +940,7 @@
         '<div class="opts ' + (st.kind === 'vi' ? 'single' : '') + '">' + st.opts.map(function (o, i) {
           return st.kind === 'vi'
             ? '<button type="button" class="opt" data-o="' + i + '"><span class="opt-key">' + LETTERS[i] + '</span><span class="grow">' + esc(o.vi) + '</span></button>'
-            : '<button type="button" class="opt pic" data-o="' + i + '" aria-label="' + esc(o.vi) + '"><span class="opt-key">' + LETTERS[i] + '</span>' + esc(o.em) + '</button>';
+            : '<button type="button" class="opt pic" data-o="' + i + '" aria-label="' + esc(o.vi) + '"><span class="opt-key">' + LETTERS[i] + '</span><span class="opt-pic-em">' + esc(o.em) + '</span><span class="opt-pic-lbl">' + esc(o.vi) + '</span></button>';
         }).join('') + '</div><div id="fb" aria-live="polite"></div></div>';
     } else if (st.t === 'speak') {
       h += '<div class="card"><div class="section-title">' + I.mic(20) + '<h3>Nói theo · 跟我说</h3></div>' +
@@ -915,23 +975,36 @@
       document.getElementById('spSlow').onclick = function () { Sp.speak(w.zh, 0.65); };
       document.getElementById('spEx').onclick = function () { Sp.speak(w.exZh, 0.86); };
       addTimer(function () { Sp.speak(w.zh, 0.85); }, 250);
-      document.getElementById('skip').onclick = function () { finished = true; Sp.stop(); addCombo(false); next(); };
+      document.getElementById('skip').onclick = function () { finished = true; Sp.stop(); next(); };
+      const vPrevBtn = document.getElementById('vPrev');
+      if (vPrevBtn) vPrevBtn.onclick = function () { Sp.stop(); clearTimers(); run.i = Math.max(0, run.i - 1); renderLevel(); };
       function doneVocab(n, msg) {
         if (finished) return;
         finished = true;
-        if (!run.inRetry) run.speakStars += n;
-        addCombo(n >= 2);
-        if (n >= 2) Sfx.ok(run.combo); else Sfx.wrong();
+        if (!run.inRetry) {
+          const prevSc = run.vocabScores[st.idx] || 0;
+          if (n > prevSc) {
+            run.speakStars += (n - prevSc);
+            run.vocabScores[st.idx] = n;
+          }
+        }
+        if (n >= 2) Sfx.ok(1); else Sfx.wrong();
         const resEl = document.getElementById('res');
         resEl.innerHTML = '<div class="review-box ' + (n >= 2 ? 'ok' : '') + '">' + Ic.starsSvg(n, 28) +
-          '<div style="margin:6px 0 8px">' + msg + '</div><button type="button" class="btn alt" id="nx">' +
-          (isLastWord ? I.check(18) + ' Hoàn thành 10 từ · 完成本节' : 'Từ tiếp theo · 下一个词语 ' + I.chevron(17)) + '</button></div>';
+          '<div style="margin:6px 0 8px">' + msg + '</div>' +
+          '<div class="row">' +
+          (st.idx > 0 ? '<button type="button" class="btn ghost grow" style="margin:0" id="vPrev2">← Từ trước</button>' : '') +
+          '<button type="button" class="btn alt grow" style="margin:0" id="nx">' +
+          (isLastWord ? I.check(18) + ' Hoàn thành 10 từ · 完成本节' : 'Từ tiếp theo · 下一个 ' + I.chevron(17)) + '</button></div></div>';
         resEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         document.getElementById('nx').onclick = next;
+        const vp2 = document.getElementById('vPrev2');
+        if (vp2) vp2.onclick = function () { Sp.stop(); clearTimers(); run.i = Math.max(0, run.i - 1); renderLevel(); };
         const m = document.getElementById('mic'), sf = document.getElementById('self');
         if (m) m.style.display = 'none';
         if (sf) sf.style.display = 'none';
         document.getElementById('skip').style.display = 'none';
+        if (vPrevBtn) vPrevBtn.style.display = 'none';
       }
       document.getElementById('self').onclick = function () { Sp.stop(); doneVocab(3, 'Tuyệt vời! Đã đọc xong “' + esc(w.zh) + '” · 已完成跟读'); };
       if (Sp.hasSTT) {
@@ -981,10 +1054,12 @@
           if (good) {
             if (!run.inRetry) run.ok++;
             Sfx.ok(run.combo);
-            Sp.speak(st.it.zh, 0.88);
+            let advanced = false;
+            const advanceOnce = function () { if (!advanced && screen === 'level' && run && run.steps[run.i] === st) { advanced = true; next(); } };
+            Sp.speak(st.it.zh, 0.88, function () { addTimer(advanceOnce, 320); });
             fb.innerHTML = '<div class="review-box ok"><b>Chính xác! · 正确' + (run.combo >= 2 ? ' (Combo x' + run.combo + ')' : '') + '</b>' +
               (hintRevealed ? '<div class="vi" style="margin:4px 0 0">' + esc(st.it.vi) + '</div>' : '<div style="font-size:18px;font-weight:800;margin:4px 0">' + esc(st.it.zh) + '</div><div class="py" style="font-size:14px">' + esc(st.it.py) + '</div>') + '</div>';
-            addTimer(next, 1000);
+            addTimer(advanceOnce, Math.min(3200, Math.max(1250, st.it.zh.length * 220)));
           } else {
             Sfx.wrong();
             $app.querySelectorAll('.opt').forEach(function (x) { if (st.opts[+x.dataset.o] === st.it) x.classList.add('right'); });
@@ -1090,9 +1165,41 @@
     }
   }
 
+  function renderLevelResult() {
+    window.scrollTo(0, 0);
+    const fv = run && run.finishView;
+    if (!fv) { screen = 'map'; tab = 'map'; return renderMap(); }
+    if (!fv.res.passed) {
+      $app.innerHTML = '<div class="card hero" style="text-align:center;padding:26px 20px">' +
+        '<div class="result-badge fail">' + I.refresh(34) + '</div>' +
+        '<h2>Chưa đạt 60% · 未过关</h2>' +
+        '<p style="font-size:18px;margin:8px 0">Điểm: <b>' + fv.pct + '%</b> (cần ≥ 60%)</p>' +
+        '<p class="muted">Đừng nản chí! Thử lại lần nữa để mở khóa màn tiếp theo nhé.</p></div>' +
+        '<button type="button" class="btn" id="retryLv">' + I.refresh(18) + ' Thử lại màn này · 再试一次</button>' +
+        '<button type="button" class="btn ghost" id="back">Về bản đồ · 回地图</button>';
+      document.getElementById('retryLv').onclick = function () { startLevel(run.mi, run.li); };
+      document.getElementById('back').onclick = function () { clearPopups(); screen = 'map'; tab = 'map'; render(); };
+      return;
+    }
+    const res = fv.res, ci = res.checkin;
+    let h = '<div class="card hero" style="text-align:center;padding:26px 20px">' +
+      '<div style="margin-bottom:8px">' + avatar(116, 'celebrate') + '</div>' +
+      '<h2>Hoàn thành! · 过关了!</h2>' +
+      '<div class="stars-pop" style="margin:10px 0">' + Ic.starsSvg(fv.n, 34) + '</div>' +
+      '<div class="pills" style="justify-content:center"><span class="pill' + (fv.pct === 100 ? ' combo' : '') + '">Điểm: ' + fv.pct + '%</span>' +
+      '<span class="pill honey">' + I.coin(16) + ' +' + res.coins + '</span>' +
+      '<span class="pill">' + I.sparkle(15) + ' +' + res.xp + ' XP</span></div>' +
+      (run.maxCombo >= 3 && run.lv.type !== 'vocab' ? '<div style="margin-top:10px"><span class="pill combo">' + I.flame(15) + ' Combo tối đa: x' + run.maxCombo + '</span></div>' : '') +
+      (res.isReplay ? '<p class="muted" style="margin-top:8px">Chế độ ôn tập · 复习模式</p>' : '') +
+      (ci.isNew ? '<p style="margin-top:10px;font-weight:800;color:var(--mint)">Điểm danh hôm nay thành công! Chuỗi: ' + ci.streak + ' ngày' + (ci.used ? ' (đã dùng ' + ci.used + ' thẻ bù)' : '') + '</p>' : '') + '</div>';
+    $app.innerHTML = h + '<button type="button" class="btn" id="back">' + I.map(19) + ' Về bản đồ · 回地图</button>';
+    if (Chibi) Chibi.mountAll($app);
+    document.getElementById('back').onclick = function () { clearPopups(); screen = 'map'; tab = 'map'; render(); };
+  }
+
   function finish() {
     Sp.stop();
-    window.scrollTo(0, 0);
+    screen = 'levelResult';
     const score = (run.ok + run.speakStars / 3) / run.total;
     const pct = Math.round(score * 100);
     const n = C.levelStars(score);
@@ -1104,37 +1211,18 @@
       if (S.unlockedMaps.indexOf(run.mi + 1) < 0) S.unlockedMaps.push(run.mi + 1);
     }
     save();
+    run.finishView = { pct: pct, n: n, res: res };
     if (!res.passed) {
       Sfx.fail();
-      $app.innerHTML = '<div class="card hero" style="text-align:center;padding:26px 20px">' +
-        '<div class="result-badge fail">' + I.refresh(34) + '</div>' +
-        '<h2>Chưa đạt 60% · 未过关</h2>' +
-        '<p style="font-size:18px;margin:8px 0">Điểm: <b>' + pct + '%</b> (cần ≥ 60%)</p>' +
-        '<p class="muted">Đừng nản chí! Thử lại lần nữa để mở khóa màn tiếp theo nhé.</p></div>' +
-        '<button type="button" class="btn" id="retryLv">' + I.refresh(18) + ' Thử lại màn này · 再试一次</button>' +
-        '<button type="button" class="btn ghost" id="back">Về bản đồ · 回地图</button>';
-      document.getElementById('retryLv').onclick = function () { startLevel(run.mi, run.li); };
-      document.getElementById('back').onclick = function () { clearPopups(); screen = 'map'; tab = 'map'; render(); };
+      renderLevelResult();
       return;
     }
     Sfx.win();
-    const ci = res.checkin;
-    let h = '<div class="card hero" style="text-align:center;padding:26px 20px">' +
-      '<div class="result-badge">' + I.award(36) + '</div>' +
-      '<h2>Hoàn thành! · 过关了!</h2>' +
-      '<div style="margin:10px 0">' + Ic.starsSvg(n, 34) + '</div>' +
-      '<div class="pills" style="justify-content:center"><span class="pill' + (pct === 100 ? ' combo' : '') + '">Điểm: ' + pct + '%</span>' +
-      '<span class="pill honey">' + I.coin(16) + ' +' + res.coins + '</span>' +
-      '<span class="pill">' + I.sparkle(15) + ' +' + res.xp + ' XP</span></div>' +
-      (run.maxCombo >= 3 ? '<div style="margin-top:10px"><span class="pill combo">' + I.flame(15) + ' Combo tối đa: x' + run.maxCombo + '</span></div>' : '') +
-      (res.isReplay ? '<p class="muted" style="margin-top:8px">Chế độ ôn tập · 复习模式</p>' : '') +
-      (ci.isNew ? '<p style="margin-top:10px;font-weight:800;color:var(--mint)">Điểm danh hôm nay thành công! Chuỗi: ' + ci.streak + ' ngày' + (ci.used ? ' (đã dùng ' + ci.used + ' thẻ bù)' : '') + '</p>' : '') + '</div>';
-    $app.innerHTML = h + '<button type="button" class="btn" id="back">' + I.map(19) + ' Về bản đồ · 回地图</button>';
-    document.getElementById('back').onclick = function () { clearPopups(); screen = 'map'; tab = 'map'; render(); };
+    renderLevelResult();
 
     // 串行依次弹出：先弹 100% 装扮，关掉后再弹打卡里程碑，绝不重叠！
     if (res.perfectItem) addTimer(function () { enqueuePopup(function () { popupPerfect(res.perfectItem); }); }, 320);
-    ci.rewards.forEach(function (r) {
+    res.checkin.rewards.forEach(function (r) {
       addTimer(function () { enqueuePopup(function () { popupReward(r); }); }, 340);
     });
   }
@@ -1151,7 +1239,8 @@
         d.querySelector('#pkClose').onclick = close;
         d.querySelector('#pkWear').onclick = function () {
           S.equip[it.type] = id; save(); Sfx.tap(); close();
-          toast('Đã mặc ' + it.zh + ' (' + it.vi + ')!');
+          if (S.char === 'char_nhu') toast('Đã lưu ' + it.zh + '! (Mũ/áo áp dụng cho 4 nhân vật thường · 帽服仅对其他4位萌宠生效)');
+          else toast('Đã mặc ' + it.zh + ' (' + it.vi + ')!');
         };
       }
     );
@@ -1178,6 +1267,7 @@
     if (screen === 'mockRun') { if (!mockRun) { screen = 'mockLobby'; return renderMockLobby(); } return renderMockRun({ autoPlay: false, scrollTop: false }); }
     if (screen === 'mockResult') { if (!mockRun || !mockRun.result) { screen = 'mockLobby'; return renderMockLobby(); } return renderMockResult(); }
     if (screen === 'level') { if (!run) { screen = 'map'; tab = 'map'; return renderMap(); } return renderLevel(); }
+    if (screen === 'levelResult') { if (!run || !run.finishView) { screen = 'map'; tab = 'map'; return renderMap(); } return renderLevelResult(); }
     if (screen === 'map') return renderMap();
     if (screen === 'char') return renderChar();
     if (screen === 'rewards') return renderRewards();
