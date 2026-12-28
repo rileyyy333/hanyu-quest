@@ -230,7 +230,7 @@
     if (S.char === 'char_nhu') {
       const m = mode || (size >= 120 ? 'showcase' : 'home');
       const s = m === 'showcase' ? 200 : m === 'celebrate' ? 116 : 96;
-      const aura = Math.min(5, Math.ceil(perfectAuraCount() / 4));
+      const aura = Math.min(5, Math.ceil(perfectAuraCount() / 8));
       return '<div class="mascot-wrap chibi-wrap chibi-loading" style="width:' + s + 'px;height:' + s + 'px">' +
         '<canvas class="chibi-canvas" data-chibi="1" data-chibi-mode="' + m + '" data-chibi-skin="' + esc(S.nhuFx || 'default') + '" data-chibi-aura="' + aura + '" width="640" height="640" role="button" tabindex="0" title="Chạm để thả tim · 点击比心" aria-label="Bé Như — Chạm để thả tim · 小如，点击比心"></canvas></div>';
     }
@@ -275,7 +275,7 @@
       '<span class="badge-tag">HSK 3–4 · Nghe &amp; Nói</span>' +
       '<h1 style="margin-top:10px">Hán Ngữ Phiêu Lưu</h1>' +
       '<p class="muted" style="margin-top:4px"><span lang="zh-Hans">汉语冒险</span> · Học tiếng Trung qua hành trình vui nhộn</p>' +
-      '<p style="margin-top:12px;font-size:14.5px">10 chặng phiêu lưu: ẩm thực, phố cổ, kết bạn, cà phê, cảm xúc, mua sắm, du lịch, sức khỏe, công sở và nhà cửa!</p>' +
+      '<p style="margin-top:12px;font-size:14.5px">20 chặng phiêu lưu HSK 3–4: ẩm thực, phố cổ, cà phê, du lịch, công sở, học đường, tài chính, thể thao, lễ hội, công nghệ &amp; ước mơ!</p>' +
       '<div style="text-align:left;font-weight:800;font-size:14px;margin-top:14px">Chọn nhân vật đồng hành · <span class="nowrap" lang="zh-Hans">选择初始角色</span></div>' +
       '<div class="starter-grid">' + starters.map(function (id) {
         const it = C.ITEMS[id];
@@ -345,7 +345,7 @@
           return '<span class="pill ' + (item.score >= 180 ? '' : 'honey') + '">' + esc(item.examId.toUpperCase()) + ': <b>' + item.score + '/300</b>' + (item.date ? ' (' + esc(item.date.slice(5)) + ')' : '') + '</span>';
         }).join('') + '</div></div>';
     }
-    h += '<div class="card"><small>Hoàn thành bài thi tự động điểm danh hôm nay (+xu &amp; XP). Đạt ≥ 180/300 HSK 3 mở khóa 3 chặng đầu; đạt ≥ 180/300 HSK 4 mở khóa toàn bộ 10 bản đồ phiêu lưu!</small></div>';
+    h += '<div class="card"><small>Hoàn thành bài thi tự động điểm danh hôm nay (+xu &amp; XP). Đạt ≥ 180/300 HSK 3 mở khóa 3 chặng đầu; đạt ≥ 180/300 HSK 4 mở khóa toàn bộ 20 bản đồ phiêu lưu!</small></div>';
     $app.innerHTML = h;
     bindThemeBtn();
     focusHeading();
@@ -639,7 +639,7 @@
     let unlockMsg = '';
     if (res.passed) {
       Sfx.win();
-      if (ex.id === 'hsk4') { C.applyPlacement(S, 5); unlockMsg = 'Đạt HSK 4! Đã mở khóa toàn bộ 10 bản đồ phiêu lưu!'; }
+      if (ex.id === 'hsk4') { C.applyPlacement(S, 5); unlockMsg = 'Đạt HSK 4! Đã mở khóa toàn bộ 20 bản đồ phiêu lưu!'; }
       else { C.applyPlacement(S, 4); unlockMsg = 'Đạt HSK 3! Đã mở khóa 3 chặng đầu tiên!'; }
     } else {
       Sfx.fail();
@@ -930,7 +930,7 @@
 
     let h = '<div class="section-head"><div class="section-title">' + I.user(22) + '<h1 class="page-h1">Nhân vật · <span class="nowrap" lang="zh-Hans">角色</span></h1></div>' + themeBtnHtml() + '</div>' +
       '<div class="card hero" style="text-align:center;padding:22px">' + avatar(124, 'showcase') +
-      (isNhu ? '<div style="margin-top:4px"><span class="badge-tag">' + I.sparkle(13) + ' Chạm để thả tim · Hào quang ' + perfOwned + '/20</span></div>' : '') +
+      (isNhu ? '<div style="margin-top:4px"><span class="badge-tag">' + I.sparkle(13) + ' Chạm để thả tim · Hào quang ' + perfOwned + '/' + C.ALL_PERFECT_POOL.length + '</span></div>' : '') +
       '<h2 style="margin-top:8px">' + esc(S.name) + '</h2>' +
       '<div style="margin-top:8px">' + titleBadgeHtml() + '</div></div>' +
       '<div class="sec-tabs" role="tablist">' +
@@ -971,7 +971,7 @@
         } else {
           h += '<h2>' + slotName[type] + '</h2>';
         }
-        h += (isNhuExcluded && type === 'hat' ? '<div class="nhu-note">' + I.info(16) + '<span>Bé Như (<span lang="zh-Hans">小如</span>) có trang phục riêng — Mũ &amp; Trang phục hiển thị trên 4 nhân vật thường, đồng thời mỗi trang phục 100% bạn sở hữu sẽ thắp sáng thêm <b>sao hào quang</b> quanh Bé Như (' + perfOwned + '/20)!</span></div>' : '') +
+        h += (isNhuExcluded && type === 'hat' ? '<div class="nhu-note">' + I.info(16) + '<span>Bé Như (<span lang="zh-Hans">小如</span>) có trang phục riêng — Mũ &amp; Trang phục hiển thị trên 4 nhân vật thường, đồng thời mỗi trang phục 100% bạn sở hữu sẽ thắp sáng thêm <b>sao hào quang</b> quanh Bé Như (' + perfOwned + '/' + C.ALL_PERFECT_POOL.length + ')!</span></div>' : '') +
           '<div class="items-grid' + (isNhuExcluded ? ' nhu-dashed' : '') + '">';
         if (type === 'hat' || type === 'top') {
           const isNone = !S.equip[type];
@@ -1183,7 +1183,7 @@
       // 学习简报（家长与学生直观查看学习成效）
       '<div class="card"><h2 style="margin-bottom:8px">Báo cáo học tập · <span lang="zh-Hans">学习简报</span></h2>' +
       '<div class="score-grid">' +
-      '<div class="score-cell"><small>Màn đã qua</small><b>' + Object.keys(S.stars || {}).length + '/60</b><small>' + totalStars + ' sao</small></div>' +
+      '<div class="score-cell"><small>Màn đã qua</small><b>' + Object.keys(S.stars || {}).length + '/' + D.maps.reduce(function (a, m) { return a + m.levels.length; }, 0) + '</b><small>' + totalStars + ' sao</small></div>' +
       '<div class="score-cell"><small>Lần luyện nói</small><b>' + (stats.spoken || 0) + '</b><small>lượt đọc</small></div>' +
       '<div class="score-cell"><small>Đề HSK đã thi</small><b>' + (stats.exams || 0) + '</b><small>bài thi</small></div></div></div>';
 

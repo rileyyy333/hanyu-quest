@@ -642,6 +642,16 @@ html:not([data-theme="dark"]) .pill.honey { color: var(--honey-ink); }
 .map-card[data-map-theme="health"] .map-banner { background: linear-gradient(135deg, #E8FAF3 0%, #F4FFF9 100%); }
 .map-card[data-map-theme="office"] .map-banner { background: linear-gradient(135deg, #EEF2FF 0%, #F5F7FF 100%); }
 .map-card[data-map-theme="home"] .map-banner { background: linear-gradient(135deg, #FFF3E5 0%, #FFF9F2 100%); }
+.map-card[data-map-theme="campus"] .map-banner { background: linear-gradient(135deg, #EDF2FF 0%, #F5F8FF 100%); }
+.map-card[data-map-theme="bank"] .map-banner { background: linear-gradient(135deg, #FFF6E0 0%, #FFFBF0 100%); }
+.map-card[data-map-theme="gym"] .map-banner { background: linear-gradient(135deg, #FFEDE6 0%, #FFF6F2 100%); }
+.map-card[data-map-theme="cook"] .map-banner { background: linear-gradient(135deg, #EAF9EE 0%, #F4FFF7 100%); }
+.map-card[data-map-theme="style"] .map-banner { background: linear-gradient(135deg, #FFEBF4 0%, #FFF5FA 100%); }
+.map-card[data-map-theme="cinema"] .map-banner { background: linear-gradient(135deg, #F1EBFF 0%, #F8F5FF 100%); }
+.map-card[data-map-theme="pet"] .map-banner { background: linear-gradient(135deg, #E8FAF5 0%, #F3FFFC 100%); }
+.map-card[data-map-theme="festival"] .map-banner { background: linear-gradient(135deg, #FFECEA 0%, #FFF5F4 100%); }
+.map-card[data-map-theme="tech"] .map-banner { background: linear-gradient(135deg, #E8F8FF 0%, #F3FCFF 100%); }
+.map-card[data-map-theme="dream"] .map-banner { background: linear-gradient(135deg, #F5EEFF 0%, #FFF7FB 100%); }
 html[data-theme="dark"] .map-card[data-map-theme="noodle"] .map-banner { background: linear-gradient(135deg, #3A252C 0%, #312428 100%); }
 html[data-theme="dark"] .map-card[data-map-theme="lantern"] .map-banner { background: linear-gradient(135deg, #3A2F20 0%, #332422 100%); }
 html[data-theme="dark"] .map-card[data-map-theme="friends"] .map-banner { background: linear-gradient(135deg, #1F332B 0%, #222F3A 100%); }
@@ -652,6 +662,16 @@ html[data-theme="dark"] .map-card[data-map-theme="travel"] .map-banner { backgro
 html[data-theme="dark"] .map-card[data-map-theme="health"] .map-banner { background: linear-gradient(135deg, #1D342C 0%, #1A2B26 100%); }
 html[data-theme="dark"] .map-card[data-map-theme="office"] .map-banner { background: linear-gradient(135deg, #242A3D 0%, #1F2433 100%); }
 html[data-theme="dark"] .map-card[data-map-theme="home"] .map-banner { background: linear-gradient(135deg, #3B2D22 0%, #30251D 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="campus"] .map-banner { background: linear-gradient(135deg, #222B40 0%, #1D2436 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="bank"] .map-banner { background: linear-gradient(135deg, #3A311E 0%, #2F281A 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="gym"] .map-banner { background: linear-gradient(135deg, #3D2821 0%, #31211C 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="cook"] .map-banner { background: linear-gradient(135deg, #1E3426 0%, #192B20 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="style"] .map-banner { background: linear-gradient(135deg, #3D2432 0%, #311F29 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="cinema"] .map-banner { background: linear-gradient(135deg, #2D2540 0%, #251F34 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="pet"] .map-banner { background: linear-gradient(135deg, #1C3530 0%, #182C28 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="festival"] .map-banner { background: linear-gradient(135deg, #3E2325 0%, #321D1F 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="tech"] .map-banner { background: linear-gradient(135deg, #1C303D 0%, #182732 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="dream"] .map-banner { background: linear-gradient(135deg, #312540 0%, #382334 100%); }
 
 .map-body { padding: 12px 16px 16px; }
 .map-tag {

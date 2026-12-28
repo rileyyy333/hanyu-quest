@@ -2,6 +2,7 @@
 <html><head><meta charset="utf-8"><title>Tests</title></head>
 <body><pre id="out">running…</pre>
 <script src="../js/data.js"></script>
+<script src="../js/data2.js"></script>
 <script src="../js/mock.js"></script>
 <script src="../js/core.js"></script>
 <script src="../js/speech.js"></script>
@@ -30,14 +31,14 @@ GAME_DATA.maps.forEach(m=>m.levels.forEach(l=>{
     l.items.forEach(i=>{count++;if(i.length!==4||!i[0]||!i[1]||!i[2]||!i[3])dataOk=false;});
   }
 }));
-t('data complete ('+count+' items, '+dialogues+' dialogue boss levels, '+vocabLevels+' vocab stages / '+vocabWords+' words)',dataOk&&GAME_DATA.maps.length===10&&count===200&&dialogues===10&&vocabLevels===10&&vocabWords===100);
-t('all 100 vocab words highlight cleanly in exZh (including separable verbs)',vocabHlOk);
+t('data complete ('+count+' items, '+dialogues+' dialogue boss levels, '+vocabLevels+' vocab stages / '+vocabWords+' words)',dataOk&&GAME_DATA.maps.length===20&&count===400&&dialogues===20&&vocabLevels===20&&vocabWords===200);
+t('all 200 vocab words highlight cleanly in exZh (including separable verbs)',vocabHlOk);
 // unique vocab words & 20 unique emojis per map
 const vocabSet=new Set();
 GAME_DATA.maps.forEach(m=>m.levels.forEach(l=>{if(l.type==='vocab')l.words.forEach(w=>vocabSet.add(w.zh));}));
-t('all 100 vocab words are unique across 10 maps',vocabSet.size===100);
+t('all 200 vocab words are unique across 20 maps',vocabSet.size===200);
 const emojisUnique=GAME_DATA.maps.every(m=>{const s=new Set();m.levels.forEach(l=>{if(l.items)l.items.forEach(i=>s.add(i[3]));});return s.size===20;});
-t('each of 10 maps has 20 unique lesson emojis',emojisUnique);
+t('each of 20 maps has 20 unique lesson emojis',emojisUnique);
 // item unlock descriptions
 t('all items have unlock desc',Object.keys(C.ITEMS).every(k=>!!C.ITEMS[k].unlock));
 // similarity & multi-digit Chinese number conversion
@@ -51,7 +52,7 @@ t('short 2-char vocab fair 2-star scoring',Sp.starsFor(0.5,2)===2&&Sp.starsFor(0
 // punctuation check on all 100 items
 let punctOk=true;
 GAME_DATA.maps.forEach(m=>m.levels.forEach(l=>{if(l.items)l.items.forEach(i=>{if(!/[。？！]$/.test(i[0])||!/[.?!]$/.test(i[2]))punctOk=false;});}));
-t('all 200 items end with punctuation',punctOk);
+t('all 400 items end with punctuation',punctOk);
 // 60% pass threshold & NaN guard & anti-farm
 t('stars threshold <60% & NaN fail',C.levelStars(.59)===0&&C.levelStars(.3)===0&&C.levelStars(NaN)===0);
 t('stars thresholds >=60%',C.levelStars(.6)===1&&C.levelStars(.72)===2&&C.levelStars(.85)===3);
@@ -72,7 +73,7 @@ t('placement 3/5 unlocks map2 only',C.mapUnlocked(s,GAME_DATA,1)&&!C.mapUnlocked
 C.applyPlacement(s,4);
 t('placement 4/5 unlocks map3 only',C.mapUnlocked(s,GAME_DATA,2)&&!C.mapUnlocked(s,GAME_DATA,3));
 C.applyPlacement(s,5);
-t('placement 5/5 (HSK 4 pass) unlocks all 10 maps',C.mapUnlocked(s,GAME_DATA,3)&&C.mapUnlocked(s,GAME_DATA,4)&&C.mapUnlocked(s,GAME_DATA,9));
+t('placement 5/5 (HSK 4 pass) unlocks all 20 maps',C.mapUnlocked(s,GAME_DATA,3)&&C.mapUnlocked(s,GAME_DATA,9)&&C.mapUnlocked(s,GAME_DATA,19));
 // negative gap (timezone/clock rollback) cannot farm streak
 s=C.newState();C.checkin(s,'2026-01-05');
 let back=C.checkin(s,'2026-01-04');
@@ -139,8 +140,11 @@ let p6=C.finishLevel(s,'m7l1',3,'2026-01-01',0,true,'m7');
 let p7=C.finishLevel(s,'m8l1',3,'2026-01-01',0,true,'m8');
 let p8=C.finishLevel(s,'m9l1',3,'2026-01-01',0,true,'m9');
 let p9=C.finishLevel(s,'m10l1',3,'2026-01-01',0,true,'m10');
-t('100% clear m4-m10 grants each map themed hat',p3.perfectItem==='hat_beret'&&p4.perfectItem==='hat_heart'&&p5.perfectItem==='hat_visor'&&p6.perfectItem==='hat_pilot'&&p7.perfectItem==='hat_nurse'&&p8.perfectItem==='hat_glasses'&&p9.perfectItem==='hat_bandana');
-t('20 total perfect rewards exist across 10 maps',C.ALL_PERFECT_POOL.length===20&&C.ALL_PERFECT_POOL.every(id=>!!C.ITEMS[id]));
+let p10=C.finishLevel(s,'m11l1',3,'2026-01-01',0,true,'m11');
+let p11=C.finishLevel(s,'m15l1',3,'2026-01-01',0,true,'m15');
+let p12=C.finishLevel(s,'m20l1',3,'2026-01-01',0,true,'m20');
+t('100% clear m4-m20 grants each map themed hat',p3.perfectItem==='hat_beret'&&p4.perfectItem==='hat_heart'&&p5.perfectItem==='hat_visor'&&p6.perfectItem==='hat_pilot'&&p7.perfectItem==='hat_nurse'&&p8.perfectItem==='hat_glasses'&&p9.perfectItem==='hat_bandana'&&p10.perfectItem==='hat_grad'&&p11.perfectItem==='hat_ribbon'&&p12.perfectItem==='hat_star');
+t('40 total perfect rewards exist across 20 maps',C.ALL_PERFECT_POOL.length===40&&C.ALL_PERFECT_POOL.every(id=>!!C.ITEMS[id]));
 // special character char_nhu unlocked for everyone (new & legacy saves)
 t('special character char_nhu unlocked by default in newState',C.newState().owned.includes('char_nhu')&&!!C.ITEMS.char_nhu);
 try{
