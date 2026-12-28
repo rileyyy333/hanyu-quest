@@ -9,6 +9,7 @@
   const ITEMS = {
     char_boy: { type: 'char', zh: '男孩', vi: 'Cậu bé', unlock: 'Mặc định · 默认解锁' },
     char_girl: { type: 'char', zh: '女孩', vi: 'Cô bé', unlock: 'Mặc định · 默认解锁' },
+    char_nhu: { type: 'char', zh: '小如', vi: 'Bé Như · Đặc biệt', special: true, unlock: 'Nhân vật đặc biệt · 全体玩家免费开放' },
     char_dragon: { type: 'char', zh: '小龙', vi: 'Tiểu Long', unlock: 'Điểm danh 15 ngày · 连续打卡15天' },
     char_panda: { type: 'char', zh: '熊猫', vi: 'Gấu trúc', unlock: 'Điểm danh 6 tháng · 连续打卡6个月' },
     hat_cap: { type: 'hat', zh: '新手帽', vi: 'Mũ tân thủ', unlock: 'Điểm danh 1 ngày · 连续打卡1天' },
@@ -73,7 +74,7 @@
   function newState() {
     return {
       name: '', char: 'char_boy', coins: 0, xp: 0, stars: {}, days: [], streak: 0, best: 0,
-      last: null, passes: 0, passLog: {}, owned: ['char_boy', 'char_girl'], equip: { hat: null, top: null },
+      last: null, passes: 0, passLog: {}, owned: ['char_boy', 'char_girl', 'char_nhu'], equip: { hat: null, top: null },
       title: null, claimed: [], unlockedMaps: [0], perfectLevels: []
     };
   }
@@ -230,7 +231,8 @@
           if (!isObj(st.passLog)) st.passLog = {};
           if (!isObj(st.equip)) st.equip = { hat: null, top: null };
           if (!Array.isArray(st.days)) st.days = [];
-          if (!Array.isArray(st.owned)) st.owned = ['char_boy', 'char_girl'];
+          if (!Array.isArray(st.owned)) st.owned = ['char_boy', 'char_girl', 'char_nhu'];
+          if (st.owned.indexOf('char_nhu') < 0) st.owned.push('char_nhu');
           if (!Array.isArray(st.claimed)) st.claimed = [];
           if (!Array.isArray(st.unlockedMaps)) st.unlockedMaps = [0];
           if (!Array.isArray(st.perfectLevels)) st.perfectLevels = [];

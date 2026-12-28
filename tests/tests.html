@@ -125,6 +125,15 @@ let p4=C.finishLevel(s,'m5l1',3,'2026-01-01',0,true,'m5');
 t('100% clear m1 grants chef hat then chef outfit, no dup & no cross-map spoiler',p1.perfectItem==='hat_chef'&&p1dup.perfectItem===null&&p2.perfectItem==='top_chef'&&p2extra.perfectItem===null);
 t('100% clear m4 & m5 grants beret & heart headband',p3.perfectItem==='hat_beret'&&p4.perfectItem==='hat_heart');
 t('10 total perfect rewards exist',C.ALL_PERFECT_POOL.length===10&&C.ALL_PERFECT_POOL.every(id=>!!C.ITEMS[id]));
+// special character char_nhu unlocked for everyone (new & legacy saves)
+t('special character char_nhu unlocked by default in newState',C.newState().owned.includes('char_nhu')&&!!C.ITEMS.char_nhu);
+try{
+  const bak=localStorage.getItem('hanyuquest_v1');
+  localStorage.setItem('hanyuquest_v1','{"name":"Legacy","owned":["char_boy","char_girl"]}');
+  const loadedLegacy=C.Store.load();
+  t('special character char_nhu auto-granted to legacy saves',loadedLegacy.owned.includes('char_nhu'));
+  if(bak!==null)localStorage.setItem('hanyuquest_v1',bak);else localStorage.removeItem('hanyuquest_v1');
+}catch(e){t('special character char_nhu auto-granted to legacy saves',false);}
 // MockExam structure & grading
 let mockStructOk=true;
 ['hsk3','hsk4'].forEach(id=>{

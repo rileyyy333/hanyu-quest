@@ -1,6 +1,6 @@
 // app.js — Strawberry/Cream 双主题 + 护眼夜 + 串行弹窗队列 + 实时连击 + 键盘快捷键
 (function () {
-  const C = window.Core, Sp = window.Speech, Sfx = window.Sfx, DATA = window.GAME_DATA, Mock = window.MockExam, Ic = window.Icons, I = Ic.I;
+  const C = window.Core, Sp = window.Speech, Sfx = window.Sfx, DATA = window.GAME_DATA, Mock = window.MockExam, Ic = window.Icons, I = Ic.I, Chibi = window.Chibi;
   let S = C.Store.load();
   const $app = document.getElementById('app');
   let screen = 'home', run = null, tab = 'home', mockRun = null, mockTick = null, mockPaused = false;
@@ -162,6 +162,11 @@
   });
 
   function avatar(size) {
+    if (S.char === 'char_nhu') {
+      const s = size >= 110 ? 210 : 114;
+      return '<div class="mascot-wrap chibi-wrap" style="width:' + s + 'px;height:' + s + 'px" title="Chạm để thả tim · 点击比心">' +
+        '<canvas class="chibi-canvas" data-chibi="1" width="640" height="640"></canvas></div>';
+    }
     return '<div class="mascot-wrap">' + Ic.mascot(S.char, S.equip.hat, S.equip.top, size || 84) + '</div>';
   }
   function titleBadgeHtml() {
@@ -550,6 +555,7 @@
       '<button type="button" class="btn ghost" id="homeTest">' + I.target(19) + ' Thi thử HSK 3–4 · HSK 3–4 模拟考</button>' + nav();
     bindNav();
     bindThemeBtn();
+    if (Chibi) Chibi.mountAll($app);
     document.getElementById('homeTest').onclick = openMockLobby;
   }
 
@@ -599,6 +605,7 @@
     const slotName = { char: 'Nhân vật · 角色', hat: 'Mũ · 帽子', top: 'Trang phục · 服装', title: 'Danh hiệu · 称号' };
     let h = '<div class="section-head"><div class="section-title">' + I.user(22) + '<h2>Nhân vật</h2></div>' + themeBtnHtml() + '</div>' +
       '<div class="card hero" style="text-align:center;padding:22px">' + avatar(124) +
+      (S.char === 'char_nhu' ? '<div style="margin-top:4px"><span class="badge-tag">' + I.sparkle(13) + ' Chạm để thả tim · 点击角色比心</span></div>' : '') +
       '<h2 style="margin-top:8px">' + esc(S.name) + '</h2>' +
       '<div style="margin-top:8px">' + titleBadgeHtml() + '</div></div>';
 
@@ -632,6 +639,7 @@
     $app.innerHTML = h + nav();
     bindNav();
     bindThemeBtn();
+    if (Chibi) Chibi.mountAll($app);
     document.getElementById('sfxBtn').onclick = function () {
       const on = Sfx.toggle();
       toast(on ? 'Đã bật âm thanh · 已开启音效' : 'Đã tắt âm thanh · 已关闭音效');

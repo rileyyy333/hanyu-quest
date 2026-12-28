@@ -232,6 +232,10 @@
   // 统一道具美术分发（按传入 size 渲染，不再强制放大撑破里程碑芯片）
   function itemArt(id, size) {
     size = size || 46;
+    if (id === 'char_nhu') {
+      return '<span class="chibi-thumb-wrap" style="width:' + size + 'px;height:' + size + 'px"><img class="chibi-thumb" src="assets/idle.jpg" alt="小如">' +
+        '<span class="chibi-sp-tag" aria-hidden="true">' + I.sparkle(10) + '</span></span>';
+    }
     if (id.indexOf('char_') === 0) return mascot(id, null, null, size);
     if (id.indexOf('b') === 0) return badgeArt(id, size);
     if (id.indexOf('t') === 0 && id.indexOf('top_') !== 0) return titleArt(id, size);
