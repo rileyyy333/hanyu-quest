@@ -297,7 +297,7 @@ window.GAME_DATA = {
           { zh: '快递', py: 'kuàidì', vi: 'Giao hàng nhanh, chuyển phát', exZh: '我在网上买的护肤品，快递已经送到楼下了。', exPy: 'Wǒ zài wǎngshang mǎi de hùfūpǐn, kuàidì yǐjīng sòngdào lóuxià le.', exVi: 'Mỹ phẩm dưỡng da tôi mua online đã được giao tới dưới sảnh rồi.', tip: 'Hai thanh 4: kuài (k- bật hơi) + dì (xuống gọn)' },
           { zh: '好评', py: 'hǎopíng', vi: 'Đánh giá tốt (5 sao)', exZh: '这家店的好评率很高，我经常在这里下单。', exPy: 'Zhè jiā diàn de hǎopínglǜ hěn gāo, wǒ jīngcháng zài zhèlǐ xiàdān.', exVi: 'Cửa hàng này có tỷ lệ đánh giá tốt rất cao, tôi hay đặt mua ở đây.', tip: 'hǎo (nửa thanh 3) + píng (p- bật hơi, thanh 2 đi lên)' },
           { zh: '退换', py: 'tuìhuàn', vi: 'Đổi trả hàng', exZh: '只要保留小票和吊牌，七天之内可以免费退换。', exPy: 'Zhǐyào bǎoliú xiǎopiào hé diàopái, qī tiān zhīnèi kěyǐ miǎnfèi tuìhuàn.', exVi: 'Chỉ cần giữ hóa đơn và mác áo, trong 7 ngày có thể đổi trả miễn phí.', tip: 'Hai thanh 4: tuì (t- bật hơi) + huàn' },
-          { zh: '性价比', py: 'xìngjiàbǐ', vi: 'Tỷ lệ giá trị / giá tiền', exZh: '这款国产品牌的耳机性价比特别高。', exPy: 'Zhè kuǎn guóchǎn pǐnpái de ěrjī xìngjiàbǐ tèbié gāo.', exVi: 'Mẫu tai nghe thương hiệu nội địa này có hiệu năng trên giá cực kỳ tốt.', tip: 'xìng (x- âm mặt lưỡi, thanh 4) + jià (thanh 4) + bǐ (thanh 3)' }
+          { zh: '性价比', py: 'xìngjiàbǐ', vi: 'Đáng tiền / Tỷ lệ chất lượng trên giá', exZh: '这款新品牌的耳机性价比特别高。', exPy: 'Zhè kuǎn xīn pǐnpái de ěrjī xìngjiàbǐ tèbié gāo.', exVi: 'Mẫu tai nghe thương hiệu mới này rất đáng tiền so với chất lượng.', tip: 'xìng (x- âm mặt lưỡi, thanh 4) + jià (thanh 4) + bǐ (thanh 3)' }
         ] },
         { id: 'm6l1', zh: '试衣与尺码', vi: 'Thử đồ & chọn size', items: [
           ['请问这件米色外套可以试穿一下吗？', 'Qǐngwèn zhè jiàn mǐsè wàitào kěyǐ shìchuān yíxià ma?', 'Xin hỏi chiếc áo khoác màu kem này có thể mặc thử chút không?', '🧥'],
@@ -314,7 +314,7 @@ window.GAME_DATA = {
         { id: 'm6l3', zh: '网购与快递', vi: 'Mua online & giao hàng', items: [
           ['我在网上买的护肤品，快递已经送到楼下了。', 'Wǒ zài wǎngshang mǎi de hùfūpǐn, kuàidì yǐjīng sòngdào lóuxià le.', 'Mỹ phẩm dưỡng da tôi mua online đã được giao tới dưới sảnh rồi.', '📦'],
           ['这家店的好评率很高，我经常在这里下单。', 'Zhè jiā diàn de hǎopínglǜ hěn gāo, wǒ jīngcháng zài zhèlǐ xiàdān.', 'Cửa hàng này có tỷ lệ đánh giá tốt rất cao, tôi hay đặt mua ở đây.', '⭐'],
-          ['这款国产品牌的耳机性价比特别高。', 'Zhè kuǎn guóchǎn pǐnpái de ěrjī xìngjiàbǐ tèbié gāo.', 'Mẫu tai nghe thương hiệu nội địa này có hiệu năng trên giá cực kỳ tốt.', '🎧'],
+          ['这款新品牌的耳机性价比特别高。', 'Zhè kuǎn xīn pǐnpái de ěrjī xìngjiàbǐ tèbié gāo.', 'Mẫu tai nghe thương hiệu mới này rất đáng tiền so với chất lượng.', '🎧'],
           ['下单之前一定要仔细看看尺码表和买家秀。', 'Xiàdān zhīqián yídìng yào zǐxì kànkan chǐmǎbiǎo hé mǎijiāxiù.', 'Trước khi đặt hàng nhất định phải xem kỹ bảng size và ảnh khách phản hồi.', '📱'],
           ['满九十九块就能包邮，我们一起拼单吧。', 'Mǎn jiǔshíjiǔ kuài jiù néng bāoyóu, wǒmen yìqǐ pīndān ba.', 'Đủ 99 tệ là được miễn phí vận chuyển, chúng mình gom đơn chung đi.', '🛒']] },
         { id: 'm6l4', zh: '退换与售后', vi: 'Đổi trả & hậu mãi', items: [
@@ -325,10 +325,10 @@ window.GAME_DATA = {
           ['购物的时候还是理性一点儿，别买用不着的东西。', 'Gòuwù de shíhou háishi lǐxìng yìdiǎnr, bié mǎi yòng bu zháo de dōngxi.', 'Khi mua sắm vẫn nên tỉnh táo một chút, đừng mua những thứ không dùng tới.', '💡']] },
         { id: 'm6l5', zh: '商场购物对话', vi: 'Đối thoại mua sắm (BOSS)', type: 'dialogue', npc: { name: '店员小莉 · Nhân viên Tiểu Lệ' },
           lines: [
-            { npcZh: '您好！这件米色外套是今年的新款，需要试穿吗？', npcPy: 'Nín hǎo! Zhè jiàn mǐsè wàitào shì jīnnián de xīnkuǎn, xūyào shìchuān ma?', npcVi: 'Chào bạn ạ! Chiếc áo khoác màu kem này là mẫu mới năm nay, bạn có muốn mặc thử không?',
+            { npcZh: '您好！这件米色外套是今年的新款，需要试穿吗？', npcPy: 'Nín hǎo! Zhè jiàn mǐsè wàitào shì jīnnián de xīnkuǎn, xūyào shìchuān ma?', npcVi: 'Chào anh/chị ạ! Chiếc áo khoác màu kem này là mẫu mới năm nay, anh/chị có muốn mặc thử không?',
               answerZh: '好啊，请问试衣间往哪边走？另外有中号吗？', answerPy: 'Hǎo a, qǐngwèn shìyījiān wǎng nǎbiān zǒu? Lìngwài yǒu zhōnghào ma?', answerVi: 'Được ạ, xin hỏi phòng thử đồ đi lối nào? Với lại có size M không ạ?',
               distractors: ['快递已经送到我家楼下了。', '请问这笔退款几天能到账？', '这家网店的好评率特别高。'] },
-            { npcZh: '试衣间在右转第二个门。您穿这件真合身，非常显气质！', npcPy: 'Shìyījiān zài yòu zhuǎn dì èr ge mén. Nín chuān zhè jiàn zhēn héshēn, fēicháng xiǎn qìzhì!', npcVi: 'Phòng thử đồ ở cửa thứ hai bên phải ạ. Bạn mặc chiếc này vừa vặn và tôn dáng quá!',
+            { npcZh: '试衣间在右转第二个门。您穿这件真合身，非常显气质！', npcPy: 'Shìyījiān zài yòu zhuǎn dì èr ge mén. Nín chuān zhè jiàn zhēn héshēn, fēicháng xiǎn qìzhì!', npcVi: 'Phòng thử đồ ở cửa thứ hai bên phải ạ. Anh/chị mặc chiếc này vừa vặn, rất sang và tôn dáng!',
               answerZh: '面料确实很舒服，请问今天有什么打折活动吗？', answerPy: 'Miànliào quèshí hěn shūfu, qǐngwèn jīntiān yǒu shénme dǎzhé huódòng ma?', answerVi: 'Chất vải đúng là rất dễ chịu, cho hỏi hôm nay có chương trình giảm giá gì không?',
               distractors: ['满九十九块就能包邮，我们拼单吧。', '这件衣服的拉链好像坏了。', '下单之前要仔细看尺码表。'] },
             { npcZh: '周末全场打八折，如果再配一条围巾，满三百还能再减五十！', npcPy: 'Zhōumò quánchǎng dǎ bā zhé, rúguǒ zài pèi yì tiáo wéijīn, mǎn sānbǎi hái néng zài jiǎn wǔshí!', npcVi: 'Cuối tuần toàn cửa hàng giảm 20%, nếu mua thêm khăn quàng đủ 300 tệ còn được giảm thêm 50 tệ ạ!',
@@ -347,13 +347,13 @@ window.GAME_DATA = {
           { zh: '登机牌', py: 'dēngjīpái', vi: 'Thẻ lên máy bay', exZh: '您好，请出示您的护照和登机牌。', exPy: 'Nín hǎo, qǐng chūshì nín de hùzhào hé dēngjīpái.', exVi: 'Xin chào, vui lòng xuất trình hộ chiếu và thẻ lên máy bay của bạn.', tip: 'dēng (thanh 1) + jī (thanh 1) + pái (p- bật hơi, thanh 2)' },
           { zh: '托运', py: 'tuōyùn', vi: 'Ký gửi (hành lý)', exZh: '这个大行李箱超过重量了，必须办理托运。', exPy: 'Zhège dà xínglixiāng chāoguò zhòngliàng le, bìxū bànlǐ tuōyùn.', exVi: 'Chiếc vali lớn này vượt quá cân nặng, bắt buộc phải làm thủ tục ký gửi.', tip: 'tuō (t- bật hơi, thanh 1) + yùn (tròn môi, thanh 4)' },
           { zh: '安检', py: 'ānjiǎn', vi: 'Kiểm tra an ninh', exZh: '过安检的时候，请把电脑和充电宝单独拿出来。', exPy: 'Guò ānjiǎn de shíhou, qǐng bǎ diànnǎo hé chōngdiànbǎo dāndú ná chūlái.', exVi: 'Khi qua cửa an ninh, vui lòng lấy riêng laptop và sạc dự phòng ra.', tip: 'ān (thanh 1 ngang cao) + jiǎn (thanh 3 trầm)' },
-          { zh: '延误', py: 'yánwù', vi: 'Bị trễ chuyến (delay)', exZh: '由于天气原因，我们的航班延误了半个小时。', exPy: 'Yóuyú tiānqì yuányīn, wǒmen de hángbān yánwùle bàn ge xiǎoshí.', exVi: 'Do lý do thời tiết, chuyến bay của chúng tôi bị trễ nửa tiếng.', tip: 'yán (thanh 2 đi lên) + wù (thanh 4 rơi gọn)' },
+          { zh: '延误', py: 'yánwù', vi: 'Bị trễ chuyến (delay)', exZh: '由于天气原因，我们的航班延误了半个小时。', exPy: 'Yóuyú tiānqì yuányīn, wǒmen de hángbān yánwùle bàn ge xiǎoshí.', exVi: 'Vì lý do thời tiết, chuyến bay của chúng tôi bị trễ nửa tiếng.', tip: 'yán (thanh 2 đi lên) + wù (thanh 4 rơi gọn)' },
           { zh: '转机', py: 'zhuǎnjī', vi: 'Quá cảnh, chuyển chuyến bay', exZh: '虽然直飞贵一点儿，但是比转机省心多了。', exPy: 'Suīrán zhífēi guì yìdiǎnr, dànshì bǐ zhuǎnjī shěngxīn duō le.', exVi: 'Tuy bay thẳng đắt hơn chút nhưng đỡ mệt hơn quá cảnh nhiều.', tip: 'zhuǎn (zh- cong lưỡi, nửa thanh 3) + jī (thanh 1)' },
           { zh: '入境', py: 'rùjìng', vi: 'Nhập cảnh', exZh: '请提前填好入境卡，排队等候检查。', exPy: 'Qǐng tíqián tiánhǎo rùjìngkǎ, páiduì děnghòu jiǎnchá.', exVi: 'Vui lòng điền sẵn tờ khai nhập cảnh và xếp hàng chờ kiểm tra.', tip: 'Hai thanh 4: rù (r- cong lưỡi nhẹ) + jìng' },
           { zh: '预订', py: 'yùdìng', vi: 'Đặt trước (phòng/vé)', exZh: '我在网上预订了一间含早餐的双人房。', exPy: 'Wǒ zài wǎngshang yùdìngle yì jiān hán zǎocān de shuāngrénfáng.', exVi: 'Tôi đã đặt trước trên mạng một phòng đôi có kèm bữa sáng.', tip: 'Hai thanh 4: yù (tròn môi) + dìng (xuống mạnh)' },
           { zh: '景点', py: 'jǐngdiǎn', vi: 'Điểm tham quan, danh thắng', exZh: '这个著名的景点平时游客特别多，最好早点儿去。', exPy: 'Zhège zhùmíng de jǐngdiǎn píngshí yóukè tèbié duō, zuìhǎo zǎo diǎnr qù.', exVi: 'Điểm tham quan nổi tiếng này bình thường rất đông khách, tốt nhất nên đi sớm.', tip: 'Hai thanh 3 liền nhau: jǐng biến thành thanh 2 (jíng) + diǎn (thanh 3)' },
           { zh: '攻略', py: 'gōnglüè', vi: 'Cẩm nang, kinh nghiệm du lịch', exZh: '出发前我做了详细的旅行攻略，每天安排得很充实。', exPy: 'Chūfā qián wǒ zuòle xiángxì de lǚxíng gōnglüè, měitiān ānpái de hěn chōngshí.', exVi: 'Trước khi đi tôi đã làm cẩm nang du lịch chi tiết, mỗi ngày sắp xếp rất trọn vẹn.', tip: 'gōng (thanh 1) + lüè (l + üe tròn môi, thanh 4)' },
-          { zh: '纪念品', py: 'jìniànpǐn', vi: 'Quà lưu niệm', exZh: '我想给国内的家人和朋友买一些当地特产和纪念品。', exPy: 'Wǒ xiǎng gěi guónèi de jiārén hé péngyou mǎi yìxiē dāngdì tèchǎn hé jìniànpǐn.', exVi: 'Tôi muốn mua ít đặc sản địa phương và quà lưu niệm cho gia đình, bạn bè ở quê.', tip: 'jì (thanh 4) + niàn (thanh 4) + pǐn (p- bật hơi, thanh 3)' }
+          { zh: '纪念品', py: 'jìniànpǐn', vi: 'Quà lưu niệm', exZh: '我想给老家的家人和朋友买一些当地特产和纪念品。', exPy: 'Wǒ xiǎng gěi lǎojiā de jiārén hé péngyou mǎi yìxiē dāngdì tèchǎn hé jìniànpǐn.', exVi: 'Tôi muốn mua ít đặc sản địa phương và quà lưu niệm cho gia đình, bạn bè ở quê.', tip: 'jì (thanh 4) + niàn (thanh 4) + pǐn (p- bật hơi, thanh 3)' }
         ] },
         { id: 'm7l1', zh: '值机与托运', vi: 'Làm thủ tục & ký gửi', items: [
           ['您好，请出示您的护照和登机牌。', 'Nín hǎo, qǐng chūshì nín de hùzhào hé dēngjīpái.', 'Xin chào, vui lòng xuất trình hộ chiếu và thẻ lên máy bay của bạn.', '🛂'],
@@ -362,7 +362,7 @@ window.GAME_DATA = {
           ['过安检的时候，请把电脑和充电宝单独拿出来。', 'Guò ānjiǎn de shíhou, qǐng bǎ diànnǎo hé chōngdiànbǎo dāndú ná chūlái.', 'Khi qua cửa an ninh, vui lòng lấy riêng laptop và sạc dự phòng ra.', '🛃'],
           ['液体超过一百毫升不能随身带上飞机。', 'Yètǐ chāoguò yìbǎi háoshēng bù néng suíshēn dàishàng fēijī.', 'Chất lỏng vượt quá 100ml không được mang theo lên máy bay.', '🧴']] },
         { id: 'm7l2', zh: '候机与延误', vi: 'Phòng chờ & trễ chuyến', items: [
-          ['由于天气原因，我们的航班延误了半个小时。', 'Yóuyú tiānqì yuányīn, wǒmen de hángbān yánwùle bàn ge xiǎoshí.', 'Do lý do thời tiết, chuyến bay của chúng tôi bị trễ nửa tiếng.', '⛈️'],
+          ['由于天气原因，我们的航班延误了半个小时。', 'Yóuyú tiānqì yuányīn, wǒmen de hángbān yánwùle bàn ge xiǎoshí.', 'Vì lý do thời tiết, chuyến bay của chúng tôi bị trễ nửa tiếng.', '⛈️'],
           ['虽然直飞贵一点儿，但是比转机省心多了。', 'Suīrán zhífēi guì yìdiǎnr, dànshì bǐ zhuǎnjī shěngxīn duō le.', 'Tuy bay thẳng đắt hơn chút nhưng đỡ mệt hơn quá cảnh nhiều.', '✈️'],
           ['请各位旅客注意，登机口临时改到了十二号。', 'Qǐng gèwèi lǚkè zhùyì, dēngjīkǒu línshí gǎidàole shí\'èr hào.', 'Xin quý hành khách chú ý, cửa ra máy bay tạm đổi sang cửa số 12.', '📢'],
           ['请提前填好入境卡，排队等候检查。', 'Qǐng tíqián tiánhǎo rùjìngkǎ, páiduì děnghòu jiǎnchá.', 'Vui lòng điền sẵn tờ khai nhập cảnh và xếp hàng chờ kiểm tra.', '📝'],
@@ -376,21 +376,21 @@ window.GAME_DATA = {
         { id: 'm7l4', zh: '景点与拍照', vi: 'Tham quan & chụp ảnh', items: [
           ['这个著名的景点平时游客特别多，最好早点儿去。', 'Zhège zhùmíng de jǐngdiǎn píngshí yóukè tèbié duō, zuìhǎo zǎo diǎnr qù.', 'Điểm tham quan nổi tiếng này bình thường rất đông khách, tốt nhất nên đi sớm.', '🏯'],
           ['出发前我做了详细的旅行攻略，每天安排得很充实。', 'Chūfā qián wǒ zuòle xiángxì de lǚxíng gōnglüè, měitiān ānpái de hěn chōngshí.', 'Trước khi đi tôi đã làm cẩm nang du lịch chi tiết, mỗi ngày sắp xếp rất trọn vẹn.', '📒'],
-          ['不好意思，能麻烦您帮我们拍一张合影吗？', 'Bù hǎoyìsi, néng máfan nín bāng wǒmen pāi yì zhāng héyǐng ma?', 'Xin lỗi, có thể nhờ bạn chụp giúp chúng tôi một tấm ảnh kỷ niệm không?', '📸'],
-          ['我想给国内的家人和朋友买一些当地特产和纪念品。', 'Wǒ xiǎng gěi guónèi de jiārén hé péngyou mǎi yìxiē dāngdì tèchǎn hé jìniànpǐn.', 'Tôi muốn mua ít đặc sản địa phương và quà lưu niệm cho gia đình, bạn bè ở quê.', '🎁'],
+          ['不好意思，能麻烦您帮我们拍一张合影吗？', 'Bù hǎoyìsi, néng máfan nín bāng wǒmen pāi yì zhāng héyǐng ma?', 'Xin lỗi, có thể nhờ bạn chụp giúp chúng tôi một tấm ảnh chung không?', '📸'],
+          ['我想给老家的家人和朋友买一些当地特产和纪念品。', 'Wǒ xiǎng gěi lǎojiā de jiārén hé péngyou mǎi yìxiē dāngdì tèchǎn hé jìniànpǐn.', 'Tôi muốn mua ít đặc sản địa phương và quà lưu niệm cho gia đình, bạn bè ở quê.', '🎁'],
           ['这次旅行虽然有点儿累，但是留下了非常美好的回忆！', 'Zhè cì lǚxíng suīrán yǒudiǎnr lèi, dànshì liúxiàle fēicháng měihǎo de huíyì!', 'Chuyến du lịch này tuy hơi mệt nhưng đã để lại những kỷ niệm vô cùng tuyệt đẹp!', '🌅']] },
         { id: 'm7l5', zh: '机场值机对话', vi: 'Đối thoại làm thủ tục bay (BOSS)', type: 'dialogue', npc: { name: '地勤小林 · Nhân viên sân bay Tiểu Lâm' },
           lines: [
             { npcZh: '您好，欢迎乘坐本次航班！请出示您的护照。', npcPy: 'Nín hǎo, huānyíng chéngzuò běn cì hángbān! Qǐng chūshì nín de hùzhào.', npcVi: 'Xin chào quý khách! Vui lòng xuất trình hộ chiếu để làm thủ tục ạ.',
               answerZh: '给您护照。请问可以帮我选一个靠窗的座位吗？', answerPy: 'Gěi nín hùzhào. Qǐngwèn kěyǐ bāng wǒ xuǎn yí ge kàochuāng de zuòwèi ma?', answerVi: 'Gửi bạn hộ chiếu. Xin hỏi có thể chọn giúp tôi một chỗ ngồi cạnh cửa sổ không?',
               distractors: ['麻烦帮我多拿两条干净的浴巾。', '我在网上预订了一间双人房。', '我想买一些当地特产和纪念品。'] },
-            { npcZh: '没问题，给您安排好了。请问您有需要托运的行李吗？', npcPy: 'Méi wèntí, gěi nín ānpái hǎo le. Qǐngwèn nín yǒu xūyào tuōyùn de xíngli ma?', npcVi: 'Dạ được, tôi đã xếp cho bạn rồi. Bạn có hành lý nào cần ký gửi không ạ?',
+            { npcZh: '没问题，给您安排好了。请问您有需要托运的行李吗？', npcPy: 'Méi wèntí, gěi nín ānpái hǎo le. Qǐngwèn nín yǒu xūyào tuōyùn de xíngli ma?', npcVi: 'Dạ được, tôi đã xếp cho anh/chị rồi. Anh/chị có hành lý nào cần ký gửi không ạ?',
               answerZh: '有，这个大箱子要托运，背包我随身带着。', answerPy: 'Yǒu, zhège dà xiāngzi yào tuōyùn, bēibāo wǒ suíshēn dàizhe.', answerVi: 'Có ạ, chiếc vali lớn này cần ký gửi, còn balo tôi mang theo người.',
               distractors: ['这个著名景点平时游客特别多。', '退房以后行李可以寄存在前台吗？', '出发前我做了详细的旅行攻略。'] },
-            { npcZh: '好的，行李没有超重。提醒您一下，充电宝不能放在托运行李里。', npcPy: 'Hǎo de, xíngli méiyǒu chāozhòng. Tíxǐng nín yíxià, chōngdiànbǎo bù néng fàng zài tuōyùn xíngli lǐ.', npcVi: 'Vâng, hành lý không quá cân ạ. Xin nhắc bạn là sạc dự phòng không được để trong hành lý ký gửi.',
+            { npcZh: '好的，行李没有超重。提醒您一下，充电宝不能放在托运行李里。', npcPy: 'Hǎo de, xíngli méiyǒu chāozhòng. Tíxǐng nín yíxià, chōngdiànbǎo bù néng fàng zài tuōyùn xíngli lǐ.', npcVi: 'Vâng, hành lý không quá cân ạ. Xin nhắc anh/chị là sạc dự phòng không được để trong hành lý ký gửi.',
               answerZh: '谢谢提醒！充电宝和电脑我都放在随身背包里了。', answerPy: 'Xièxie tíxǐng! Chōngdiànbǎo hé diànnǎo wǒ dōu fàng zài suíshēn bēibāo lǐ le.', answerVi: 'Cảm ơn bạn nhắc nhở! Sạc dự phòng và laptop tôi đều để trong balo xách tay rồi.',
               distractors: ['能麻烦您帮我们拍一张合影吗？', '请问最晚几点办理退房？', '这家酒店离地铁站非常近。'] },
-            { npcZh: '这是您的登机牌，登机口在十二号，祝您旅途愉快！', npcPy: 'Zhè shì nín de dēngjīpái, dēngjīkǒu zài shí\'èr hào, zhù nín lǚtú yúkuài!', npcVi: 'Đây là thẻ lên máy bay của bạn, cửa ra số 12, chúc bạn có chuyến bay vui vẻ!',
+            { npcZh: '这是您的登机牌，登机口在十二号，祝您旅途愉快！', npcPy: 'Zhè shì nín de dēngjīpái, dēngjīkǒu zài shí\'èr hào, zhù nín lǚtú yúkuài!', npcVi: 'Đây là thẻ lên máy bay của anh/chị, cửa ra số 12, chúc anh/chị có chuyến bay vui vẻ!',
               answerZh: '太感谢了！我这就去过安检。', answerPy: 'Tài gǎnxiè le! Wǒ zhè jiù qù guò ānjiǎn.', answerVi: 'Cảm ơn nhiều ạ! Tôi đi qua cửa an ninh ngay đây.',
               distractors: ['虽然直飞贵一点儿但更省心。', '下飞机记得去三号转盘取行李。', '这次旅行留下了美好的回忆！'] }
           ] }
@@ -406,7 +406,7 @@ window.GAME_DATA = {
           { zh: '症状', py: 'zhèngzhuàng', vi: 'Triệu chứng', exZh: '请问您这些症状已经持续几天了？', exPy: 'Qǐngwèn nín zhèxiē zhèngzhuàng yǐjīng chíxù jǐ tiān le?', exVi: 'Xin hỏi những triệu chứng này của bạn đã kéo dài mấy ngày rồi?', tip: 'Hai thanh 4 cong lưỡi: zhèng + zhuàng' },
           { zh: '体温', py: 'tǐwēn', vi: 'Thân nhiệt, nhiệt độ cơ thể', exZh: '刚才量了一下体温，三十八度五，确实发烧了。', exPy: 'Gāngcái liángle yíxià tǐwēn, sānshíbā dù wǔ, quèshí fāshāo le.', exVi: 'Lúc nãy đo thân nhiệt được 38 độ 5, đúng là bị sốt thật rồi.', tip: 'tǐ (t- bật hơi, nửa thanh 3) + wēn (thanh 1 ngang cao)' },
           { zh: '处方', py: 'chǔfāng', vi: 'Đơn thuốc', exZh: '请拿着这张处方去一楼药房拿药。', exPy: 'Qǐng názhe zhè zhāng chǔfāng qù yī lóu yàofáng náyào.', exVi: 'Vui lòng cầm đơn thuốc này xuống nhà thuốc tầng 1 để lấy thuốc.', tip: 'chǔ (ch- cong lưỡi bật hơi, nửa thanh 3) + fāng (thanh 1)' },
-          { zh: '副作用', py: 'fùzuòyòng', vi: 'Tác dụng phụ', exZh: '请问这种感冒药吃了会有困倦的副作用吗？', exPy: 'Qǐngwèn zhè zhǒng gǎnmàoyào chīle huì yǒu kùnjuàn de fùzuòyòng ma?', exVi: 'Xin hỏi loại thuốc cảm này uống vào có tác dụng phụ gây buồn ngủ không ạ?', tip: 'Ba thanh 4 dứt khoát: fù + zuò + yòng' },
+          { zh: '副作用', py: 'fùzuòyòng', vi: 'Tác dụng phụ', exZh: '请问这种感冒药吃了会有犯困的副作用吗？', exPy: 'Qǐngwèn zhè zhǒng gǎnmàoyào chīle huì yǒu fànkùn de fùzuòyòng ma?', exVi: 'Xin hỏi loại thuốc cảm này uống vào có tác dụng phụ gây buồn ngủ không ạ?', tip: 'Ba thanh 4 dứt khoát: fù + zuò + yòng' },
           { zh: '恢复', py: 'huīfù', vi: 'Hồi phục, bình phục', exZh: '多喝热水、好好休息，过几天就能恢复健康。', exPy: 'Duō hē rèshuǐ, hǎohǎo xiūxi, guò jǐ tiān jiù néng huīfù jiànkāng.', exVi: 'Uống nhiều nước ấm và nghỉ ngơi đầy đủ, vài hôm nữa là hồi phục sức khỏe thôi.', tip: 'huī (thanh 1 ngang cao) + fù (thanh 4 rơi gọn)' },
           { zh: '锻炼', py: 'duànliàn', vi: 'Tập thể dục, rèn luyện', exZh: '每周坚持锻炼三次，抵抗力会明显提高。', exPy: 'Měizhōu jiānchí duànliàn sān cì, dǐkànglì huì míngxiǎn tígāo.', exVi: 'Mỗi tuần kiên trì tập thể dục 3 lần, sức đề kháng sẽ tăng lên rõ rệt.', tip: 'Hai thanh 4 rõ ràng: duàn + liàn' },
           { zh: '熬夜', py: 'áoyè', vi: 'Thức khuya', exZh: '经常熬夜对身体非常不好，以后尽量早点儿睡。', exPy: 'Jīngcháng áoyè duì shēntǐ fēicháng bù hǎo, yǐhòu jǐnliàng zǎo diǎnr shuì.', exVi: 'Thường xuyên thức khuya rất có hại cho sức khỏe, sau này cố gắng ngủ sớm nhé.', tip: 'áo (thanh 2 đi lên) + yè (thanh 4 xuống dứt khoát)' }
@@ -426,7 +426,7 @@ window.GAME_DATA = {
         { id: 'm8l3', zh: '拿药与嘱咐', vi: 'Lấy thuốc & dặn dò', items: [
           ['请拿着这张处方去一楼药房拿药。', 'Qǐng názhe zhè zhāng chǔfāng qù yī lóu yàofáng náyào.', 'Vui lòng cầm đơn thuốc này xuống nhà thuốc tầng 1 để lấy thuốc.', '📄'],
           ['这种药一天吃三次，每次两粒，饭后用温水送服。', 'Zhè zhǒng yào yì tiān chī sān cì, měi cì liǎng lì, fànhòu yòng wēnshuǐ sòngfú.', 'Thuốc này ngày uống 3 lần, mỗi lần 2 viên, uống với nước ấm sau bữa ăn.', '💊'],
-          ['请问这种感冒药吃了会有困倦的副作用吗？', 'Qǐngwèn zhè zhǒng gǎnmàoyào chīle huì yǒu kùnjuàn de fùzuòyòng ma?', 'Xin hỏi loại thuốc cảm này uống vào có tác dụng phụ gây buồn ngủ không ạ?', '😴'],
+          ['请问这种感冒药吃了会有犯困的副作用吗？', 'Qǐngwèn zhè zhǒng gǎnmàoyào chīle huì yǒu fànkùn de fùzuòyòng ma?', 'Xin hỏi loại thuốc cảm này uống vào có tác dụng phụ gây buồn ngủ không ạ?', '😴'],
           ['吃药期间千万不要喝酒，也尽量少吃辛辣食物。', 'Chīyào qījiān qiānwàn bú yào hējiǔ, yě jǐnliàng shǎo chī xīnlà shíwù.', 'Trong thời gian uống thuốc tuyệt đối không uống rượu và hạn chế đồ cay nóng.', '🚫'],
           ['多喝热水、好好休息，过几天就能恢复健康。', 'Duō hē rèshuǐ, hǎohǎo xiūxi, guò jǐ tiān jiù néng huīfù jiànkāng.', 'Uống nhiều nước ấm và nghỉ ngơi đầy đủ, vài hôm nữa là hồi phục sức khỏe thôi.', '🍵']] },
         { id: 'm8l4', zh: '作息与养生', vi: 'Sinh hoạt & giữ sức khỏe', items: [
@@ -444,9 +444,9 @@ window.GAME_DATA = {
               answerZh: '量过了，三十八度五，浑身也没什么力气。', answerPy: 'Liángguo le, sānshíbā dù wǔ, húnshēn yě méi shénme lìqi.', answerVi: 'Đo rồi ạ, 38 độ 5, cả người cũng không còn sức lực gì.',
               distractors: ['请拿着这张处方去一楼拿药。', '吃药期间千万不要喝酒。', '对着电脑久了记得活动肩膀。'] },
             { npcZh: '只是普通的季节性感冒，别担心。我给你开点儿退烧药和止咳药。', npcPy: 'Zhǐshì pǔtōng de jìjiéxìng gǎnmào, bié dānxīn. Wǒ gěi nǐ kāi diǎnr tuìshāoyào hé zhǐkéyào.', npcVi: 'Chỉ là cảm cúm giao mùa thông thường thôi, đừng lo. Tôi kê cho bạn ít thuốc hạ sốt và trị ho.',
-              answerZh: '好的，请问这种药怎么吃？会有困倦的副作用吗？', answerPy: 'Hǎo de, qǐngwèn zhè zhǒng yào zěnme chī? Huì yǒu kùnjuàn de fùzuòyòng ma?', answerVi: 'Vâng ạ, cho hỏi thuốc này uống thế nào và có tác dụng phụ gây buồn ngủ không?',
+              answerZh: '好的，请问这种药怎么吃？会有犯困的副作用吗？', answerPy: 'Hǎo de, qǐngwèn zhè zhǒng yào zěnme chī? Huì yǒu fànkùn de fùzuòyòng ma?', answerVi: 'Vâng ạ, cho hỏi thuốc này uống thế nào và có tác dụng phụ gây buồn ngủ không?',
               distractors: ['我昨晚好像吃坏肚子了。', '换季的时候气温变化太大。', '请问应该挂哪个科？'] },
-            { npcZh: '饭后吃，一天三次。稍微有点儿嗜睡，这两天别熬夜，多喝热水好好休息！', npcPy: 'Fànhòu chī, yì tiān sān cì. Shāowēi yǒudiǎnr shìshuì, zhè liǎng tiān bié áoyè, duō hē rèshuǐ hǎohǎo xiūxi!', npcVi: 'Uống sau ăn, ngày 3 lần. Hơi buồn ngủ nhẹ, mấy hôm nay đừng thức khuya, uống nhiều nước ấm nghỉ ngơi nhé!',
+            { npcZh: '饭后吃，一天三次。吃了可能会有点儿犯困，这两天别熬夜，多喝热水好好休息！', npcPy: 'Fànhòu chī, yì tiān sān cì. Chīle kěnéng huì yǒudiǎnr fànkùn, zhè liǎng tiān bié áoyè, duō hē rèshuǐ hǎohǎo xiūxi!', npcVi: 'Uống sau ăn, ngày 3 lần. Uống xong có thể hơi buồn ngủ, mấy hôm nay đừng thức khuya, uống nhiều nước ấm nghỉ ngơi nhé!',
               answerZh: '明白了，谢谢王医生！我这就去药房拿药。', answerPy: 'Míngbaile, xièxie Wáng yīshēng! Wǒ zhè jiù qù yàofáng náyào.', answerVi: 'Tôi hiểu rồi, cảm ơn bác sĩ Vương! Tôi xuống nhà thuốc lấy thuốc ngay đây.',
               distractors: ['检查结果都很正常。', '除了蔬菜水果还要多喝水。', '医生建议先抽血化验一下。'] }
           ] }
@@ -478,7 +478,7 @@ window.GAME_DATA = {
           ['请大家在周五下班截止时间前提交方案。', 'Qǐng dàjiā zài zhōuwǔ xiàbān jiézhǐ shíjiān qián tíjiāo fāng\'àn.', 'Mọi người vui lòng nộp phương án trước hạn chót tan làm thứ Sáu nhé.', '⏰'],
           ['关于这个细节，我有一个补充建议想分享一下。', 'Guānyú zhège xìjié, wǒ yǒu yí ge bǔchōng jiànyì xiǎng fēnxiǎng yíxià.', 'Về chi tiết này, tôi có một đề xuất bổ sung muốn chia sẻ chút.', '💡'],
           ['会议记录我已经整理好，发到工作群里了。', 'Huìyì jìlù wǒ yǐjīng zhěnglǐ hǎo, fādào gōngzuòqún lǐ le.', 'Biên bản cuộc họp tôi đã tổng hợp xong và gửi vào nhóm làm việc rồi.', '📝'],
-          ['这个季度的数据比上个月增长了百分之二十。', 'Zhège jìdù de shùjù bǐ shàng ge yuè zēngzhǎngle bǎifēnzhī èrshí.', 'Số liệu quý này tăng trưởng 20% so với tháng trước.', '📈']] },
+          ['这个季度的数据比上个季度增长了百分之二十。', 'Zhège jìdù de shùjù bǐ shàng ge jìdù zēngzhǎngle bǎifēnzhī èrshí.', 'Số liệu quý này tăng trưởng 20% so với quý trước.', '📈']] },
         { id: 'm9l3', zh: '团队协作', vi: 'Phối hợp đồng nghiệp', items: [
           ['这次活动能顺利完成，离不开各部门的密切合作。', 'Zhè cì huódòng néng shùnlì wánchéng, lí bu kāi gè bùmén de mìqiè hézuò.', 'Sự kiện lần này hoàn thành suôn sẻ không thể thiếu sự hợp tác chặt chẽ của các phòng ban.', '🤝'],
           ['遇到分歧的时候，及时沟通才能解决问题。', 'Yùdào fēnqí de shíhou, jíshí gōutōng cái néng jiějué wèntí.', 'Khi gặp bất đồng, trao đổi kịp thời mới có thể giải quyết vấn đề.', '💬'],
@@ -513,13 +513,13 @@ window.GAME_DATA = {
       levels: [
         { id: 'm10v', zh: '高频词语跟读', vi: '10 từ & cụm từ cốt lõi', type: 'vocab', words: [
           { zh: '房租', py: 'fángzū', vi: 'Tiền thuê nhà', exZh: '这套公寓离地铁很近，房租每个月三千块。', exPy: 'Zhè tào gōngyù lí dìtiě hěn jìn, fángzū měi ge yuè sānqiān kuài.', exVi: 'Căn hộ này rất gần tàu điện, tiền thuê mỗi tháng 3.000 tệ.', tip: 'fáng (thanh 2) + zū (z- thẳng lưỡi, thanh 1 ngang cao)' },
-          { zh: '押金', py: 'yājīn', vi: 'Tiền đặt cọc', exZh: '签合同的时候一般需要交一个月的押金。', exPy: 'Qiān hétong de shíhou yìbān xūyào jiāo yí ge yuè de yājīn.', exVi: 'Khi ký hợp đồng thường cần đóng một tháng tiền đặt cọc.', tip: 'Hai thanh 1 ngang cao đều nhau: yā + jīn' },
+          { zh: '押金', py: 'yājīn', vi: 'Tiền đặt cọc', exZh: '签合同的时候一般需要交一个月的押金。', exPy: 'Qiān hétong de shíhou yìbān xūyào jiāo yí ge yuè de yājīn.', exVi: 'Khi ký hợp đồng thường cần đóng một tháng tiền đặt cọc.', tip: 'Hai thanh 1 ngang cao: yā + jīn. Lưu ý: ở Trung Quốc thường có quy định “押一付三” (cọc 1 tháng, đóng tiền nhà 3 tháng/lần)' },
           { zh: '合同', py: 'hétong', vi: 'Hợp đồng', exZh: '签租房合同之前，一定要把每一条都看清楚。', exPy: 'Qiān zūfáng hétong zhīqián, yídìng yào bǎ měi yì tiáo dōu kàn qīngchu.', exVi: 'Trước khi ký hợp đồng thuê nhà, nhất định phải đọc thật kỹ từng điều khoản.', tip: 'hé (thanh 2) + tong (thanh nhẹ trong khẩu ngữ, đọc gọn)' },
           { zh: '采光', py: 'cǎiguāng', vi: 'Ánh sáng tự nhiên', exZh: '这个房间朝南，不仅宽敞而且采光特别好。', exPy: 'Zhège fángjiān cháonán, bùjǐn kuānchang érqiě cǎiguāng tèbié hǎo.', exVi: 'Căn phòng này hướng Nam, không chỉ rộng rãi mà ánh sáng tự nhiên rất tốt.', tip: 'cǎi (c- bật hơi, nửa thanh 3) + guāng (thanh 1)' },
-          { zh: '家具', py: 'jiājù', vi: 'Đồ nội thất', exZh: '房子里家具和家电都很齐全，可以直接拎包入住。', exPy: 'Fángzi lǐ jiājù hé jiādiàn dōu hěn qíquán, kěyǐ zhíjiē līnbāo rùzhù.', exVi: 'Trong nhà nội thất và đồ điện đều đầy đủ, có thể xách vali vào ở ngay.', tip: 'jiā (thanh 1 ngang cao) + jù (j- tròn môi, thanh 4)' },
+          { zh: '家具', py: 'jiājù', vi: 'Đồ nội thất', exZh: '房子里家具和家电都很齐全，可以直接拎包入住。', exPy: 'Fángzi lǐ jiājù hé jiādiàn dōu hěn qíquán, kěyǐ zhíjiē līnbāo rùzhù.', exVi: 'Trong nhà nội thất và đồ điện đều đầy đủ, có thể xách vali vào ở ngay.', tip: 'jiā (thanh 1 ngang cao) + jù (j- âm mặt lưỡi + u đọc như ü tròn môi, thanh 4)' },
           { zh: '物业', py: 'wùyè', vi: 'Ban quản lý tòa nhà', exZh: '小区环境很安全，物业服务也非常负责。', exPy: 'Xiǎoqū huánjìng hěn ānquán, wùyè fúwù yě fēicháng fùzé.', exVi: 'Khu chung cư rất an ninh, ban quản lý cũng vô cùng có trách nhiệm.', tip: 'Hai thanh 4 dứt khoát: wù + yè' },
           { zh: '维修', py: 'wéixiū', vi: 'Sửa chữa, bảo trì', exZh: '空调好像不制冷了，麻烦帮我联系师傅来维修。', exPy: 'Kōngtiáo hǎoxiàng bù zhìlěng le, máfan bāng wǒ liánxì shīfu lái wéixiū.', exVi: 'Điều hòa hình như không làm lạnh nữa, làm phiền gọi thợ đến sửa giúp tôi.', tip: 'wéi (thanh 2 đi lên) + xiū (x- âm mặt lưỡi, thanh 1)' },
-          { zh: '邻居', py: 'línjū', vi: 'Hàng xóm', exZh: '搬进来以后发现邻居们都很热心、好相处。', exPy: 'Bān jìnlái yǐhòu fāxiàn línjūmen dōu hěn rèxīn, hǎo xiāngchǔ.', exVi: 'Chuyển vào ở rồi mới thấy hàng xóm ai cũng nhiệt tình, dễ gần.', tip: 'lín (thanh 2 đi lên) + jū (tròn môi, thanh 1)' },
+          { zh: '邻居', py: 'línjū', vi: 'Hàng xóm', exZh: '搬进来以后发现邻居们都很热心、好相处。', exPy: 'Bān jìnlái yǐhòu fāxiàn línjūmen dōu hěn rèxīn, hǎo xiāngchǔ.', exVi: 'Chuyển vào ở rồi mới thấy hàng xóm ai cũng nhiệt tình, dễ gần.', tip: 'lín (thanh 2 đi lên) + jū (j- âm mặt lưỡi + u đọc như ü tròn môi, thanh 1)' },
           { zh: '安静', py: 'ānjìng', vi: 'Yên tĩnh', exZh: '虽然小区靠近市中心，但是晚上特别安静。', exPy: 'Suīrán xiǎoqū kàojìn shìzhōngxīn, dànshì wǎnshang tèbié ānjìng.', exVi: 'Tuy khu nhà gần trung tâm thành phố nhưng buổi tối vô cùng yên tĩnh.', tip: 'ān (thanh 1 ngang cao) + jìng (thanh 4 rơi gọn)' },
           { zh: '收拾', py: 'shōushi', vi: 'Dọn dẹp, thu xếp', exZh: '每个周末我都会把房间收拾得整整齐齐。', exPy: 'Měi ge zhōumò wǒ dōu huì bǎ fángjiān shōushi de zhěngzhěngqíqí.', exVi: 'Mỗi cuối tuần tôi đều dọn dẹp căn phòng gọn gàng ngăn nắp.', tip: 'shōu (sh- cong lưỡi, thanh 1) + shi (thanh nhẹ, đọc ngắn khẽ)' }
         ] },
@@ -545,8 +545,8 @@ window.GAME_DATA = {
           ['搬进来以后发现邻居们都很热心、好相处。', 'Bān jìnlái yǐhòu fāxiàn línjūmen dōu hěn rèxīn, hǎo xiāngchǔ.', 'Chuyển vào ở rồi mới thấy hàng xóm ai cũng nhiệt tình, dễ gần.', '👋'],
           ['每个周末我都会把房间收拾得整整齐齐。', 'Měi ge zhōumò wǒ dōu huì bǎ fángjiān shōushi de zhěngzhěngqíqí.', 'Mỗi cuối tuần tôi đều dọn dẹp căn phòng gọn gàng ngăn nắp.', '🧹'],
           ['在阳台上种几盆绿植，整个家显得更有生气。', 'Zài yángtái shang zhòng jǐ pén lǜzhí, zhěnggè jiā xiǎnde gèng yǒu shēngqì.', 'Trồng mấy chậu cây xanh ngoài ban công giúp cả ngôi nhà có sức sống hơn.', '🪴'],
-          ['自己在家做饭既健康又省钱，特别有成就感。', 'Zìjǐ zài jiā zuòfàn jì jiànkāng yòu shěngqián, tèbié yǒu chéngjiùgǎn.', 'Tự nấu ăn ở nhà vừa lành mạnh vừa tiết kiệm, cảm giác rất thú vị.', '🍳'],
-          ['虽然一个人住，但把生活过得舒舒服服最重要！', 'Suīrán yí ge rén zhù, dàn bǎ shēnghuó guò de shūshūfūfū zuì zhòngyào!', 'Tuy ở một mình nhưng sống thật thoải mái, dễ chịu mới là quan trọng nhất!', '🏡']] },
+          ['自己在家做饭既健康又省钱，特别有成就感。', 'Zìjǐ zài jiā zuòfàn jì jiànkāng yòu shěngqián, tèbié yǒu chéngjiùgǎn.', 'Tự nấu ăn ở nhà vừa lành mạnh vừa tiết kiệm, rất có cảm giác thành tựu.', '🍳'],
+          ['虽然一个人住，但把生活过得舒舒服服最重要！', 'Suīrán yí ge rén zhù, dàn bǎ shēnghuó guò de shūshūfúfú zuì zhòngyào!', 'Tuy ở một mình nhưng sống thật thoải mái, dễ chịu mới là quan trọng nhất!', '🏡']] },
         { id: 'm10l5', zh: '租房签约对话', vi: 'Đối thoại thuê nhà (BOSS)', type: 'dialogue', npc: { name: '房东周姐 · Chị chủ nhà Châu' },
           lines: [
             { npcZh: '你好呀，刚看过这套一室一厅了，觉得怎么样？', npcPy: 'Nǐ hǎo ya, gāng kànguo zhè tào yíshì yìtīng le, juéde zěnmeyàng?', npcVi: 'Chào em, vừa xem xong căn hộ một phòng ngủ một phòng khách này rồi, em thấy thế nào?',

@@ -114,10 +114,13 @@
       if (currentUtterance === u) currentUtterance = null;
       if (myToken === speakToken && typeof onEnd === 'function') onEnd();
     };
-    const guard = setTimeout(finish, Math.max(2500, String(text || '').length * 360));
+    const guard = setTimeout(finish, Math.max(3000, Math.ceil(String(text || '').length * (420 / Math.max(0.5, rate || 0.85))) + 1500));
     u.onend = finish;
     u.onerror = finish;
-    try { speechSynthesis.speak(u); } catch (e) { finish(); }
+    try {
+      if (speechSynthesis.paused) speechSynthesis.resume();
+      speechSynthesis.speak(u);
+    } catch (e) { finish(); }
   }
 
   function speak(text, rate, onEnd) {
@@ -157,7 +160,8 @@
       if (typeof onEnd === 'function') speakDelayTimer = setTimeout(onEnd, 1200);
       return;
     }
-    if (speechSynthesis.speaking || speechSynthesis.pending) {
+    const busy = speechSynthesis.speaking || speechSynthesis.pending;
+    if (busy) {
       try { speechSynthesis.cancel(); } catch (e) {}
     }
     let idx = 0;
@@ -174,7 +178,8 @@
         turnSeqTimer = setTimeout(nextTurn, 420);
       }, myToken);
     }
-    speakDelayTimer = setTimeout(nextTurn, 60);
+    if (busy) speakDelayTimer = setTimeout(nextTurn, 60);
+    else nextTurn();
   }
 
   function listen(target) {

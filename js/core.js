@@ -254,13 +254,15 @@
     return { passed: true, coins: coins, xp: xp, isReplay: isReplay, perfectItem: perfectItem, checkin: ci };
   }
 
-  // 定级测试适配 5 张地图：3/5 解锁地图2，4/5 解锁地图2+3，5/5 全部 5 张地图解锁
+  // 定级与模拟考解锁适配 10 张地图：3/5 解锁地图2，4/5 解锁地图1-3，5/5 (HSK 4 达标) 解锁全部 10 张地图
   function applyPlacement(s, correctCount) {
     if (!Array.isArray(s.unlockedMaps)) s.unlockedMaps = [0];
     const unlock = function (idx) { if (s.unlockedMaps.indexOf(idx) < 0) s.unlockedMaps.push(idx); };
     if (correctCount >= 3) unlock(1);
     if (correctCount >= 4) unlock(2);
-    if (correctCount >= 5) { unlock(3); unlock(4); }
+    if (correctCount >= 5) {
+      for (let i = 1; i < 10; i++) unlock(i);
+    }
     return s.unlockedMaps.slice();
   }
 
@@ -281,54 +283,95 @@
 
   const KEY = 'hanyuquest_v1';
   const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const MONTH_RE = /^\d{4}-\d{2}$/;
+  const LEVEL_ID_RE = /^[a-z0-9_]{2,20}$/i;
   function isObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
-  function hasItem(id) { return typeof id === 'string' && Object.prototype.hasOwnProperty.call(ITEMS, id); }
+  function hasOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function hasItem(id) { return typeof id === 'string' && hasOwn(ITEMS, id); }
   function toNonNegInt(v) { return (typeof v === 'number' && Number.isFinite(v) && v >= 0) ? Math.floor(v) : 0; }
   function sanitizeState(r) {
-    const base = newState();
-    if (!isObj(r)) return base;
-    const st = Object.assign(base, r);
-    st.name = typeof st.name === 'string' ? st.name.slice(0, 24) : '';
-    st.last = (typeof st.last === 'string' && DATE_RE.test(st.last)) ? st.last : null;
-    st.coins = toNonNegInt(st.coins);
-    st.xp = toNonNegInt(st.xp);
-    st.streak = toNonNegInt(st.streak);
-    st.best = Math.max(st.streak, toNonNegInt(st.best));
-    st.passes = toNonNegInt(st.passes);
-    if (!isObj(st.stars)) st.stars = {};
-    if (!isObj(st.passLog)) st.passLog = {};
-    st.days = Array.isArray(st.days) ? st.days.filter(function (d) { return typeof d === 'string' && DATE_RE.test(d); }) : [];
+    const st = newState();
+    if (!isObj(r)) return st;
+    // 严格白名单逐字段读取，杜绝 __proto__ 原型污染与恶意键值注入
+    st.name = typeof r.name === 'string' ? r.name.slice(0, 24) : '';
+    st.last = (typeof r.last === 'string' && DATE_RE.test(r.last)) ? r.last : null;
+    st.coins = toNonNegInt(r.coins);
+    st.xp = toNonNegInt(r.xp);
+    st.streak = toNonNegInt(r.streak);
+    st.best = Math.max(st.streak, toNonNegInt(r.best));
+    st.passes = toNonNegInt(r.passes);
+    const cleanStars = {};
+    if (isObj(r.stars)) {
+      Object.keys(r.stars).forEach(function (k) {
+        if (LEVEL_ID_RE.test(k) && k !== '__proto__' && k !== 'constructor' && k !== 'prototype') {
+          cleanStars[k] = Math.min(3, toNonNegInt(r.stars[k]));
+        }
+      });
+    }
+    st.stars = cleanStars;
+    const cleanPassLog = {};
+    if (isObj(r.passLog)) {
+      Object.keys(r.passLog).forEach(function (k) {
+        if (MONTH_RE.test(k)) cleanPassLog[k] = Math.min(2, toNonNegInt(r.passLog[k]));
+      });
+    }
+    st.passLog = cleanPassLog;
+    st.days = Array.isArray(r.days) ? r.days.filter(function (d) { return typeof d === 'string' && DATE_RE.test(d); }).slice(-1000) : [];
     const cleanOwned = [];
-    (Array.isArray(st.owned) ? st.owned : []).forEach(function (id) {
+    (Array.isArray(r.owned) ? r.owned : []).forEach(function (id) {
       if (hasItem(id) && cleanOwned.indexOf(id) < 0) cleanOwned.push(id);
     });
     ['char_boy', 'char_girl', 'char_nhu'].forEach(function (id) {
       if (cleanOwned.indexOf(id) < 0) cleanOwned.push(id);
     });
     st.owned = cleanOwned;
-    st.char = (hasItem(st.char) && ITEMS[st.char].type === 'char' && st.owned.indexOf(st.char) >= 0) ? st.char : 'char_nhu';
-    st.title = (hasItem(st.title) && ITEMS[st.title].type === 'title') ? st.title : null;
-    if (!isObj(st.equip)) st.equip = { hat: null, top: null };
+    st.char = (hasItem(r.char) && ITEMS[r.char].type === 'char' && st.owned.indexOf(r.char) >= 0) ? r.char : 'char_nhu';
+    st.title = (hasItem(r.title) && ITEMS[r.title].type === 'title') ? r.title : null;
     st.equip = {
-      hat: (hasItem(st.equip.hat) && ITEMS[st.equip.hat].type === 'hat') ? st.equip.hat : null,
-      top: (hasItem(st.equip.top) && ITEMS[st.equip.top].type === 'top') ? st.equip.top : null
+      hat: (isObj(r.equip) && hasItem(r.equip.hat) && ITEMS[r.equip.hat].type === 'hat') ? r.equip.hat : null,
+      top: (isObj(r.equip) && hasItem(r.equip.top) && ITEMS[r.equip.top].type === 'top') ? r.equip.top : null
     };
-    st.claimed = Array.isArray(st.claimed) ? st.claimed.filter(function (m) { return MILESTONES.indexOf(m) >= 0; }) : [];
-    st.unlockedMaps = Array.isArray(st.unlockedMaps) ? st.unlockedMaps.filter(function (i) { return typeof i === 'number' && Number.isFinite(i) && i >= 0; }) : [0];
+    st.claimed = Array.isArray(r.claimed) ? r.claimed.filter(function (m) { return MILESTONES.indexOf(m) >= 0; }) : [];
+    st.unlockedMaps = Array.isArray(r.unlockedMaps) ? r.unlockedMaps.filter(function (i) { return typeof i === 'number' && Number.isFinite(i) && i >= 0 && i < 20; }) : [0];
     if (st.unlockedMaps.indexOf(0) < 0) st.unlockedMaps.unshift(0);
-    st.perfectLevels = Array.isArray(st.perfectLevels) ? st.perfectLevels.filter(function (id) { return typeof id === 'string'; }) : [];
+    st.perfectLevels = Array.isArray(r.perfectLevels) ? r.perfectLevels.filter(function (id) { return typeof id === 'string' && LEVEL_ID_RE.test(id); }).slice(0, 100) : [];
     const validSkins = ['default', 'sakura', 'gold', 'rainbow', 'cafe'];
-    st.nhuFx = (typeof st.nhuFx === 'string' && validSkins.indexOf(st.nhuFx) >= 0) ? st.nhuFx : 'default';
-    st.mistakes = Array.isArray(st.mistakes) ? st.mistakes.filter(function (m) { return isObj(m) && typeof m.zh === 'string'; }).slice(0, 40) : [];
-    st.muteMode = !!st.muteMode;
-    st.eyeReminder = st.eyeReminder !== false;
-    if (!isObj(st.stats)) st.stats = { spoken: 0, exams: 0, levelsCleared: 0 };
+    st.nhuFx = (typeof r.nhuFx === 'string' && validSkins.indexOf(r.nhuFx) >= 0) ? r.nhuFx : 'default';
+    st.mistakes = Array.isArray(r.mistakes)
+      ? r.mistakes.filter(function (m) { return isObj(m) && typeof m.zh === 'string' && m.zh.length > 0; }).slice(0, 40).map(function (m) {
+        return {
+          zh: m.zh.slice(0, 120),
+          py: typeof m.py === 'string' ? m.py.slice(0, 200) : '',
+          vi: typeof m.vi === 'string' ? m.vi.slice(0, 200) : ''
+        };
+      })
+      : [];
+    st.muteMode = !!r.muteMode;
+    st.eyeReminder = r.eyeReminder !== false;
     st.stats = {
-      spoken: toNonNegInt(st.stats.spoken),
-      exams: toNonNegInt(st.stats.exams),
-      levelsCleared: toNonNegInt(st.stats.levelsCleared)
+      spoken: isObj(r.stats) ? toNonNegInt(r.stats.spoken) : 0,
+      exams: isObj(r.stats) ? toNonNegInt(r.stats.exams) : 0,
+      levelsCleared: isObj(r.stats) ? toNonNegInt(r.stats.levelsCleared) : 0
     };
     return st;
+  }
+  function utf8ToB64(str) {
+    if (typeof TextEncoder !== 'undefined') {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+    return btoa(unescape(encodeURIComponent(str)));
+  }
+  function b64ToUtf8(b64) {
+    const bin = atob(b64);
+    if (typeof TextDecoder !== 'undefined') {
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+    return decodeURIComponent(escape(bin));
   }
   const Store = {
     available: function () {
@@ -350,13 +393,13 @@
     reset: function () { try { localStorage.removeItem(KEY); } catch (e) {} return newState(); },
     exportCode: function (s) {
       const json = JSON.stringify(sanitizeState(s));
-      try { return 'HQ1:' + btoa(unescape(encodeURIComponent(json))); } catch (e) { return json; }
+      try { return 'HQ1:' + utf8ToB64(json); } catch (e) { return json; }
     },
     importCode: function (code) {
       try {
         let raw = String(code || '').trim();
-        if (!raw) return null;
-        if (raw.indexOf('HQ1:') === 0) raw = decodeURIComponent(escape(atob(raw.slice(4))));
+        if (!raw || raw.length > 32768) return null;
+        if (raw.indexOf('HQ1:') === 0) raw = b64ToUtf8(raw.slice(4));
         const parsed = JSON.parse(raw);
         if (!isObj(parsed)) return null;
         const clean = sanitizeState(parsed);

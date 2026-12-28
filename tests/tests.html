@@ -72,7 +72,7 @@ t('placement 3/5 unlocks map2 only',C.mapUnlocked(s,GAME_DATA,1)&&!C.mapUnlocked
 C.applyPlacement(s,4);
 t('placement 4/5 unlocks map3 only',C.mapUnlocked(s,GAME_DATA,2)&&!C.mapUnlocked(s,GAME_DATA,3));
 C.applyPlacement(s,5);
-t('placement 5/5 unlocks all 5 maps',C.mapUnlocked(s,GAME_DATA,3)&&C.mapUnlocked(s,GAME_DATA,4));
+t('placement 5/5 (HSK 4 pass) unlocks all 10 maps',C.mapUnlocked(s,GAME_DATA,3)&&C.mapUnlocked(s,GAME_DATA,4)&&C.mapUnlocked(s,GAME_DATA,9));
 // negative gap (timezone/clock rollback) cannot farm streak
 s=C.newState();C.checkin(s,'2026-01-05');
 let back=C.checkin(s,'2026-01-04');
@@ -222,7 +222,12 @@ try{
   const code=C.Store.exportCode(s);
   const imp=C.Store.importCode(code);
   const bad=C.Store.importCode('not-valid');
-  t('Store exportCode/importCode round-trip & invalid rejection',code.indexOf('HQ1:')===0&&imp&&imp.name==='BackupUser'&&imp.nhuFx==='sakura'&&bad===null);
+  const huge=C.Store.importCode('HQ1:'+'A'.repeat(40000));
+  const xssPayload='{"name":"Safe","stars":{"m1l1":"<img src=x onerror=alert(1)>","bad key":3},"passLog":{"2026-12":"<script>","bad":2},"__proto__":{"polluted":true}}';
+  const xssRes=C.Store.importCode(xssPayload);
+  t('Store exportCode/importCode round-trip & invalid/oversized/XSS rejection',
+    code.indexOf('HQ1:')===0&&imp&&imp.name==='BackupUser'&&imp.nhuFx==='sakura'&&bad===null&&huge===null&&
+    xssRes&&xssRes.stars.m1l1===0&&xssRes.stars['bad key']===undefined&&xssRes.passLog['2026-12']===0&&({}).polluted===undefined);
   if(bak!==null)localStorage.setItem('hanyuquest_v1',bak);else localStorage.removeItem('hanyuquest_v1');
 }catch(e){t('Store exportCode/importCode round-trip & invalid rejection',false);}
 document.getElementById('out').textContent=out.join('\n')+'\n\n'+(fail?fail+' FAILED':'ALL PASSED');
