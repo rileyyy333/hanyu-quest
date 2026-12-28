@@ -1,4 +1,4 @@
-// sfx.js — 轻量可爱 Web Audio 合成音效（离线可用，无需外部音频文件）
+// sfx.js — 轻量可爱 Web Audio 合成音效（iOS Safari 手势预解锁 + 防挂起爆音）
 (function (root) {
   const KEY = 'hanyuquest_sfx';
   let ctx = null, muted = false;
@@ -14,8 +14,25 @@
     } catch (e) { return null; }
   }
 
+  // iOS Safari 首次交互全局解锁 AudioContext，避免倒计时等非手势音效挂起爆音
+  if (typeof document !== 'undefined') {
+    const unlock = function () {
+      const c = ensure();
+      if (c && c.state === 'suspended' && typeof c.resume === 'function') {
+        c.resume().catch(function () {});
+      }
+      document.removeEventListener('pointerdown', unlock);
+      document.removeEventListener('touchstart', unlock);
+      document.removeEventListener('keydown', unlock);
+    };
+    document.addEventListener('pointerdown', unlock, { passive: true });
+    document.addEventListener('touchstart', unlock, { passive: true });
+    document.addEventListener('keydown', unlock);
+  }
+
   function playTone(c, freq, start, dur, type, vol) {
     try {
+      if (c.state !== 'running') return;
       const o = c.createOscillator(), g = c.createGain();
       o.type = type || 'sine';
       o.frequency.setValueAtTime(freq, c.currentTime + start);
@@ -30,10 +47,12 @@
 
   function tone(freq, start, dur, type, vol) {
     const c = ensure(); if (!c) return;
-    if (c.state === 'suspended' && typeof c.resume === 'function') {
-      c.resume().then(function () { playTone(c, freq, start, dur, type, vol); }).catch(function () {});
-    } else {
+    if (c.state === 'running') {
       playTone(c, freq, start, dur, type, vol);
+    } else if (c.state === 'suspended' && typeof c.resume === 'function') {
+      c.resume().then(function () {
+        if (c.state === 'running') playTone(c, freq, start, dur, type, vol);
+      }).catch(function () {});
     }
   }
 
@@ -48,7 +67,7 @@
     tap: function () { tone(520, 0, 0.07, 'sine', 0.08); },
     ok: function (combo) {
       const step = Math.min(Math.max((combo || 1) - 1, 0), 6);
-      const base = 523.25 * Math.pow(1.06, step); // C5 随连击轻微升调
+      const base = 523.25 * Math.pow(1.06, step);
       tone(base, 0, 0.12, 'triangle', 0.14);
       tone(base * 1.25, 0.08, 0.18, 'triangle', 0.14);
     },

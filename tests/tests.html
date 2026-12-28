@@ -114,7 +114,7 @@ try{
   localStorage.setItem('hanyuquest_v1','{"name":123,"last":999,"title":"t999","char":"hack","streak":"5","best":-4,"passes":null,"equip":{"hat":"char_boy","top":"unknown"},"owned":["bad_id","char_boy"],"stars":[]}');
   const loaded=C.Store.load();
   t('Store.load deep-sanitizes corrupted JSON fields',
-    loaded.name===''&&loaded.last===null&&loaded.title===null&&loaded.char==='char_boy'&&
+    loaded.name===''&&loaded.last===null&&loaded.title===null&&loaded.char==='char_nhu'&&
     loaded.streak===0&&loaded.best===0&&loaded.passes===0&&loaded.equip.hat===null&&loaded.equip.top===null&&
     loaded.owned.includes('char_nhu')&&!loaded.owned.includes('bad_id')&&!Array.isArray(loaded.stars));
   if(bak!==null)localStorage.setItem('hanyuquest_v1',bak);else localStorage.removeItem('hanyuquest_v1');
@@ -155,12 +155,14 @@ t('MockExam HSK 3 & HSK 4 structure valid (15 Qs each, exact permutations)',mock
 const emptyRes=M.gradeExam(M.EXAMS.hsk3,M.EXAMS.hsk3.questions.map(q=>q.kind==='order'?[]:null));
 t('MockExam empty submission scores 0/300 fail',emptyRes.total===0&&!emptyRes.passed);
 const altAns=M.EXAMS.hsk3.questions.map((q,i)=>{
-  if(i===12)return ['我','来中国','学习中文','已经','两年了'];
+  if(i===12)return ['我','来中国','已经','学习中文','两年了'];
   if(i===14)return ['她','一边','做饭','一边','听音乐'];
   return q.kind==='order'?q.words.slice():q.answer;
 });
 const fullRes=M.gradeExam(M.EXAMS.hsk3,altAns);
-t('MockExam HSK 3 full score 300/300 with valid alt word orders',fullRes.total===300&&fullRes.passed&&fullRes.details[12].good&&fullRes.details[14].good);
+t('MockExam HSK 3 full score 300/300 with valid alt word orders & 5-word Q11',fullRes.total===300&&fullRes.passed&&fullRes.details[12].good&&fullRes.details[14].good&&M.EXAMS.hsk3.questions[10].words.length===5);
+const turnsOk=['hsk3','hsk4'].every(id=>[2,3,4].every(idx=>Array.isArray(M.EXAMS[id].questions[idx].turns)&&M.EXAMS[id].questions[idx].turns.length===3));
+t('MockExam all 6 dialogue listening Qs have structured turns & Speech.speakTurns exists',turnsOk&&typeof Sp.speakTurns==='function');
 const h4Alt=M.EXAMS.hsk4.questions.map((q,i)=>i===11?['足球比赛','由于','突然下起大雨','只好','推迟了']:(q.kind==='order'?q.words.slice():q.answer));
 const h4Res=M.gradeExam(M.EXAMS.hsk4,h4Alt);
 t('MockExam HSK 4 accepts valid alt order on Q12',h4Res.total===300&&h4Res.details[11].good);
@@ -191,6 +193,27 @@ Chibi.mountAll({querySelectorAll:()=>[tmpCv]});
 const boundOnce=tmpCv.dataset.chibiBound==='1';
 Chibi.mountAll({querySelectorAll:()=>[tmpCv]});
 t('Chibi API intact & mountAll idempotent',boundOnce&&Chibi.MAX_PARTICLES===56&&Chibi.MAX_RINGS===6&&typeof Chibi.resetCache==='function');
+// Coin shop, mistakes, mock checkin, backup export/import
+s=C.newState();
+t('newState defaults to char_nhu',s.char==='char_nhu');
+t('buyShopItem fails when coins < price',!C.buyShopItem(s,'fx_sakura').ok);
+s.coins=100;
+const shopOk=C.buyShopItem(s,'fx_sakura');
+t('buyShopItem deducts coins & equips skin',shopOk.ok&&s.coins===40&&s.nhuFx==='sakura'&&s.owned.includes('fx_sakura'));
+C.addMistake(s,{zh:'预约',py:'yùyuē',vi:'Đặt trước'});
+C.addMistake(s,{zh:'预约',py:'yùyuē',vi:'Đặt trước'});
+t('addMistake deduplicates entries',s.mistakes.length===1&&s.mistakes[0].zh==='预约');
+const mci=C.recordMockCheckin(s,220,'2026-05-01');
+t('recordMockCheckin grants coins/xp & triggers daily checkin',mci.coins===25&&mci.xp===40&&mci.checkin.isNew&&s.stats.exams===1);
+try{
+  const bak=localStorage.getItem('hanyuquest_v1');
+  s.name='BackupUser';
+  const code=C.Store.exportCode(s);
+  const imp=C.Store.importCode(code);
+  const bad=C.Store.importCode('not-valid');
+  t('Store exportCode/importCode round-trip & invalid rejection',code.indexOf('HQ1:')===0&&imp&&imp.name==='BackupUser'&&imp.nhuFx==='sakura'&&bad===null);
+  if(bak!==null)localStorage.setItem('hanyuquest_v1',bak);else localStorage.removeItem('hanyuquest_v1');
+}catch(e){t('Store exportCode/importCode round-trip & invalid rejection',false);}
 document.getElementById('out').textContent=out.join('\n')+'\n\n'+(fail?fail+' FAILED':'ALL PASSED');
 document.title=fail?'FAIL':'PASS';
 </script></body></html>

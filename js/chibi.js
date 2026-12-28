@@ -33,11 +33,21 @@
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
-  function getThemeStyle() {
+  const SKIN_PALETTES = {
+    sakura: { colors: ['#FF85A1', '#FFB3C6', '#FFC2D1', '#F472B6', '#FFE5EC'], rings: ['#FF85A1', '#FFB3C6'] },
+    gold: { colors: ['#F59E0B', '#FFD166', '#FBBF24', '#FDE68A', '#FB923C'], rings: ['#F59E0B', '#FFD166'] },
+    rainbow: { colors: ['#EC4899', '#F59E0B', '#10B981', '#3B82F6', '#A855F7'], rings: ['#EC4899', '#3B82F6'] },
+    cafe: { colors: ['#B57B56', '#D4A373', '#F59E0B', '#E9C46A', '#8C593A'], rings: ['#B57B56', '#E9C46A'] }
+  };
+
+  function getThemeStyle(skin) {
     const el = typeof document !== 'undefined' ? document.documentElement : null;
     const isDark = el && el.getAttribute('data-theme') === 'dark';
     const isCream = el && el.getAttribute('data-palette') === 'cream';
     const shadow = isDark ? 'rgba(0, 0, 0, 0.36)' : isCream ? 'rgba(156, 43, 28, 0.14)' : 'rgba(190, 24, 93, 0.15)';
+    if (skin && SKIN_PALETTES[skin]) {
+      return { shadow: shadow, colors: SKIN_PALETTES[skin].colors, rings: SKIN_PALETTES[skin].rings };
+    }
     const colors = isCream
       ? ['#E85D4A', '#F59E0B', '#FB7185', '#FF9F68', '#F472B6']
       : ['#EC4899', '#F472B6', '#F59E0B', '#FB7185', '#C084FC'];
@@ -52,6 +62,8 @@
     if (!ctx) return;
 
     const mode = canvas.dataset.chibiMode || 'home';
+    const skin = canvas.dataset.chibiSkin || 'default';
+    const auraCount = Math.min(5, Math.max(0, parseInt(canvas.dataset.chibiAura || '0', 10) || 0));
     const autoInterval = mode === 'showcase' ? 3.2 : 5.2;
     let idleTime = 0, castTime = mode === 'celebrate' ? 0.01 : -1;
     let hasBurst = false, lastTs = 0, lastClickTs = 0, reducedCastTimer = null;
@@ -59,7 +71,7 @@
     const particles = [], rings = [];
 
     function spawnHeartBurst(cx, cy) {
-      const th = getThemeStyle();
+      const th = getThemeStyle(skin);
       rings.push({ x: cx, y: cy, radius: 14, maxRadius: 185, alpha: 0.85, color: th.rings[0] });
       rings.push({ x: cx, y: cy, radius: 8, maxRadius: 140, alpha: 0.75, color: th.rings[1] });
       while (rings.length > MAX_RINGS) rings.shift();
@@ -138,7 +150,16 @@
       ctx.scale(scale, scale);
 
       const cx = 320, footY = 568;
-      const th = getThemeStyle();
+      const th = getThemeStyle(skin);
+      // 若拥有 100% 满分地图装扮，为小如点亮环绕星光小光环，让满分奖励对小如也可见！
+      if (auraCount > 0) {
+        for (let k = 0; k < auraCount; k++) {
+          const ang = (idleTime * 0.9) + (Math.PI * 2 * k) / auraCount;
+          const ax = cx + Math.cos(ang) * 195;
+          const ay = 340 + Math.sin(ang) * 130;
+          drawStar(ax, ay, 13, ang, th.colors[k % th.colors.length], 0.65);
+        }
+      }
       const sh = Math.max(0.65, 1 + oy / 150);
       ctx.save();
       ctx.fillStyle = th.shadow;

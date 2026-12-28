@@ -20,7 +20,7 @@
     hat_beret: { type: 'hat', zh: '拿铁贝雷帽', vi: 'Mũ nồi cà phê', unlock: 'Đạt 100% 1 màn Quán cà phê · 咖啡厅任意1关100%通关' },
     hat_heart: { type: 'hat', zh: '心动发箍', vi: 'Băng đô trái tim', unlock: 'Đạt 100% 1 màn Chuyện tình yêu · 谈恋爱任意1关100%通关' },
     top_tang: { type: 'top', zh: '唐装', vi: 'Đường trang', unlock: 'Điểm danh 7 ngày · 连续打卡7天' },
-    top_cheong: { type: 'top', zh: '长衫', vi: 'Áo dài Trung Hoa', unlock: 'Điểm danh 3 tháng · 连续打卡3个月' },
+    top_cheong: { type: 'top', zh: '长衫', vi: 'Áo trường sam', unlock: 'Điểm danh 3 tháng · 连续打卡3个月' },
     top_chef: { type: 'top', zh: '厨师围裙', vi: 'Tạp dề đầu bếp', unlock: 'Đạt 100% 2 màn Phố nhà hàng · 餐厅街任意2关100%通关' },
     top_hanfu: { type: 'top', zh: '清雅汉服', vi: 'Hán phục cổ điển', unlock: 'Đạt 100% 2 màn Phố cổ · 老城区任意2关100%通关' },
     top_hoodie: { type: 'top', zh: '活力卫衣', vi: 'Áo hoodie năng động', unlock: 'Đạt 100% 2 màn Vòng bạn bè · 朋友圈任意2关100%通关' },
@@ -34,13 +34,18 @@
     b90: { type: 'badge', zh: '三个月', vi: 'Ba tháng', unlock: 'Điểm danh 3 tháng · 连续打卡3个月' },
     b180: { type: 'badge', zh: '半年', vi: 'Nửa năm', unlock: 'Điểm danh 6 tháng · 连续打卡6个月' },
     b365: { type: 'badge', zh: '一年', vi: 'Một năm', unlock: 'Điểm danh 1 năm · 连续打卡1年' },
-    t3: { type: 'title', zh: '三天热情', vi: 'Nhiệt huyết 3 ngày', unlock: 'Điểm danh 3 ngày · 连续打卡3天' },
+    t3: { type: 'title', zh: '三天坚持', vi: 'Nhiệt huyết 3 ngày', unlock: 'Điểm danh 3 ngày · 连续打卡3天' },
     t15: { type: 'title', zh: '半月勇士', vi: 'Dũng sĩ nửa tháng', unlock: 'Điểm danh 15 ngày · 连续打卡15天' },
     t90: { type: 'title', zh: '汉语探险家', vi: 'Nhà thám hiểm Hán ngữ', unlock: 'Điểm danh 3 tháng · 连续打卡3个月' },
     t365: { type: 'title', zh: '汉语达人', vi: 'Cao thủ Hán ngữ', unlock: 'Điểm danh 1 năm · 连续打卡1年' },
     c30: { type: 'cert', zh: '一个月证书', vi: 'Chứng nhận 1 tháng', days: 30, unlock: 'Điểm danh 1 tháng · 连续打卡1个月' },
     c180: { type: 'cert', zh: '半年证书', vi: 'Chứng nhận 6 tháng', days: 180, unlock: 'Điểm danh 6 tháng · 连续打卡6个月' },
-    c365: { type: 'cert', zh: '一年金色证书', vi: 'Chứng nhận vàng 1 năm', days: 365, unlock: 'Điểm danh 1 năm · 连续打卡1年' }
+    c365: { type: 'cert', zh: '一年金色证书', vi: 'Chứng nhận vàng 1 năm', days: 365, unlock: 'Điểm danh 1 năm · 连续打卡1年' },
+    // 金币小店 — 小如专属比心粒子皮肤 & 环绕光环（解决金币溢出 + 让小如玩家也有丰富收集！）
+    fx_sakura: { type: 'fx', zh: '樱花花雨', vi: 'Mưa hoa anh đào', price: 60, skin: 'sakura', unlock: 'Cửa hàng xu (60 xu) · 金币小店兑换' },
+    fx_gold: { type: 'fx', zh: '流光星河', vi: 'Sao vàng lấp lánh', price: 80, skin: 'gold', unlock: 'Cửa hàng xu (80 xu) · 金币小店兑换' },
+    fx_rainbow: { type: 'fx', zh: '彩虹糖心', vi: 'Trái tim cầu vồng', price: 100, skin: 'rainbow', unlock: 'Cửa hàng xu (100 xu) · 金币小店兑换' },
+    fx_cafe: { type: 'fx', zh: '拿铁拉花', vi: 'Hương cà phê ấm', price: 80, skin: 'cafe', unlock: 'Cửa hàng xu (80 xu) · 金币小店兑换' }
   };
 
   const MILESTONE_REWARDS = {
@@ -73,9 +78,11 @@
 
   function newState() {
     return {
-      name: '', char: 'char_boy', coins: 0, xp: 0, stars: {}, days: [], streak: 0, best: 0,
+      name: '', char: 'char_nhu', coins: 0, xp: 0, stars: {}, days: [], streak: 0, best: 0,
       last: null, passes: 0, passLog: {}, owned: ['char_boy', 'char_girl', 'char_nhu'], equip: { hat: null, top: null },
-      title: null, claimed: [], unlockedMaps: [0], perfectLevels: []
+      title: null, claimed: [], unlockedMaps: [0], perfectLevels: [],
+      nhuFx: 'default', mistakes: [], muteMode: false, eyeReminder: true,
+      stats: { spoken: 0, exams: 0, levelsCleared: 0 }
     };
   }
 
@@ -153,6 +160,37 @@
     return { ok: true };
   }
 
+  function buyShopItem(s, id) {
+    const it = ITEMS[id];
+    if (!it || typeof it.price !== 'number') return { ok: false, reason: 'invalid' };
+    if (s.owned.indexOf(id) >= 0) return { ok: false, reason: 'owned' };
+    if (s.coins < it.price) return { ok: false, reason: 'coins' };
+    s.coins -= it.price;
+    s.owned.push(id);
+    if (it.type === 'fx') s.nhuFx = it.skin || 'default';
+    return { ok: true, item: it };
+  }
+
+  function addMistake(s, item) {
+    if (!item || !item.zh) return;
+    if (!Array.isArray(s.mistakes)) s.mistakes = [];
+    const exists = s.mistakes.findIndex(function (m) { return m.zh === item.zh; });
+    if (exists >= 0) s.mistakes.splice(exists, 1);
+    s.mistakes.unshift({ zh: item.zh, py: item.py || '', vi: item.vi || '' });
+    if (s.mistakes.length > 40) s.mistakes.length = 40;
+  }
+
+  function recordMockCheckin(s, total, date) {
+    const coins = total >= 180 ? 25 : 10;
+    const xp = total >= 180 ? 40 : 15;
+    s.coins += coins;
+    s.xp += xp;
+    if (!isObj(s.stats)) s.stats = { spoken: 0, exams: 0, levelsCleared: 0 };
+    s.stats.exams = (s.stats.exams || 0) + 1;
+    const ci = checkin(s, date);
+    return { coins: coins, xp: xp, checkin: ci };
+  }
+
   function levelStars(score) {
     if (!(score >= 0.6)) return 0;
     return score >= 0.85 ? 3 : score >= 0.72 ? 2 : 1;
@@ -190,6 +228,8 @@
     }
     if (stars > prev) s.stars[levelId] = stars;
     s.coins += coins; s.xp += xp;
+    if (!isObj(s.stats)) s.stats = { spoken: 0, exams: 0, levelsCleared: 0 };
+    s.stats.levelsCleared = (s.stats.levelsCleared || 0) + 1;
     const mMatch = String(levelId).match(/^m\d+/);
     const perfectItem = isPerfect ? grantPerfectReward(s, mapId || (mMatch ? mMatch[0] : ''), levelId) : null;
     const ci = checkin(s, date);
@@ -226,54 +266,91 @@
   function isObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   function hasItem(id) { return typeof id === 'string' && Object.prototype.hasOwnProperty.call(ITEMS, id); }
   function toNonNegInt(v) { return (typeof v === 'number' && Number.isFinite(v) && v >= 0) ? Math.floor(v) : 0; }
+  function sanitizeState(r) {
+    const base = newState();
+    if (!isObj(r)) return base;
+    const st = Object.assign(base, r);
+    st.name = typeof st.name === 'string' ? st.name.slice(0, 24) : '';
+    st.last = (typeof st.last === 'string' && DATE_RE.test(st.last)) ? st.last : null;
+    st.coins = toNonNegInt(st.coins);
+    st.xp = toNonNegInt(st.xp);
+    st.streak = toNonNegInt(st.streak);
+    st.best = Math.max(st.streak, toNonNegInt(st.best));
+    st.passes = toNonNegInt(st.passes);
+    if (!isObj(st.stars)) st.stars = {};
+    if (!isObj(st.passLog)) st.passLog = {};
+    st.days = Array.isArray(st.days) ? st.days.filter(function (d) { return typeof d === 'string' && DATE_RE.test(d); }) : [];
+    const cleanOwned = [];
+    (Array.isArray(st.owned) ? st.owned : []).forEach(function (id) {
+      if (hasItem(id) && cleanOwned.indexOf(id) < 0) cleanOwned.push(id);
+    });
+    ['char_boy', 'char_girl', 'char_nhu'].forEach(function (id) {
+      if (cleanOwned.indexOf(id) < 0) cleanOwned.push(id);
+    });
+    st.owned = cleanOwned;
+    st.char = (hasItem(st.char) && ITEMS[st.char].type === 'char' && st.owned.indexOf(st.char) >= 0) ? st.char : 'char_nhu';
+    st.title = (hasItem(st.title) && ITEMS[st.title].type === 'title') ? st.title : null;
+    if (!isObj(st.equip)) st.equip = { hat: null, top: null };
+    st.equip = {
+      hat: (hasItem(st.equip.hat) && ITEMS[st.equip.hat].type === 'hat') ? st.equip.hat : null,
+      top: (hasItem(st.equip.top) && ITEMS[st.equip.top].type === 'top') ? st.equip.top : null
+    };
+    st.claimed = Array.isArray(st.claimed) ? st.claimed.filter(function (m) { return MILESTONES.indexOf(m) >= 0; }) : [];
+    st.unlockedMaps = Array.isArray(st.unlockedMaps) ? st.unlockedMaps.filter(function (i) { return typeof i === 'number' && Number.isFinite(i) && i >= 0; }) : [0];
+    if (st.unlockedMaps.indexOf(0) < 0) st.unlockedMaps.unshift(0);
+    st.perfectLevels = Array.isArray(st.perfectLevels) ? st.perfectLevels.filter(function (id) { return typeof id === 'string'; }) : [];
+    const validSkins = ['default', 'sakura', 'gold', 'rainbow', 'cafe'];
+    st.nhuFx = (typeof st.nhuFx === 'string' && validSkins.indexOf(st.nhuFx) >= 0) ? st.nhuFx : 'default';
+    st.mistakes = Array.isArray(st.mistakes) ? st.mistakes.filter(function (m) { return isObj(m) && typeof m.zh === 'string'; }).slice(0, 40) : [];
+    st.muteMode = !!st.muteMode;
+    st.eyeReminder = st.eyeReminder !== false;
+    if (!isObj(st.stats)) st.stats = { spoken: 0, exams: 0, levelsCleared: 0 };
+    st.stats = {
+      spoken: toNonNegInt(st.stats.spoken),
+      exams: toNonNegInt(st.stats.exams),
+      levelsCleared: toNonNegInt(st.stats.levelsCleared)
+    };
+    return st;
+  }
   const Store = {
+    available: function () {
+      try {
+        const k = '__hq_probe__';
+        localStorage.setItem(k, '1');
+        localStorage.removeItem(k);
+        return true;
+      } catch (e) { return false; }
+    },
     load: function () {
       try {
         const r = JSON.parse(localStorage.getItem(KEY));
-        if (isObj(r)) {
-          const base = newState();
-          const st = Object.assign(base, r);
-          st.name = typeof st.name === 'string' ? st.name.slice(0, 24) : '';
-          st.last = (typeof st.last === 'string' && DATE_RE.test(st.last)) ? st.last : null;
-          st.coins = toNonNegInt(st.coins);
-          st.xp = toNonNegInt(st.xp);
-          st.streak = toNonNegInt(st.streak);
-          st.best = Math.max(st.streak, toNonNegInt(st.best));
-          st.passes = toNonNegInt(st.passes);
-          if (!isObj(st.stars)) st.stars = {};
-          if (!isObj(st.passLog)) st.passLog = {};
-          st.days = Array.isArray(st.days) ? st.days.filter(function (d) { return typeof d === 'string' && DATE_RE.test(d); }) : [];
-          const cleanOwned = [];
-          (Array.isArray(st.owned) ? st.owned : []).forEach(function (id) {
-            if (hasItem(id) && cleanOwned.indexOf(id) < 0) cleanOwned.push(id);
-          });
-          ['char_boy', 'char_girl', 'char_nhu'].forEach(function (id) {
-            if (cleanOwned.indexOf(id) < 0) cleanOwned.push(id);
-          });
-          st.owned = cleanOwned;
-          st.char = (hasItem(st.char) && ITEMS[st.char].type === 'char' && st.owned.indexOf(st.char) >= 0) ? st.char : 'char_boy';
-          st.title = (hasItem(st.title) && ITEMS[st.title].type === 'title') ? st.title : null;
-          if (!isObj(st.equip)) st.equip = { hat: null, top: null };
-          st.equip = {
-            hat: (hasItem(st.equip.hat) && ITEMS[st.equip.hat].type === 'hat') ? st.equip.hat : null,
-            top: (hasItem(st.equip.top) && ITEMS[st.equip.top].type === 'top') ? st.equip.top : null
-          };
-          st.claimed = Array.isArray(st.claimed) ? st.claimed.filter(function (m) { return MILESTONES.indexOf(m) >= 0; }) : [];
-          st.unlockedMaps = Array.isArray(st.unlockedMaps) ? st.unlockedMaps.filter(function (i) { return typeof i === 'number' && Number.isFinite(i) && i >= 0; }) : [0];
-          if (st.unlockedMaps.indexOf(0) < 0) st.unlockedMaps.unshift(0);
-          st.perfectLevels = Array.isArray(st.perfectLevels) ? st.perfectLevels.filter(function (id) { return typeof id === 'string'; }) : [];
-          return st;
-        }
+        if (isObj(r)) return sanitizeState(r);
       } catch (e) {}
       return newState();
     },
     save: function (s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} },
-    reset: function () { try { localStorage.removeItem(KEY); } catch (e) {} return newState(); }
+    reset: function () { try { localStorage.removeItem(KEY); } catch (e) {} return newState(); },
+    exportCode: function (s) {
+      const json = JSON.stringify(sanitizeState(s));
+      try { return 'HQ1:' + btoa(unescape(encodeURIComponent(json))); } catch (e) { return json; }
+    },
+    importCode: function (code) {
+      try {
+        let raw = String(code || '').trim();
+        if (!raw) return null;
+        if (raw.indexOf('HQ1:') === 0) raw = decodeURIComponent(escape(atob(raw.slice(4))));
+        const parsed = JSON.parse(raw);
+        if (!isObj(parsed)) return null;
+        const clean = sanitizeState(parsed);
+        Store.save(clean);
+        return clean;
+      } catch (e) { return null; }
+    }
   };
 
   const api = {
     MILESTONES, LABELS, ITEMS, MILESTONE_REWARDS, PERFECT_MAP_REWARDS, ALL_PERFECT_POOL, dayNum, todayStr, newState, grant, checkin,
-    currentStreak, buyPass, levelStars, grantPerfectReward, finishLevel, applyPlacement, mapUnlocked, levelUnlocked, Store
+    currentStreak, buyPass, buyShopItem, addMistake, recordMockCheckin, levelStars, grantPerfectReward, finishLevel, applyPlacement, mapUnlocked, levelUnlocked, Store
   };
   if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(typeof window !== 'undefined' ? window : this);

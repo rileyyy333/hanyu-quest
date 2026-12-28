@@ -17,16 +17,31 @@
           answer: false, exp: 'Sai — Bài nghe nói “虽然离我家有点儿远” (tuy hơi xa nhà), không phải rất gần.' },
         { sec: 'listen', kind: 'mcq',
           audio: '男：你的手机怎么一直响？快接吧。 女：别管了，肯定是推销电话，我正忙着写作业呢。 问：女的为什么不接电话？',
+          turns: [
+            { role: 'M', text: '你的手机怎么一直响？快接吧。' },
+            { role: 'F', text: '别管了，肯定是推销电话，我正忙着写作业呢。' },
+            { role: 'Q', text: '女的为什么不接电话？' }
+          ],
           q: '女的为什么不接电话？', qPy: 'Nǚ de wèishénme bù jiē diànhuà?',
-          opts: ['手机没电了', '她以为是推销电话且正忙', '她没听见手机响', '手机忘在教室里了'],
+          opts: ['手机没电了', '她觉得是推销电话，而且正在忙', '她没听见手机响', '手机忘在教室里了'],
           answer: 1, exp: 'Đáp án B — Cô ấy nói chắc là điện thoại quảng cáo (推销电话) và đang bận làm bài tập.' },
         { sec: 'listen', kind: 'mcq',
           audio: '女：周末我们去看那部新电影吧，听说评价特别高。 男：好啊，不过我周六上午得去机场接朋友，下午才有空。 问：他们可能什么时候去看电影？',
+          turns: [
+            { role: 'F', text: '周末我们去看那部新电影吧，听说评价特别高。' },
+            { role: 'M', text: '好啊，不过我周六上午得去机场接朋友，下午才有空。' },
+            { role: 'Q', text: '他们可能什么时候去看电影？' }
+          ],
           q: '他们可能什么时候去看电影？', qPy: 'Tāmen kěnéng shénme shíhou qù kàn diànyǐng?',
           opts: ['周六上午', '周六下午', '周五晚上', '下周一'],
           answer: 1, exp: 'Đáp án B — Sáng thứ Bảy anh ấy ra sân bay đón bạn, buổi chiều mới rảnh (下午才有空).' },
         { sec: 'listen', kind: 'mcq',
           audio: '男：请问，图书馆几点关门？ 女：平时晚上九点关门，不过今天是周末，会提前一个小时。 问：今天图书馆几点关门？',
+          turns: [
+            { role: 'M', text: '请问，图书馆几点关门？' },
+            { role: 'F', text: '平时晚上九点关门，不过今天是周末，会提前一个小时。' },
+            { role: 'Q', text: '今天图书馆几点关门？' }
+          ],
           q: '今天图书馆几点关门？', qPy: 'Jīntiān túshūguǎn jǐ diǎn guānmén?',
           opts: ['晚上七点', '晚上八点', '晚上九点', '晚上十点'],
           answer: 1, exp: 'Đáp án B — Bình thường 9h đóng cửa, cuối tuần đóng sớm hơn 1 tiếng → 8h tối (晚上八点).' },
@@ -34,7 +49,7 @@
         // ---- 阅读 Reading (5 câu = 100 điểm) ----
         { sec: 'read', kind: 'mcq',
           q: '别看他年纪小，但他对电脑非常（ ）。', qPy: 'Bié kàn tā niánjì xiǎo, dàn tā duì diànnǎo fēicháng ( ).',
-          opts: ['欢迎', '了解', '干净', '便宜'],
+          opts: ['满意', '了解', '关心', '认真'],
           answer: 1, exp: 'Đáp án B (了解) — “对……非常了解” nghĩa là rất am hiểu về máy tính.' },
         { sec: 'read', kind: 'mcq',
           q: '今天天气突然降温了，出门前（ ）多穿一件毛衣。', qPy: 'Jīntiān tiānqì tūrán jiàngwēn le, chūmén qián ( ) duō chuān yí jiàn máoyī.',
@@ -55,15 +70,15 @@
           opts: ['买东西应该选最便宜的', '买东西时质量比价格更重要', '便宜的东西一定很好用', '不要经常去商店买东西'],
           answer: 1, exp: 'Đáp án B — Đoạn văn nhấn mạnh “其实质量才是最重要的” (Chất lượng quan trọng hơn giá rẻ).' },
 
-        // ---- 书写 Writing: 连词成句 (5 câu = 100 điểm, tách dấu câu & chấp nhận mọi trật tự ngữ pháp đúng) ----
+        // ---- 书写 Writing: 连词成句 (5 câu = 100 điểm, chuẩn HSK 3 với 被/把/已经/比/一边) ----
         { sec: 'write', kind: 'order',
-          words: ['这支铅笔', '是', '谁的'],
-          shuffled: ['是', '这支铅笔', '谁的'],
-          endPunc: '？',
-          answer: '这支铅笔是谁的？',
-          answers: ['这支铅笔是谁的'],
-          py: 'Zhè zhī qiānbǐ shì shéi de?',
-          exp: 'Cây bút chì này là của ai? (Chủ ngữ 这支铅笔 + 是 + 谁的)' },
+          words: ['这个', '问题', '被', '他', '解决了'],
+          shuffled: ['被', '问题', '解决了', '这个', '他'],
+          endPunc: '。',
+          answer: '这个问题被他解决了。',
+          answers: ['这个问题被他解决了'],
+          py: 'Zhège wèntí bèi tā jiějué le.',
+          exp: 'Câu chữ 被 (chuẩn HSK 3): Chủ ngữ (这个问题) + 被 + Tác nhân (他) + Động từ (解决了) — Vấn đề này đã được anh ấy giải quyết rồi.' },
         { sec: 'write', kind: 'order',
           words: ['他', '把', '房间', '打扫得', '很干净'],
           shuffled: ['打扫得', '房间', '他', '很干净', '把'],
@@ -77,7 +92,7 @@
           shuffled: ['两年了', '已经', '学习中文', '我', '来中国'],
           endPunc: '。',
           answer: '我已经来中国学习中文两年了。',
-          answers: ['我已经来中国学习中文两年了', '我来中国学习中文已经两年了'],
+          answers: ['我已经来中国学习中文两年了', '我来中国学习中文已经两年了', '我来中国已经学习中文两年了'],
           py: 'Wǒ yǐjīng lái Zhōngguó xuéxí Zhōngwén liǎng nián le.',
           exp: 'Tôi đã đến Trung Quốc học tiếng Trung 2 năm rồi. (Cả “我已经来中国学习中文两年了” và “我来中国学习中文已经两年了” đều đúng ngữ pháp.)' },
         { sec: 'write', kind: 'order',
@@ -115,16 +130,31 @@
           answer: false, exp: 'Sai — Trái lại, thấy ánh mắt cổ vũ của bạn bè, anh ấy bình tĩnh lại (反而冷静了下来).' },
         { sec: 'listen', kind: 'mcq',
           audio: '女：今天的会议记录你整理好了吗？下午经理开会要用。 男：快了，还剩最后一段总结，再给我十分钟就发到你邮箱。 问：男的正在做什么？',
+          turns: [
+            { role: 'F', text: '今天的会议记录你整理好了吗？下午经理开会要用。' },
+            { role: 'M', text: '快了，还剩最后一段总结，再给我十分钟就发到你邮箱。' },
+            { role: 'Q', text: '男的正在做什么？' }
+          ],
           q: '男的正在做什么？', qPy: 'Nán de zhèngzài zuò shénme?',
           opts: ['和经理开会', '整理会议记录', '检查电子邮箱', '准备出差材料'],
           answer: 1, exp: 'Đáp án B — Anh ấy đang hoàn thiện đoạn cuối của biên bản cuộc họp (整理会议记录).' },
         { sec: 'listen', kind: 'mcq',
           audio: '男：咱们晚上去市中心那家新开的川菜馆吃饭吧？ 女：那家店味道是不错，但是周末排队至少要等一个小时，要不然咱们提前在网上取个号？ 问：女的是什么意思？',
+          turns: [
+            { role: 'M', text: '咱们晚上去市中心那家新开的川菜馆吃饭吧？' },
+            { role: 'F', text: '那家店味道是不错，但是周末排队至少要等一个小时，要不然咱们提前在网上取个号？' },
+            { role: 'Q', text: '女的是什么意思？' }
+          ],
           q: '女的是什么意思？', qPy: 'Nǚ de shì shénme yìsi?',
           opts: ['不想吃川菜', '建议先在网上排队取号', '觉得那家店味道不好', '晚上加班没时间去'],
           answer: 1, exp: 'Đáp án B — Cô ấy gợi ý lấy số xếp hàng online trước (提前在网上取个号) để đỡ phải chờ lâu.' },
         { sec: 'listen', kind: 'mcq',
           audio: '女：你刚搬来这个城市不到半年，怎么对这里的交通这么熟悉？ 男：我平时喜欢周末到处逛逛，坐地铁、骑共享单车，走得多了自然就记住了。 问：男的为什么对交通很熟悉？',
+          turns: [
+            { role: 'F', text: '你刚搬来这个城市不到半年，怎么对这里的交通这么熟悉？' },
+            { role: 'M', text: '我平时喜欢周末到处逛逛，坐地铁、骑共享单车，走得多了自然就记住了。' },
+            { role: 'Q', text: '男的为什么对交通很熟悉？' }
+          ],
           q: '男的为什么对交通很熟悉？', qPy: 'Nán de wèishénme duì jiāotōng hěn shúxī?',
           opts: ['他是一名出租车司机', '他在这里住了十几年', '他周末经常到处逛', '他每天都在背地图'],
           answer: 2, exp: 'Đáp án C — Cuối tuần anh ấy hay đi dạo khắp nơi bằng tàu điện và xe đạp công cộng.' },
@@ -228,7 +258,7 @@
     return { listen: listen, read: read, write: write, total: total, passed: total >= 180, details: details };
   }
 
-  const KEY = 'hanyuquest_mock_best';
+  const KEY = 'hanyuquest_mock_best', HIST_KEY = 'hanyuquest_mock_hist';
   function loadBest() {
     try {
       const r = JSON.parse(localStorage.getItem(KEY));
@@ -243,9 +273,26 @@
     }
     return b;
   }
+  function loadHistory() {
+    try {
+      const r = JSON.parse(localStorage.getItem(HIST_KEY));
+      return Array.isArray(r) ? r.filter(function (x) { return x && typeof x.score === 'number'; }).slice(0, 5) : [];
+    } catch (e) { return []; }
+  }
+  function pushHistory(examId, score, date) {
+    const h = loadHistory();
+    h.unshift({ examId: examId, score: score, date: date || '' });
+    const trimmed = h.slice(0, 5);
+    try { localStorage.setItem(HIST_KEY, JSON.stringify(trimmed)); } catch (e) {}
+    return trimmed;
+  }
   function clearBest() {
-    try { localStorage.removeItem(KEY); } catch (e) {}
+    try { localStorage.removeItem(KEY); localStorage.removeItem(HIST_KEY); } catch (e) {}
   }
 
-  root.MockExam = { EXAMS: EXAMS, gradeExam: gradeExam, loadBest: loadBest, saveBest: saveBest, clearBest: clearBest };
+  root.MockExam = {
+    EXAMS: EXAMS, gradeExam: gradeExam,
+    loadBest: loadBest, saveBest: saveBest,
+    loadHistory: loadHistory, pushHistory: pushHistory, clearBest: clearBest
+  };
 })(typeof window !== 'undefined' ? window : this);

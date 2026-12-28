@@ -1,10 +1,14 @@
-// app.js — Strawberry/Cream 双主题 + 护眼夜 + 串行弹窗队列 + 实时连击 + 键盘快捷键
+// app.js — Hán Ngữ Phiêu Lưu (WCAG 2.1 AA · iOS/Zalo兼容 · 复习本 · 金币小店 · 备份码 · 静音/护眼)
 (function () {
   const C = window.Core, Sp = window.Speech, Sfx = window.Sfx, DATA = window.GAME_DATA, Mock = window.MockExam, Ic = window.Icons, I = Ic.I, Chibi = window.Chibi;
   let S = C.Store.load();
   const $app = document.getElementById('app');
+  const $navRoot = document.getElementById('nav-root');
+  const $srLive = document.getElementById('sr-live');
   let screen = 'home', run = null, tab = 'home', mockRun = null, mockTick = null, mockPaused = false;
+  let mockPractice = false, reviewTab = 'mistakes';
   let popupQueue = [], popupOpen = false, pendingTimers = [], activePopupClosers = [];
+  const storageOk = C.Store.available();
 
   // Chế độ màu (Dâu tây / Kem sữa) + Sáng / Đêm dịu mắt
   const THEME_KEY = 'hanyuquest_theme', PALETTE_KEY = 'hanyuquest_palette';
@@ -13,21 +17,41 @@
     theme = localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
     palette = localStorage.getItem(PALETTE_KEY) === 'cream' ? 'cream' : 'strawberry';
   } catch (e) {}
+
+  function updateMetaTheme() {
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (!m) return;
+    if (theme === 'dark') m.setAttribute('content', palette === 'cream' ? '#1B1714' : '#1D161A');
+    else m.setAttribute('content', palette === 'cream' ? '#FFFBF5' : '#FFF7FA');
+  }
   function applyTheme(t, p) {
     if (t) theme = t;
     if (p) palette = p;
     document.documentElement.setAttribute('data-theme', theme);
     document.documentElement.setAttribute('data-palette', palette);
+    updateMetaTheme();
     try { localStorage.setItem(THEME_KEY, theme); localStorage.setItem(PALETTE_KEY, palette); } catch (e) {}
   }
   applyTheme(theme, palette);
 
+  // 15 分钟护眼休息温和提醒
+  setInterval(function () {
+    if (!S.eyeReminder || popupOpen || screen === 'mockRun') return;
+    toast('Bạn đã học 15 phút rồi — hãy nghỉ mắt 20 giây nhé! · 已学习15分钟，记得远眺护眼哦');
+  }, 15 * 60 * 1000);
+
+  function announce(msg) {
+    if (!$srLive) return;
+    $srLive.textContent = '';
+    setTimeout(function () { $srLive.textContent = msg; }, 30);
+  }
+
   function themeBtnHtml() {
     const isDark = theme === 'dark', isCream = palette === 'cream';
     return '<div class="theme-controls">' +
-      '<button type="button" class="theme-toggle" id="paletteBtn" aria-label="Đổi màu chủ đề">' +
+      '<button type="button" class="theme-toggle" id="paletteBtn" aria-label="Đổi màu chủ đề, hiện tại ' + (isCream ? 'Kem sữa' : 'Dâu tây') + '" aria-pressed="' + (isCream ? 'true' : 'false') + '">' +
       '<span class="swatch ' + (isCream ? 'cream' : 'strawberry') + '"></span><span>' + (isCream ? 'Kem · 奶油' : 'Dâu · 草莓') + '</span></button>' +
-      '<button type="button" class="theme-toggle" id="themeBtn" aria-label="Đổi chế độ sáng tối">' +
+      '<button type="button" class="theme-toggle" id="themeBtn" aria-label="Đổi chế độ sáng tối, hiện tại ' + (isDark ? 'Đêm dịu mắt' : 'Sáng') + '" aria-pressed="' + (isDark ? 'true' : 'false') + '">' +
       (isDark ? I.moon(15) + '<span>Đêm · 夜</span>' : I.sun(15) + '<span>Sáng · 日</span>') + '</button></div>';
   }
   function bindThemeBtn() {
@@ -61,21 +85,41 @@
   function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toast.h); toast.h = setTimeout(function () { t.classList.add('hidden'); }, 2800); }
   function today() { return C.todayStr(); }
-  function clearFocus() { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+  function focusHeading() {
+    const h = $app.querySelector('h1');
+    if (h) { h.setAttribute('tabindex', '-1'); try { h.focus({ preventScroll: true }); } catch (e) {} }
+  }
   function addTimer(fn, ms) { const id = setTimeout(fn, ms); pendingTimers.push(id); return id; }
   function clearTimers() { pendingTimers.forEach(clearTimeout); pendingTimers = []; }
 
-  // 串行弹窗队列：防止奖励弹窗重叠，统一锁定滚动、焦点循环与 Esc 回调
+  function setBgInert(on) {
+    try { $app.inert = !!on; } catch (e) {}
+    if ($navRoot) { try { $navRoot.inert = !!on; } catch (e) {} }
+    if (on) {
+      $app.setAttribute('aria-hidden', 'true');
+      if ($navRoot) $navRoot.setAttribute('aria-hidden', 'true');
+    } else {
+      $app.removeAttribute('aria-hidden');
+      if ($navRoot) $navRoot.removeAttribute('aria-hidden');
+    }
+  }
+
+  // 串行弹窗队列：锁定背景 inert、aria-labelledby、焦点循环与遮罩/Esc 关闭
   function openPopupBox(html, onBind, onCancel) {
     const prevFocus = document.activeElement;
-    clearFocus();
     popupOpen = true;
     document.body.style.overflow = 'hidden';
+    setBgInert(true);
     const d = document.createElement('div');
     d.className = 'popup';
     d.setAttribute('role', 'dialog');
     d.setAttribute('aria-modal', 'true');
     d.innerHTML = '<div class="box">' + html + '</div>';
+    const heading = d.querySelector('h2');
+    if (heading) {
+      heading.id = 'modalTitle_' + Date.now();
+      d.setAttribute('aria-labelledby', heading.id);
+    }
     document.body.appendChild(d);
     let closed = false;
     function close(fromEsc) {
@@ -87,6 +131,7 @@
       d.remove();
       if (!document.querySelector('.popup')) {
         document.body.style.overflow = '';
+        setBgInert(false);
         popupOpen = false;
       }
       if (fromEsc && typeof onCancel === 'function') onCancel();
@@ -101,7 +146,7 @@
     function onKey(e) {
       if (e.key === 'Escape') { e.preventDefault(); close(true); return; }
       if (e.key === 'Tab') {
-        const btns = Array.prototype.slice.call(d.querySelectorAll('button:not(:disabled), [tabindex]:not([tabindex="-1"])'));
+        const btns = Array.prototype.slice.call(d.querySelectorAll('button:not(:disabled), textarea:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex="-1"])'));
         if (!btns.length) return;
         const first = btns[0], last = btns[btns.length - 1];
         if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
@@ -112,7 +157,7 @@
     d.addEventListener('click', function (e) { if (e.target === d) close(true); });
     document.addEventListener('keydown', onKey);
     onBind(d, function () { close(false); });
-    const firstBtn = d.querySelector('button:not(:disabled)');
+    const firstBtn = d.querySelector('button:not(:disabled), textarea:not(:disabled)');
     if (firstBtn) try { firstBtn.focus(); } catch (e) {}
   }
   function enqueuePopup(fn) {
@@ -127,6 +172,7 @@
     activePopupClosers.slice().forEach(function (fn) { fn(false); });
     document.querySelectorAll('.popup').forEach(function (el) { el.remove(); });
     document.body.style.overflow = '';
+    setBgInert(false);
     popupOpen = false;
   }
 
@@ -162,61 +208,78 @@
     }
   });
 
+  function perfectAuraCount() {
+    return C.ALL_PERFECT_POOL.filter(function (id) { return S.owned.indexOf(id) >= 0; }).length;
+  }
+
   function avatar(size, mode) {
     if (S.char === 'char_nhu') {
       const m = mode || (size >= 120 ? 'showcase' : 'home');
       const s = m === 'showcase' ? 200 : m === 'celebrate' ? 116 : 96;
+      const aura = Math.min(5, Math.ceil(perfectAuraCount() / 2));
       return '<div class="mascot-wrap chibi-wrap chibi-loading" style="width:' + s + 'px;height:' + s + 'px" title="Chạm để thả tim · 点击比心">' +
-        '<canvas class="chibi-canvas" data-chibi="1" data-chibi-mode="' + m + '" width="640" height="640" role="button" tabindex="0" aria-label="Bé Như — Chạm để thả tim · 小如，点击比心"></canvas></div>';
+        '<canvas class="chibi-canvas" data-chibi="1" data-chibi-mode="' + m + '" data-chibi-skin="' + esc(S.nhuFx || 'default') + '" data-chibi-aura="' + aura + '" width="640" height="640" role="button" tabindex="0" aria-label="Bé Như — Chạm để thả tim · 小如，点击比心"></canvas></div>';
     }
     return '<div class="mascot-wrap">' + Ic.mascot(S.char, S.equip.hat, S.equip.top, size || 84) + '</div>';
   }
   function titleBadgeHtml() {
     const it = S.title ? C.ITEMS[S.title] : null;
-    if (!it) return '<span class="badge-tag">' + I.sparkle(14) + ' Người mới · 新手</span>';
-    return '<span class="title-pill">' + Ic.titleArt(S.title, 20) + '<span>' + esc(it.zh) + ' · ' + esc(it.vi) + '</span></span>';
+    if (!it) return '<span class="badge-tag">' + I.sparkle(14) + ' Người mới · <span lang="zh-Hans">新手</span></span>';
+    return '<span class="title-pill">' + Ic.titleArt(S.title, 20) + '<span><span lang="zh-Hans">' + esc(it.zh) + '</span> · ' + esc(it.vi) + '</span></span>';
   }
   const LETTERS = ['A', 'B', 'C', 'D'];
 
-  function nav() {
+  function renderNav(show) {
+    if (!$navRoot) return;
+    if (!show) { $navRoot.innerHTML = ''; return; }
     const tabs = [
-      ['home', I.home(22), 'Nhà'],
+      ['home', I.home(22), 'Trang chủ'],
       ['map', I.map(22), 'Bản đồ'],
       ['char', I.user(22), 'Nhân vật'],
       ['rewards', I.gift(22), 'Điểm danh']
     ];
-    return '<div class="nav-wrap"><nav class="nav" aria-label="Điều hướng chính">' + tabs.map(function (t) {
+    $navRoot.innerHTML = '<div class="nav-wrap"><nav class="nav" aria-label="Điều hướng chính">' + tabs.map(function (t) {
       return '<button type="button" class="' + (tab === t[0] ? 'on' : '') + '" aria-current="' + (tab === t[0] ? 'page' : 'false') + '" data-go="' + t[0] + '">' + t[1] + '<span>' + t[2] + '</span></button>';
     }).join('') + '</nav></div>';
+    $navRoot.querySelectorAll('[data-go]').forEach(function (b) {
+      b.onclick = function () { Sp.stop(); clearPopups(); tab = b.dataset.go; screen = tab; render(); };
+    });
   }
-  function bindNav() {
+  function bindNavLinks() {
     $app.querySelectorAll('[data-go]').forEach(function (b) {
       b.onclick = function () { Sp.stop(); clearPopups(); tab = b.dataset.go; screen = tab; render(); };
     });
   }
 
-  // ---------- Chào mừng & Định cấp ----------
-  function renderWelcome() {
+  // ---------- Chào mừng & Chọn nhân vật ----------
+  function renderWelcome(draftName) {
+    renderNav(false);
     const starters = ['char_nhu', 'char_girl', 'char_boy'];
-    $app.innerHTML = '<div class="card hero" style="text-align:center;padding:26px 20px">' +
+    const nameVal = typeof draftName === 'string' ? draftName : '';
+    $app.innerHTML = '<div class="card hero" style="text-align:center;padding:24px 18px">' +
       '<div style="margin-bottom:8px">' + avatar(112, 'celebrate') + '</div>' +
       '<span class="badge-tag">HSK 3–4 · Nghe &amp; Nói</span>' +
       '<h1 style="margin-top:10px">Hán Ngữ Phiêu Lưu</h1>' +
-      '<p class="muted" style="margin-top:4px">汉语冒险 · Học tiếng Trung qua hành trình vui nhộn</p>' +
-      '<p style="margin-top:12px;font-size:14.5px">5 chặng phiêu lưu: gọi món, phố cổ, kết bạn, quán cà phê và chuyện tình yêu!</p>' +
-      '<div style="text-align:left;font-weight:800;font-size:14px;margin-top:14px">Chọn nhân vật đồng hành · 选择初始角色</div>' +
+      '<p class="muted" style="margin-top:4px"><span lang="zh-Hans">汉语冒险</span> · Học tiếng Trung qua hành trình vui nhộn</p>' +
+      '<p style="margin-top:12px;font-size:14.5px">5 chặng phiêu lưu: gọi món, phố cổ, kết bạn, quán cà phê và giao tiếp cảm xúc!</p>' +
+      '<div style="text-align:left;font-weight:800;font-size:14px;margin-top:14px">Chọn nhân vật đồng hành · <span class="nowrap" lang="zh-Hans">选择初始角色</span></div>' +
       '<div class="starter-grid">' + starters.map(function (id) {
         const it = C.ITEMS[id];
-        return '<button type="button" class="starter-btn ' + (S.char === id ? 'on' : '') + '" data-pick-char="' + id + '">' +
-          Ic.itemArt(id, 42) + '<span>' + esc(it.zh) + '</span><small>' + esc(id === 'char_nhu' ? 'Đặc biệt' : it.vi) + '</small></button>';
+        return '<button type="button" class="starter-btn ' + (S.char === id ? 'on' : '') + '" aria-pressed="' + (S.char === id ? 'true' : 'false') + '" data-pick-char="' + id + '">' +
+          Ic.itemArt(id, 42) + '<span lang="zh-Hans">' + esc(it.zh) + '</span><small>' + esc(id === 'char_nhu' ? 'Đặc biệt' : it.vi) + '</small></button>';
       }).join('') + '</div>' +
-      '<label for="nm" style="display:block;text-align:left;font-weight:800;font-size:14px;margin-top:14px">Tên của bạn · 你的名字</label>' +
-      '<input id="nm" class="input" maxlength="24" placeholder="Nhập tên của bạn…">' +
-      '<button type="button" class="btn" id="go">' + I.map(19) + ' Bắt đầu từ đầu · 从头开始</button>' +
-      '<button type="button" class="btn alt" id="test">' + I.target(19) + ' Thi thử HSK 3–4 · HSK 3–4 模拟考</button></div>';
+      '<label for="nm" style="display:block;text-align:left;font-weight:800;font-size:14px;margin-top:14px">Tên của bạn · <span lang="zh-Hans">你的名字</span></label>' +
+      '<input id="nm" class="input" maxlength="24" placeholder="Nhập tên của bạn…" value="' + esc(nameVal) + '">' +
+      '<button type="button" class="btn" id="go">' + I.map(19) + ' Bắt đầu từ đầu · <span lang="zh-Hans">从头开始</span></button>' +
+      '<button type="button" class="btn alt" id="test">' + I.target(19) + ' Thi thử HSK 3–4 · <span lang="zh-Hans">模拟考</span></button></div>';
     if (Chibi) Chibi.mountAll($app);
     $app.querySelectorAll('[data-pick-char]').forEach(function (b) {
-      b.onclick = function () { S.char = b.dataset.pickChar; Sfx.tap(); renderWelcome(); };
+      b.onclick = function () {
+        const curName = document.getElementById('nm') ? document.getElementById('nm').value : '';
+        S.char = b.dataset.pickChar;
+        Sfx.tap();
+        renderWelcome(curName);
+      };
     });
     const startWith = function (goTest) {
       S.name = document.getElementById('nm').value.trim() || 'Bạn mới';
@@ -240,28 +303,52 @@
   }
 
   function renderMockLobby() {
+    renderNav(false);
     const best = Mock.loadBest();
+    const hist = Mock.loadHistory();
     const list = [Mock.EXAMS.hsk3, Mock.EXAMS.hsk4];
     let h = '<div class="section-head mock-lobby-head"><div class="row grow" style="gap:10px">' +
       '<button type="button" class="btn ghost icon-btn" id="mq" aria-label="Quay lại">' + I.x(20) + '</button>' +
-      '<div class="grow"><h2>Thi thử HSK 3–4</h2><small>模拟考试 · 听力 / 阅读 / 书写</small></div></div>' + themeBtnHtml() + '</div>';
+      '<div class="grow"><h1 class="page-h1">Thi thử HSK 3–4</h1><small><span lang="zh-Hans">模拟考试 · 听力 / 阅读 / 书写</span></small></div></div>' + themeBtnHtml() + '</div>' +
+      '<div class="card"><div class="row between" style="flex-wrap:wrap;gap:8px"><div class="grow"><b>Chế độ làm bài · <span lang="zh-Hans">考试模式</span></b><br>' +
+      '<small>' + (mockPractice ? 'Luyện tập: có Pinyin &amp; xem lời thoại · 练习模式（含拼音与原文）' : 'Thi thật chuẩn HSK: ẩn Pinyin &amp; lời thoại · 真实考场（隐藏拼音与原文）') + '</small></div>' +
+      '<button type="button" class="btn ghost small" id="modeToggle" aria-pressed="' + (mockPractice ? 'true' : 'false') + '">' + (mockPractice ? 'Luyện tập · 练习' : 'Thi thật · 正式') + '</button></div></div>';
+
     list.forEach(function (ex) {
       const b = best[ex.id];
       h += '<div class="card hero exam-card">' +
-        '<div class="row between"><span class="badge-tag">' + esc(ex.id.toUpperCase()) + ' · 300 điểm</span>' +
+        '<div class="row between" style="flex-wrap:wrap;gap:6px"><span class="badge-tag">' + esc(ex.id.toUpperCase()) + ' · 300 điểm</span>' +
         (b !== undefined ? '<span class="pill ' + (b >= 180 ? '' : 'honey') + '">Cao nhất: ' + b + '/300' + (b >= 180 ? ' ' + I.check(13) : '') + '</span>' : '<span class="pill">Chưa thi</span>') + '</div>' +
-        '<h2 style="margin-top:8px">' + esc(ex.title) + ' · ' + esc(ex.viTitle) + '</h2>' +
+        '<h2 style="margin-top:8px"><span lang="zh-Hans">' + esc(ex.title) + '</span> · ' + esc(ex.viTitle) + '</h2>' +
         '<p class="muted" style="margin-top:4px">' + esc(ex.desc) + '</p>' +
         '<div class="exam-meta"><span class="pill">' + I.volume(14) + ' Nghe 5 câu</span><span class="pill">' + I.book(14) + ' Đọc 5 câu</span><span class="pill">' + I.check(14) + ' Viết 5 câu</span><span class="pill honey">' + I.clock(14) + ' ' + ex.mins + ' phút</span></div>' +
-        '<button type="button" class="btn ' + (ex.id === 'hsk4' ? 'alt' : '') + '" data-start-mock="' + ex.id + '">' + I.target(18) + ' Bắt đầu thi · 开始考试</button></div>';
+        '<button type="button" class="btn ' + (ex.id === 'hsk4' ? 'alt' : '') + '" data-start-mock="' + ex.id + '">' + I.target(18) + ' Bắt đầu thi · <span lang="zh-Hans">开始考试</span></button></div>';
     });
-    h += '<div class="card"><small>Đạt ≥ 180/300 ở đề HSK 3 sẽ tự động mở khóa 3 bản đồ đầu; đạt ≥ 180/300 ở đề HSK 4 mở khóa toàn bộ 5 bản đồ phiêu lưu!</small></div>';
+
+    if (hist.length) {
+      h += '<div class="card"><h3 style="margin-bottom:8px">Lịch sử thi gần đây · <span lang="zh-Hans">最近成绩</span></h3>' +
+        '<div class="pills">' + hist.map(function (item) {
+          return '<span class="pill ' + (item.score >= 180 ? '' : 'honey') + '">' + esc(item.examId.toUpperCase()) + ': <b>' + item.score + '/300</b>' + (item.date ? ' (' + esc(item.date.slice(5)) + ')' : '') + '</span>';
+        }).join('') + '</div></div>';
+    }
+    h += '<div class="card"><small>Hoàn thành bài thi tự động điểm danh hôm nay (+xu &amp; XP). Đạt ≥ 180/300 HSK 3 mở khóa 3 bản đồ đầu; đạt ≥ 180/300 HSK 4 mở khóa toàn bộ 5 bản đồ!</small></div>';
     $app.innerHTML = h;
     bindThemeBtn();
+    focusHeading();
     document.getElementById('mq').onclick = function () { screen = 'home'; tab = 'home'; render(); };
+    document.getElementById('modeToggle').onclick = function () {
+      mockPractice = !mockPractice;
+      Sfx.tap();
+      renderMockLobby();
+    };
     $app.querySelectorAll('[data-start-mock]').forEach(function (b) {
       b.onclick = function () { startMockExam(b.dataset.startMock); };
     });
+  }
+
+  function playMockAudio(q, rate) {
+    if (Array.isArray(q.turns) && q.turns.length) Sp.speakTurns(q.turns, rate || 0.88);
+    else Sp.speak(q.audio, rate || 0.88);
   }
 
   function startMockExam(examId) {
@@ -269,6 +356,7 @@
     const ex = Mock.EXAMS[examId];
     mockRun = {
       exam: ex,
+      practice: mockPractice,
       i: 0,
       answers: ex.questions.map(function (q) { return q.kind === 'order' ? [] : null; }),
       scriptOpen: {},
@@ -284,7 +372,10 @@
         el.textContent = fmtTime(mockRun.secLeft);
         if (mockRun.secLeft <= 60) el.classList.add('urgent');
       }
-      if (mockRun.secLeft <= 0) { stopMockTimer(); submitMockExam(true); }
+      if (mockRun.secLeft === 300) announce('Còn 5 phút làm bài');
+      else if (mockRun.secLeft === 60) announce('Còn 1 phút làm bài');
+      else if (mockRun.secLeft === 30) announce('Còn 30 giây');
+      if (mockRun.secLeft <= 0) { announce('Hết giờ làm bài'); stopMockTimer(); submitMockExam(true); }
     }, 1000);
     screen = 'mockRun';
     renderMockRun({ autoPlay: true, scrollTop: true });
@@ -300,17 +391,24 @@
     return esc(text).replace(/（\s*）/g, '<span class="cloze-blank">（&nbsp;&nbsp;）</span>');
   }
 
-  function isMockAnswered(idx) {
+  function mockAnswerStatus(idx) {
     const a = mockRun.answers[idx], q = mockRun.exam.questions[idx];
-    return Array.isArray(a) ? a.length === q.shuffled.length : a !== null && a !== undefined;
+    if (Array.isArray(a)) {
+      if (a.length === q.shuffled.length) return 'done';
+      if (a.length > 0) return 'partial';
+      return 'empty';
+    }
+    return (a !== null && a !== undefined) ? 'done' : 'empty';
   }
 
   function countMockUnanswered() {
-    let n = 0;
+    let empty = 0, partial = 0;
     for (let k = 0; k < mockRun.exam.questions.length; k++) {
-      if (!isMockAnswered(k)) n++;
+      const st = mockAnswerStatus(k);
+      if (st === 'empty') empty++;
+      else if (st === 'partial') partial++;
     }
-    return n;
+    return { empty: empty, partial: partial, total: empty + partial };
   }
 
   function goMockQuestion(idx) {
@@ -320,13 +418,15 @@
   }
 
   function renderMockRun(opts) {
+    renderNav(false);
     opts = opts || {};
-    if (opts.scrollTop) { clearFocus(); window.scrollTo(0, 0); }
+    if (opts.scrollTop) window.scrollTo(0, 0);
     const ex = mockRun.exam, q = ex.questions[mockRun.i], ans = mockRun.answers[mockRun.i];
     const total = ex.questions.length;
     const secName = { listen: '听力 · Nghe', read: '阅读 · Đọc', write: '书写 · Viết' };
-    const scriptShown = !!mockRun.scriptOpen[mockRun.i];
-
+    const showPinyin = !!mockRun.practice;
+    const allowScript = !!mockRun.practice || !Sp.hasVoice();
+    const scriptShown = allowScript && !!mockRun.scriptOpen[mockRun.i];
     const secFirst = {
       listen: Math.max(0, ex.questions.findIndex(function (x) { return x.sec === 'listen'; })),
       read: Math.max(0, ex.questions.findIndex(function (x) { return x.sec === 'read'; })),
@@ -334,18 +434,19 @@
     };
     const isDark = theme === 'dark';
 
-    let h = '<div class="row"><button type="button" class="btn ghost icon-btn" id="mQuit" aria-label="Thoát">' + I.x(20) + '</button>' +
-      '<div class="grow"><div class="row between"><b class="lv-title">' + esc(ex.title) + ' (' + (mockRun.i + 1) + '/' + total + ')</b>' +
-      '<div class="row" style="gap:6px"><button type="button" class="btn ghost icon-btn" id="mThemeBtn" aria-label="Đổi chế độ sáng tối" title="Sáng / Đêm · 日夜护眼">' + (isDark ? I.sun(18) : I.moon(18)) + '</button>' +
-      '<span class="timer-pill' + (mockRun.secLeft <= 60 ? ' urgent' : '') + '" id="mockTimer" role="timer">' + fmtTime(mockRun.secLeft) + '</span></div></div>' +
+    let h = '<div class="row"><button type="button" class="btn ghost icon-btn" id="mQuit" aria-label="Thoát bài thi">' + I.x(20) + '</button>' +
+      '<div class="grow"><div class="row between"><h1 class="lv-title" style="font-size:15px"><span lang="zh-Hans">' + esc(ex.title) + '</span> (' + (mockRun.i + 1) + '/' + total + ')</h1>' +
+      '<div class="row" style="gap:6px"><button type="button" class="btn ghost icon-btn" id="mThemeBtn" aria-label="Đổi chế độ sáng tối" aria-pressed="' + (isDark ? 'true' : 'false') + '" title="Sáng / Đêm · 日夜护眼">' + (isDark ? I.sun(18) : I.moon(18)) + '</button>' +
+      '<span class="timer-pill' + (mockRun.secLeft <= 60 ? ' urgent' : '') + '" id="mockTimer" role="timer" aria-live="off" aria-atomic="true">' + fmtTime(mockRun.secLeft) + '</span></div></div>' +
       '<div class="progress"><i style="width:' + ((mockRun.i + 1) / total * 100) + '%"></i></div></div></div>' +
       '<div class="sec-tabs">' +
-      '<button type="button" class="sec-tab ' + (q.sec === 'listen' ? 'on' : '') + '" data-jump-sec="' + secFirst.listen + '">1. 听力 Nghe</button>' +
-      '<button type="button" class="sec-tab ' + (q.sec === 'read' ? 'on' : '') + '" data-jump-sec="' + secFirst.read + '">2. 阅读 Đọc</button>' +
-      '<button type="button" class="sec-tab ' + (q.sec === 'write' ? 'on' : '') + '" data-jump-sec="' + secFirst.write + '">3. 书写 Viết</button></div>' +
+      '<button type="button" class="sec-tab ' + (q.sec === 'listen' ? 'on' : '') + '" aria-pressed="' + (q.sec === 'listen' ? 'true' : 'false') + '" data-jump-sec="' + secFirst.listen + '">1. <span lang="zh-Hans">听力</span> Nghe</button>' +
+      '<button type="button" class="sec-tab ' + (q.sec === 'read' ? 'on' : '') + '" aria-pressed="' + (q.sec === 'read' ? 'true' : 'false') + '" data-jump-sec="' + secFirst.read + '">2. <span lang="zh-Hans">阅读</span> Đọc</button>' +
+      '<button type="button" class="sec-tab ' + (q.sec === 'write' ? 'on' : '') + '" aria-pressed="' + (q.sec === 'write' ? 'true' : 'false') + '" data-jump-sec="' + secFirst.write + '">3. <span lang="zh-Hans">书写</span> Viết</button></div>' +
       '<div class="q-nav" aria-label="Danh sách câu hỏi">';
     for (let k = 0; k < total; k++) {
-      h += '<button type="button" class="q-dot' + (k === mockRun.i ? ' on' : '') + (isMockAnswered(k) ? ' done' : '') + '" data-jump-q="' + k + '" aria-label="Câu ' + (k + 1) + '"' + (k === mockRun.i ? ' aria-current="step"' : '') + '>' + (k + 1) + '</button>';
+      const st = mockAnswerStatus(k);
+      h += '<button type="button" class="q-dot' + (k === mockRun.i ? ' on' : '') + (st === 'done' ? ' done' : st === 'partial' ? ' partial' : '') + '" data-jump-q="' + k + '" aria-label="Câu ' + (k + 1) + (st === 'done' ? ' (đã làm)' : st === 'partial' ? ' (chưa xếp xong)' : '') + '"' + (k === mockRun.i ? ' aria-current="step"' : '') + '>' + (k + 1) + '</button>';
     }
     h += '</div>';
 
@@ -354,39 +455,39 @@
     if (q.sec === 'listen') {
       h += '<button type="button" class="audio-circle" id="msp" aria-label="Nghe đề bài">' + I.volume(32) + '</button>' +
         '<div class="listen-tools">' +
-        '<button type="button" class="btn ghost small" id="mslow">' + I.volume(15) + ' 0.75x 慢速</button>' +
-        '<button type="button" class="btn ghost small" id="mscript">' + I.eye(16) + (scriptShown ? ' Ẩn bản ghi · 隐藏' : ' Xem bản ghi · 原文') + '</button></div>' +
-        '<div id="mscriptBox" class="' + (scriptShown ? '' : 'hidden ') + 'passage-box" style="text-align:left;margin-top:8px">' + esc(q.audio) + '</div>';
+        '<button type="button" class="btn ghost small" id="mslow">' + I.volume(15) + ' 0.75x <span lang="zh-Hans">慢速</span></button>' +
+        (allowScript ? '<button type="button" class="btn ghost small" id="mscript" aria-expanded="' + (scriptShown ? 'true' : 'false') + '" aria-controls="mscriptBox">' + I.eye(16) + (scriptShown ? ' Ẩn lời thoại · 隐藏' : ' Xem lời thoại · 原文') + '</button>' : '') + '</div>' +
+        (allowScript ? '<div id="mscriptBox" class="' + (scriptShown ? '' : 'hidden ') + 'passage-box" lang="zh-Hans" style="text-align:left;margin-top:8px">' + esc(q.audio) + '</div>' : '');
       if (q.kind === 'tf') {
-        h += '<div class="passage-box">' + esc(q.statement) + '<div class="word-py" style="margin-top:4px">' + esc(q.statementPy) + '</div></div>' +
+        h += '<div class="passage-box"><span lang="zh-Hans">' + esc(q.statement) + '</span>' + (showPinyin ? '<div class="word-py" style="margin-top:4px">' + esc(q.statementPy) + '</div>' : '') + '</div>' +
           '<div class="opts">' +
-          '<button type="button" class="opt ' + (ans === true ? 'picked' : '') + '" data-tf="1" aria-pressed="' + (ans === true ? 'true' : 'false') + '">' + I.check(18) + ' Đúng · 对</button>' +
-          '<button type="button" class="opt ' + (ans === false ? 'picked' : '') + '" data-tf="0" aria-pressed="' + (ans === false ? 'true' : 'false') + '">' + I.x(18) + ' Sai · 错</button></div>';
+          '<button type="button" class="opt ' + (ans === true ? 'picked' : '') + '" data-tf="1" aria-pressed="' + (ans === true ? 'true' : 'false') + '">' + I.check(18) + ' Đúng · <span lang="zh-Hans">对</span></button>' +
+          '<button type="button" class="opt ' + (ans === false ? 'picked' : '') + '" data-tf="0" aria-pressed="' + (ans === false ? 'true' : 'false') + '">' + I.x(18) + ' Sai · <span lang="zh-Hans">错</span></button></div>';
       } else {
-        h += '<h3 style="margin:8px 0 4px">' + esc(q.q) + '</h3><div class="word-py" style="margin-bottom:8px">' + esc(q.qPy) + '</div>' +
+        h += '<h2 style="margin:8px 0 4px;font-size:18px" lang="zh-Hans">' + esc(q.q) + '</h2>' + (showPinyin ? '<div class="word-py" style="margin-bottom:8px">' + esc(q.qPy) + '</div>' : '') +
           '<div class="opts single">' + q.opts.map(function (o, i) {
-            return '<button type="button" class="opt zh ' + (ans === i ? 'picked' : '') + '" data-mo="' + i + '" aria-pressed="' + (ans === i ? 'true' : 'false') + '"><span class="opt-key">' + LETTERS[i] + '</span><span class="grow">' + esc(o) + '</span></button>';
+            return '<button type="button" class="opt zh ' + (ans === i ? 'picked' : '') + '" data-mo="' + i + '" aria-pressed="' + (ans === i ? 'true' : 'false') + '"><span class="opt-key">' + LETTERS[i] + '</span><span class="grow" lang="zh-Hans">' + esc(o) + '</span></button>';
           }).join('') + '</div>';
       }
     } else if (q.sec === 'read') {
-      if (q.passage) h += '<div class="passage-box">' + esc(q.passage) + '</div>';
-      h += '<h3 style="margin:10px 0 4px;font-size:18px;line-height:1.45">' + fmtCloze(q.q) + '</h3><div class="word-py" style="margin-bottom:10px">' + esc(q.qPy) + '</div>' +
+      if (q.passage) h += '<div class="passage-box" lang="zh-Hans">' + esc(q.passage) + '</div>';
+      h += '<h2 style="margin:10px 0 4px;font-size:18px;line-height:1.45" lang="zh-Hans">' + fmtCloze(q.q) + '</h2>' + (showPinyin ? '<div class="word-py" style="margin-bottom:10px">' + esc(q.qPy) + '</div>' : '') +
         '<div class="opts single">' + q.opts.map(function (o, i) {
-          return '<button type="button" class="opt zh ' + (ans === i ? 'picked' : '') + '" data-mo="' + i + '" aria-pressed="' + (ans === i ? 'true' : 'false') + '"><span class="opt-key">' + LETTERS[i] + '</span><span class="grow">' + esc(o) + '</span></button>';
+          return '<button type="button" class="opt zh ' + (ans === i ? 'picked' : '') + '" data-mo="' + i + '" aria-pressed="' + (ans === i ? 'true' : 'false') + '"><span class="opt-key">' + LETTERS[i] + '</span><span class="grow" lang="zh-Hans">' + esc(o) + '</span></button>';
         }).join('') + '</div>';
     } else if (q.sec === 'write') {
-      h += '<div class="row between" style="margin:10px 0 4px"><h3>连词成句 · Sắp xếp thành câu hoàn chỉnh</h3><span class="pill" style="font-size:12px">' + ans.length + '/' + q.shuffled.length + ' từ</span></div>' +
+      h += '<div class="row between" style="margin:10px 0 4px;flex-wrap:wrap;gap:6px"><h2 style="font-size:16.5px"><span lang="zh-Hans">连词成句</span> · Sắp xếp thành câu hoàn chỉnh</h2><span class="pill" style="font-size:12px">' + ans.length + '/' + q.shuffled.length + ' từ</span></div>' +
         '<small>Chạm vào từng từ theo thứ tự đúng (chạm lại để bỏ) · 句末标点已自动补齐</small>' +
         '<div class="order-slot" id="orderSlot">' +
         (ans.length ? ans.map(function (wIdx, pos) {
-          return '<button type="button" class="word-chip picked" data-unpick="' + pos + '">' + esc(q.shuffled[wIdx]) + '</button>';
+          return '<button type="button" class="word-chip picked" lang="zh-Hans" data-unpick="' + pos + '">' + esc(q.shuffled[wIdx]) + '</button>';
         }).join('') + '<span class="end-punc" aria-hidden="true">' + esc(q.endPunc || '。') + '</span>'
           : '<span class="muted">Chạm các từ bên dưới… · 点击下方词语组句</span>') +
         '</div>' +
         '<div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">' +
         q.shuffled.map(function (w, idx) {
           const used = ans.indexOf(idx) >= 0;
-          return '<button type="button" class="word-chip ' + (used ? 'used' : '') + '" data-pick="' + idx + '"' + (used ? ' disabled' : '') + '>' + esc(w) + '</button>';
+          return '<button type="button" class="word-chip ' + (used ? 'used' : '') + '" lang="zh-Hans" data-pick="' + idx + '"' + (used ? ' disabled' : '') + '>' + esc(w) + '</button>';
         }).join('') + '</div>' +
         (ans.length ? '<button type="button" class="btn ghost small" id="mClear">' + I.refresh(15) + ' Xếp lại · 重排</button>' : '');
     }
@@ -399,12 +500,19 @@
 
     $app.innerHTML = h;
 
+    if (opts.restoreFocus) {
+      const fEl = $app.querySelector(opts.restoreFocus);
+      if (fEl && !fEl.disabled) try { fEl.focus({ preventScroll: true }); } catch (e) {}
+    } else if (opts.scrollTop) {
+      focusHeading();
+    }
+
     const mtb = document.getElementById('mThemeBtn');
     if (mtb) mtb.onclick = function () {
       applyTheme(theme === 'dark' ? 'light' : 'dark');
       Sfx.tap();
       toast(theme === 'dark' ? 'Chế độ Đêm dịu mắt · 夜间护眼模式' : 'Chế độ Sáng · 日间模式');
-      renderMockRun({ autoPlay: false, scrollTop: false });
+      renderMockRun({ autoPlay: false, scrollTop: false, restoreFocus: '#mThemeBtn' });
     };
 
     document.getElementById('mQuit').onclick = function () {
@@ -424,21 +532,30 @@
     });
 
     if (q.sec === 'listen') {
-      document.getElementById('msp').onclick = function () { Sp.speak(q.audio, 0.88); };
-      document.getElementById('mslow').onclick = function () { Sp.speak(q.audio, 0.72); };
-      if (opts.autoPlay) addTimer(function () { Sp.speak(q.audio, 0.88); }, 250);
+      document.getElementById('msp').onclick = function () { playMockAudio(q, 0.88); };
+      document.getElementById('mslow').onclick = function () { playMockAudio(q, 0.72); };
+      if (opts.autoPlay) playMockAudio(q, 0.88);
       const msb = document.getElementById('mscript');
-      msb.onclick = function () {
+      if (msb) msb.onclick = function () {
         const shown = !document.getElementById('mscriptBox').classList.toggle('hidden');
         mockRun.scriptOpen[mockRun.i] = shown;
-        msb.innerHTML = I.eye(16) + (shown ? ' Ẩn bản ghi · 隐藏' : ' Xem bản ghi · 原文');
+        msb.setAttribute('aria-expanded', shown ? 'true' : 'false');
+        msb.innerHTML = I.eye(16) + (shown ? ' Ẩn lời thoại · 隐藏' : ' Xem lời thoại · 原文');
       };
       $app.querySelectorAll('[data-tf]').forEach(function (b) {
-        b.onclick = function () { Sfx.tap(); mockRun.answers[mockRun.i] = b.dataset.tf === '1'; renderMockRun({ autoPlay: false, scrollTop: false }); };
+        b.onclick = function () {
+          Sfx.tap();
+          mockRun.answers[mockRun.i] = b.dataset.tf === '1';
+          renderMockRun({ autoPlay: false, scrollTop: false, restoreFocus: '[data-tf="' + b.dataset.tf + '"]' });
+        };
       });
     }
     $app.querySelectorAll('[data-mo]').forEach(function (b) {
-      b.onclick = function () { Sfx.tap(); mockRun.answers[mockRun.i] = +b.dataset.mo; renderMockRun({ autoPlay: false, scrollTop: false }); };
+      b.onclick = function () {
+        Sfx.tap();
+        mockRun.answers[mockRun.i] = +b.dataset.mo;
+        renderMockRun({ autoPlay: false, scrollTop: false, restoreFocus: '[data-mo="' + b.dataset.mo + '"]' });
+      };
     });
     if (q.sec === 'write') {
       $app.querySelectorAll('[data-pick]').forEach(function (b) {
@@ -446,23 +563,30 @@
           Sfx.tap();
           const idx = +b.dataset.pick;
           if (mockRun.answers[mockRun.i].indexOf(idx) < 0) mockRun.answers[mockRun.i].push(idx);
-          renderMockRun({ autoPlay: false, scrollTop: false });
+          renderMockRun({ autoPlay: false, scrollTop: false, restoreFocus: '[data-pick]:not(:disabled)' });
         };
       });
       $app.querySelectorAll('[data-unpick]').forEach(function (b) {
-        b.onclick = function () { Sfx.tap(); mockRun.answers[mockRun.i].splice(+b.dataset.unpick, 1); renderMockRun({ autoPlay: false, scrollTop: false }); };
+        b.onclick = function () {
+          Sfx.tap();
+          mockRun.answers[mockRun.i].splice(+b.dataset.unpick, 1);
+          renderMockRun({ autoPlay: false, scrollTop: false, restoreFocus: '[data-pick]:not(:disabled)' });
+        };
       });
       const clr = document.getElementById('mClear');
-      if (clr) clr.onclick = function () { Sfx.tap(); mockRun.answers[mockRun.i] = []; renderMockRun({ autoPlay: false, scrollTop: false }); };
+      if (clr) clr.onclick = function () { Sfx.tap(); mockRun.answers[mockRun.i] = []; renderMockRun({ autoPlay: false, scrollTop: false, restoreFocus: '[data-pick]:not(:disabled)' }); };
     }
     const prev = document.getElementById('mPrev');
     if (prev) prev.onclick = function () { goMockQuestion(mockRun.i - 1); };
     document.getElementById('mNext').onclick = function () {
       if (!isLast) { goMockQuestion(mockRun.i + 1); return; }
       const missed = countMockUnanswered();
-      if (missed > 0) {
+      if (missed.total > 0) {
         mockPaused = true;
-        modal('Xác nhận nộp bài · 确认交卷', '<p>Bạn còn <b>' + missed + ' câu</b> chưa trả lời.<br><small>还有 ' + missed + ' 题未作答，确定现在交卷吗？</small></p>', [
+        const msg = (missed.empty ? '<b>' + missed.empty + ' câu</b> chưa trả lời' : '') +
+          (missed.empty && missed.partial ? ' và ' : '') +
+          (missed.partial ? '<b>' + missed.partial + ' câu viết</b> chưa xếp đủ từ' : '');
+        modal('Xác nhận nộp bài · 确认交卷', '<p>Bạn còn ' + msg + '.<br><small>还有未完成题目，确定现在交卷吗？</small></p>', [
           { text: 'Làm tiếp · 继续', cls: 'ghost', fn: function () { mockPaused = false; } },
           { text: 'Nộp bài · 交卷', fn: function () { submitMockExam(false); } }
         ], function () { mockPaused = false; });
@@ -484,18 +608,26 @@
     mockRun.result = res;
     mockRun.timeout = !!timeout;
     Mock.saveBest(ex.id, res.total);
+    Mock.pushHistory(ex.id, res.total, today());
+    const reward = C.recordMockCheckin(S, res.total, today());
+    mockRun.reward = reward;
     let unlockMsg = '';
     if (res.passed) {
       Sfx.win();
       if (ex.id === 'hsk4') { C.applyPlacement(S, 5); unlockMsg = 'Đạt HSK 4! Đã mở khóa toàn bộ 5 bản đồ phiêu lưu!'; }
       else { C.applyPlacement(S, 4); unlockMsg = 'Đạt HSK 3! Đã mở khóa 3 bản đồ đầu tiên!'; }
-      save();
     } else {
       Sfx.fail();
     }
+    save();
     mockRun.unlockMsg = unlockMsg;
     screen = 'mockResult';
     renderMockResult();
+    if (reward && reward.checkin && reward.checkin.rewards.length) {
+      reward.checkin.rewards.forEach(function (r) {
+        addTimer(function () { enqueuePopup(function () { popupReward(r); }); }, 360);
+      });
+    }
   }
 
   function formatUserAnswer(q, u) {
@@ -514,25 +646,28 @@
   }
 
   function renderMockResult() {
+    renderNav(false);
     window.scrollTo(0, 0);
-    const ex = mockRun.exam, res = mockRun.result, timeout = !!mockRun.timeout, unlockMsg = mockRun.unlockMsg || '';
+    const ex = mockRun.exam, res = mockRun.result, timeout = !!mockRun.timeout, unlockMsg = mockRun.unlockMsg || '', rw = mockRun.reward;
     let h = '<div class="section-head mock-lobby-head"><button type="button" class="btn ghost small" id="mLobbyBack">' + I.x(16) + ' Chọn đề khác · 换题</button>' + themeBtnHtml() + '</div>' +
       '<div class="card hero" style="text-align:center;padding:24px 18px">' +
       (res.passed ? '<div style="margin-bottom:8px">' + avatar(116, 'celebrate') + '</div>' : '') +
-      '<span class="badge-tag">' + esc(ex.title) + ' · ' + (res.passed ? 'ĐẠT · 合格' : 'CHƯA ĐẠT · 未合格') + '</span>' +
+      '<span class="badge-tag"><span lang="zh-Hans">' + esc(ex.title) + '</span> · ' + (res.passed ? 'ĐẠT · 合格' : 'CHƯA ĐẠT · 未合格') + '</span>' +
       (timeout ? '<p class="muted" style="margin-top:6px">Hết giờ làm bài · 时间到自动交卷</p>' : '') +
-      '<div class="score-big">' + res.total + '<span style="font-size:20px;color:var(--ink-muted)">/300</span></div>' +
+      '<h1 class="score-big">' + res.total + '<span style="font-size:20px;color:var(--ink-muted)">/300</span></h1>' +
       '<small>Điểm đạt chuẩn HSK: ≥ 180 / 300</small>' +
       '<div class="score-grid">' +
-      '<div class="score-cell"><small>听力 Nghe</small><b>' + res.listen + '</b><small>/100</small></div>' +
-      '<div class="score-cell"><small>阅读 Đọc</small><b>' + res.read + '</b><small>/100</small></div>' +
-      '<div class="score-cell"><small>书写 Viết</small><b>' + res.write + '</b><small>/100</small></div></div>' +
+      '<div class="score-cell"><small><span lang="zh-Hans">听力</span><br>Nghe</small><b>' + res.listen + '</b><small>/100</small></div>' +
+      '<div class="score-cell"><small><span lang="zh-Hans">阅读</span><br>Đọc</small><b>' + res.read + '</b><small>/100</small></div>' +
+      '<div class="score-cell"><small><span lang="zh-Hans">书写</span><br>Viết</small><b>' + res.write + '</b><small>/100</small></div></div>' +
+      (rw ? '<div class="pills" style="justify-content:center;margin-bottom:6px"><span class="pill honey">' + I.coin(15) + ' +' + rw.coins + '</span><span class="pill">' + I.sparkle(14) + ' +' + rw.xp + ' XP</span>' +
+        (rw.checkin && rw.checkin.isNew ? '<span class="pill">' + I.check(14) + ' Điểm danh ' + rw.checkin.streak + ' ngày</span>' : '') + '</div>' : '') +
       (unlockMsg ? '<p style="font-weight:800;color:var(--mint);margin-top:6px">' + esc(unlockMsg) + '</p>' : '<p class="muted" style="margin-top:6px">Xem lại lời giải bên dưới rồi thi lại nhé!</p>') +
       '<div class="row mock-actions" style="margin-top:12px">' +
       '<button type="button" class="btn ghost grow" id="mRetry">' + I.refresh(16) + ' Thi lại · 重考</button>' +
       '<button type="button" class="btn grow" id="mMap">' + I.map(16) + ' Bản đồ · 地图</button></div></div>';
 
-    h += '<div class="card"><h3>Đáp án &amp; giải thích chi tiết · 答案解析</h3>';
+    h += '<div class="card"><h2>Đáp án &amp; giải thích chi tiết · <span lang="zh-Hans">答案解析</span></h2>';
     res.details.forEach(function (d) {
       const q = d.q;
       const ansText = q.kind === 'tf' ? (q.answer ? 'Đúng (对)' : 'Sai (错)') :
@@ -540,73 +675,140 @@
       const userText = formatUserAnswer(q, d.user);
       const pyText = q.statementPy || q.qPy || q.py || '';
       const promptHtml = q.kind === 'order'
-        ? '<div class="key-prompt">连词成句: ' + esc(q.shuffled.join(' / ')) + '</div>'
-        : '<div class="key-prompt">' + fmtCloze(q.q || q.statement) + '</div>';
+        ? '<div class="key-prompt" lang="zh-Hans">连词成句: ' + esc(q.shuffled.join(' / ')) + '</div>'
+        : '<div class="key-prompt" lang="zh-Hans">' + fmtCloze(q.q || q.statement) + '</div>';
 
       h += '<div class="key-item ' + (d.good ? 'ok' : 'bad') + '">' +
-        '<div class="row between"><b>Câu ' + (d.idx + 1) + ' (' + (q.sec === 'listen' ? '听力' : q.sec === 'read' ? '阅读' : '书写') + ')</b>' +
+        '<div class="row between"><b>Câu ' + (d.idx + 1) + ' (<span lang="zh-Hans">' + (q.sec === 'listen' ? '听力' : q.sec === 'read' ? '阅读' : '书写') + '</span>)</b>' +
         '<span class="key-status">' + (d.good ? I.check(14) + ' Đúng' : I.x(14) + ' Sai') + '</span></div>' +
+        (q.audio ? '<div class="key-line"><small><b>Lời thoại · 原文:</b> <span lang="zh-Hans">' + esc(q.audio) + '</span></small></div>' : '') +
         promptHtml +
         (pyText ? '<div class="key-py">' + esc(pyText) + '</div>' : '') +
-        '<div class="key-line"><small><b>Bạn chọn · 你的作答:</b> ' + esc(userText) + '</small></div>' +
-        '<div class="key-line"><small><b>Đáp án · 正确答案:</b> ' + esc(ansText) + '</small></div>' +
+        '<div class="key-line"><small><b>Bạn chọn · 你的作答:</b> <span lang="zh-Hans">' + esc(userText) + '</span></small></div>' +
+        '<div class="key-line"><small><b>Đáp án · 正确答案:</b> <span lang="zh-Hans">' + esc(ansText) + '</span></small></div>' +
         '<div class="key-line"><small>' + esc(q.exp) + '</small></div></div>';
     });
     h += '</div>';
 
     $app.innerHTML = h;
     bindThemeBtn();
+    focusHeading();
     if (Chibi) Chibi.mountAll($app);
     document.getElementById('mLobbyBack').onclick = function () { openMockLobby(); };
     document.getElementById('mRetry').onclick = function () { startMockExam(ex.id); };
     document.getElementById('mMap').onclick = function () { screen = 'map'; tab = 'map'; render(); };
   }
 
+  // ---------- Sổ ôn tập (错题本 & 50 高频词总览) ----------
+  function renderReview() {
+    renderNav(false);
+    const allVocab = [];
+    DATA.maps.forEach(function (m) {
+      m.levels.forEach(function (l) {
+        if (l.type === 'vocab') l.words.forEach(function (w) { allVocab.push(Object.assign({ mapVi: m.vi }, w)); });
+      });
+    });
+    const mistakes = Array.isArray(S.mistakes) ? S.mistakes : [];
+
+    let h = '<div class="section-head"><div class="row grow" style="gap:10px">' +
+      '<button type="button" class="btn ghost icon-btn" id="revBack" aria-label="Quay lại">' + I.x(20) + '</button>' +
+      '<div class="grow"><h1 class="page-h1">Sổ ôn tập · <span lang="zh-Hans">复习本</span></h1><small>Ôn lại câu sai &amp; 50 từ vựng HSK 3–4</small></div></div></div>' +
+      '<div class="sec-tabs" style="grid-template-columns:1fr 1fr">' +
+      '<button type="button" class="sec-tab ' + (reviewTab === 'mistakes' ? 'on' : '') + '" aria-pressed="' + (reviewTab === 'mistakes' ? 'true' : 'false') + '" data-rtab="mistakes">Câu hay sai (' + mistakes.length + ')</button>' +
+      '<button type="button" class="sec-tab ' + (reviewTab === 'vocab' ? 'on' : '') + '" aria-pressed="' + (reviewTab === 'vocab' ? 'true' : 'false') + '" data-rtab="vocab">50 từ cốt lõi · 词表</button></div>';
+
+    if (reviewTab === 'mistakes') {
+      if (!mistakes.length) {
+        h += '<div class="card" style="text-align:center;padding:24px"><p>Chưa có câu sai nào được lưu!</p><small>Khi làm sai trong các màn chơi, câu đó sẽ tự động lưu vào đây để bạn nghe ôn lại.</small></div>';
+      } else {
+        h += '<div class="card"><div class="row between" style="margin-bottom:8px"><h2>Câu cần ôn lại · <span lang="zh-Hans">错题本</span></h2>' +
+          '<button type="button" class="btn ghost small" id="clearMistakes">' + I.trash(14) + ' Xóa hết</button></div>' +
+          mistakes.map(function (m, i) {
+            return '<button type="button" class="word-row" data-say-m="' + i + '">' +
+              '<div class="grow"><div class="word-zh" lang="zh-Hans">' + esc(m.zh) + '</div>' +
+              (m.py ? '<div class="word-py">' + esc(m.py) + '</div>' : '') +
+              (m.vi ? '<div class="word-vi">' + esc(m.vi) + '</div>' : '') + '</div>' +
+              '<span style="color:var(--primary)">' + I.volume(20) + '</span></button>';
+          }).join('') + '</div>';
+      }
+    } else {
+      h += '<div class="card"><h2>50 từ vựng trọng tâm HSK 3–4</h2><small>Chạm vào từng từ để nghe phát âm chuẩn</small>' +
+        allVocab.map(function (w, i) {
+          return '<button type="button" class="word-row" data-say-v="' + i + '">' +
+            '<div class="grow"><div class="word-zh" lang="zh-Hans">' + esc(w.zh) + ' <small style="font-weight:700;color:var(--primary)">' + esc(w.py) + '</small></div>' +
+            '<div class="word-vi">' + esc(w.vi) + ' · ' + esc(w.mapVi) + '</div></div>' +
+            '<span style="color:var(--primary)">' + I.volume(20) + '</span></button>';
+        }).join('') + '</div>';
+    }
+    $app.innerHTML = h;
+    focusHeading();
+    document.getElementById('revBack').onclick = function () { Sp.stop(); screen = 'home'; tab = 'home'; render(); };
+    $app.querySelectorAll('[data-rtab]').forEach(function (b) {
+      b.onclick = function () { reviewTab = b.dataset.rtab; Sfx.tap(); renderReview(); };
+    });
+    const cm = document.getElementById('clearMistakes');
+    if (cm) cm.onclick = function () { S.mistakes = []; save(); Sfx.tap(); toast('Đã dọn sạch sổ câu sai'); renderReview(); };
+    $app.querySelectorAll('[data-say-m]').forEach(function (b) {
+      b.onclick = function () { Sp.speak(mistakes[+b.dataset.sayM].zh, 0.85); };
+    });
+    $app.querySelectorAll('[data-say-v]').forEach(function (b) {
+      b.onclick = function () { Sp.speak(allVocab[+b.dataset.sayV].zh, 0.82); };
+    });
+  }
+
   // ---------- Trang chủ ----------
   function renderHome() {
+    renderNav(true);
     const st = C.currentStreak(S, today());
     const nextM = C.MILESTONES.find(function (m) { return m > st; });
     const done = S.last === today();
     let warn = '';
-    if (!Sp.hasSTT) warn += '<div class="warn">' + I.info(18) + '<span>Trình duyệt chưa hỗ trợ chấm điểm giọng nói. Hãy dùng <b>Chrome/Edge</b>, hoặc bấm “Không có micro — Tôi đã tự đọc”.</span></div>';
+    if (!storageOk) warn += '<div class="warn">' + I.info(18) + '<span>Trình duyệt đang ở chế độ riêng tư — tiến độ sẽ không lưu sau khi đóng tab. Hãy dùng nút Sao lưu trong mục Nhân vật.</span></div>';
+    if (!Sp.hasSTT) warn += '<div class="warn">' + I.info(18) + '<span>Trình duyệt chưa hỗ trợ chấm điểm giọng nói. Hãy dùng <b>Chrome/Edge</b>, hoặc bấm “Không có micro — Tự đọc”.</span></div>';
     if (Sp.hasTTS && !Sp.hasVoice()) warn += '<div class="warn">' + I.info(18) + '<span>Máy chưa có giọng đọc tiếng Trung (Mandarin). Khi nghe sẽ có nút hiện chữ Hán để bạn vẫn chơi được.</span></div>';
 
-    $app.innerHTML = '<div class="section-head"><span class="badge-tag">Hán Ngữ · 汉语</span>' + themeBtnHtml() + '</div>' +
-      '<div class="card hero row">' + avatar(86) +
+    const mistakeCount = Array.isArray(S.mistakes) ? S.mistakes.length : 0;
+    $app.innerHTML = '<div class="section-head"><span class="badge-tag">Hán Ngữ · <span lang="zh-Hans">汉语</span></span>' + themeBtnHtml() + '</div>' +
+      '<div class="card hero row">' + avatar(86, 'home') +
       '<div class="grow">' + titleBadgeHtml() +
-      '<h2 style="margin-top:6px">' + esc(S.name) + '</h2>' +
+      '<h1 class="page-h1" style="margin-top:6px">' + esc(S.name) + '</h1>' +
       '<div class="pills"><span class="pill honey">' + I.coin(17) + ' ' + S.coins + '</span>' +
       '<span class="pill">' + I.sparkle(16) + ' ' + S.xp + ' XP</span></div></div></div>' +
 
-      '<div class="card"><div class="row between"><div class="section-title" style="color:var(--primary)">' + I.flame(22) + '<h3 style="white-space:nowrap">Chuỗi: ' + st + ' ngày</h3></div>' +
+      '<div class="card"><div class="row between" style="flex-wrap:wrap;gap:6px"><div class="section-title" style="color:var(--primary)">' + I.flame(22) + '<h2 style="font-size:16.5px;white-space:nowrap">Chuỗi: ' + st + ' ngày</h2></div>' +
       '<span class="pill ' + (done ? '' : 'honey') + '">' + (done ? I.check(15) + ' Đã xong' : 'Chưa điểm danh') + '</span></div>' +
-      '<p class="muted" style="margin-top:6px">' + (done ? 'Hôm nay bạn đã giữ chuỗi thành công!' : 'Hoàn thành 1 màn đạt ≥ 60% để điểm danh hôm nay.') + '</p>' +
+      '<p class="muted" style="margin-top:6px">' + (done ? 'Hôm nay bạn đã giữ chuỗi thành công!' : 'Hoàn thành 1 màn đạt ≥ 60% hoặc thi thử HSK để điểm danh hôm nay.') + '</p>' +
       (nextM ? '<div class="bar" style="margin:12px 0 6px"><i style="width:' + Math.min(100, st / nextM * 100) + '%"></i></div><small>Mốc tiếp theo: <b>' + C.LABELS[nextM] + '</b></small>' : '<p style="margin-top:8px;font-weight:800;color:var(--mint)">Bạn đã chinh phục mọi mốc điểm danh!</p>') +
       '<div class="pills"><span class="pill">Ngày học: ' + S.days.length + '</span><span class="pill">Kỷ lục: ' + S.best + '</span><span class="pill">' + I.ticket(15) + ' Thẻ bù: ' + S.passes + '</span></div></div>' +
 
       warn +
-      '<button type="button" class="btn" data-go="map">' + I.map(19) + ' Tiếp tục phiêu lưu · 继续冒险</button>' +
-      '<button type="button" class="btn ghost" id="homeTest">' + I.target(19) + ' Thi thử HSK 3–4 · HSK 3–4 模拟考</button>' + nav();
-    bindNav();
+      '<button type="button" class="btn" data-go="map">' + I.map(19) + ' Tiếp tục phiêu lưu · <span lang="zh-Hans">继续冒险</span></button>' +
+      '<div class="row" style="gap:8px;margin-top:8px">' +
+      '<button type="button" class="btn ghost grow" style="margin:0" id="homeTest">' + I.target(18) + ' Thi thử HSK 3–4</button>' +
+      '<button type="button" class="btn ghost grow" style="margin:0" id="homeReview">' + I.book(18) + ' Sổ ôn tập' + (mistakeCount ? ' (' + mistakeCount + ')' : '') + '</button></div>';
+    bindNavLinks();
     bindThemeBtn();
+    focusHeading();
     if (Chibi) Chibi.mountAll($app);
     document.getElementById('homeTest').onclick = openMockLobby;
+    document.getElementById('homeReview').onclick = function () { Sp.stop(); screen = 'review'; render(); };
   }
 
   // ---------- Bản đồ ----------
   function renderMap() {
+    renderNav(true);
     const totalLevels = DATA.maps.reduce(function (sum, m) { return sum + m.levels.length; }, 0);
-    let h = '<div class="section-head"><div class="section-title">' + I.map(22) + '<h2>Bản đồ HSK 3–4 · 地图</h2></div><span class="badge-tag">' + totalLevels + ' màn</span></div>';
+    let h = '<div class="section-head"><div class="section-title">' + I.map(22) + '<h1 class="page-h1">Bản đồ HSK 3–4 · <span class="nowrap" lang="zh-Hans">地图</span></h1></div><span class="badge-tag">' + totalLevels + ' màn</span></div>';
     DATA.maps.forEach(function (m, mi) {
       const open = C.mapUnlocked(S, DATA, mi);
       const cleared = m.levels.filter(function (l) { return (S.stars[l.id] || 0) >= 1; }).length;
       const prevMap = mi > 0 ? DATA.maps[mi - 1] : null;
       h += '<div class="card map-card' + (open ? '' : ' is-locked') + '" data-map-theme="' + (m.theme || 'noodle') + '">' +
         '<div class="map-banner">' + Ic.mapArt(mi, !open) +
-        '<div class="grow"><div class="row between"><span class="map-tag">Chặng ' + (mi + 1) + ' · ' + esc(m.tag || 'HSK 3–4') + '</span>' +
+        '<div class="grow"><div class="row between" style="flex-wrap:wrap;gap:4px"><span class="map-tag">Chặng ' + (mi + 1) + ' · ' + esc(m.tag || 'HSK 3–4') + '</span>' +
         (open ? '<span class="pill" style="padding:2px 9px;font-size:12px">' + cleared + '/' + m.levels.length + '</span>' : '<span class="pill" style="padding:2px 8px;font-size:11.5px">' + I.lock(12) + ' Khóa</span>') + '</div>' +
-        '<h3 style="margin-top:2px">' + esc(m.zh) + ' · ' + esc(m.vi) + '</h3>' +
-        (open ? '<div class="bar" style="height:6px;margin-top:6px"><i style="width:' + (cleared / m.levels.length * 100) + '%"></i></div>' : '<small>Hoàn thành ' + esc(prevMap.zh) + ' (' + esc(prevMap.vi) + ') để mở khóa</small>') + '</div></div>';
+        '<h2 style="margin-top:3px;font-size:16.5px"><span lang="zh-Hans">' + esc(m.zh) + '</span> · ' + esc(m.vi) + '</h2>' +
+        (open ? '<div class="bar" style="height:6px;margin-top:6px"><i style="width:' + (cleared / m.levels.length * 100) + '%"></i></div>' : '<small>Hoàn thành <span lang="zh-Hans">' + esc(prevMap.zh) + '</span> (' + esc(prevMap.vi) + ') để mở khóa</small>') + '</div></div>';
       if (open) {
         h += '<div class="map-body"><div class="lv-list">';
         let seq = 0;
@@ -614,17 +816,17 @@
           const ok = C.levelUnlocked(S, DATA, mi, li), s = S.stars[l.id] || 0, boss = l.type === 'dialogue', vocab = l.type === 'vocab';
           if (!boss && !vocab) seq++;
           const numBadge = boss ? I.chat(16) : vocab ? I.book(16) : seq;
-          h += '<button type="button" class="lv ' + (boss ? 'boss ' : '') + (vocab ? 'vocab ' : '') + (ok ? '' : 'locked') + '" data-lv="' + mi + ',' + li + '">' +
+          h += '<button type="button" class="lv ' + (boss ? 'boss ' : '') + (vocab ? 'vocab ' : '') + (ok ? '' : 'locked') + '"' + (ok ? '' : ' aria-disabled="true"') + ' data-lv="' + mi + ',' + li + '">' +
             '<span class="lv-num">' + numBadge + '</span>' +
-            '<div class="grow"><div style="font-weight:800;font-size:15.5px">' + esc(l.zh) + '</div><small>' + esc(l.vi) + '</small></div>' +
-            (ok ? Ic.starsSvg(s, 17) : '<span class="muted">' + I.lock(18) + '</span>') + '</button>';
+            '<div class="grow"><div style="font-weight:800;font-size:15.5px" lang="zh-Hans">' + esc(l.zh) + '</div><small>' + esc(l.vi) + (vocab ? ' · Khởi động' : '') + '</small></div>' +
+            (ok ? Ic.starsSvg(s, 17) : '<span class="muted" aria-label="Đã khóa">' + I.lock(18) + '</span>') + '</button>';
         });
         h += '</div></div>';
       }
       h += '</div>';
     });
-    $app.innerHTML = h + nav();
-    bindNav();
+    $app.innerHTML = h;
+    focusHeading();
     $app.querySelectorAll('[data-lv]').forEach(function (e) {
       e.onclick = function () {
         const p = e.dataset.lv.split(',').map(Number);
@@ -634,54 +836,154 @@
     });
   }
 
-  // ---------- Nhân vật ----------
+  // ---------- Nhân vật, Cửa hàng xu & Cài đặt ----------
   function renderChar() {
+    renderNav(true);
     const slotName = { char: 'Nhân vật · 角色', hat: 'Mũ · 帽子', top: 'Trang phục · 服装', title: 'Danh hiệu · 称号' };
     const isNhu = S.char === 'char_nhu';
-    let h = '<div class="section-head"><div class="section-title">' + I.user(22) + '<h2>Nhân vật · 角色</h2></div>' + themeBtnHtml() + '</div>' +
+    const fxIds = Object.keys(C.ITEMS).filter(function (id) { return C.ITEMS[id].type === 'fx'; });
+
+    let h = '<div class="section-head"><div class="section-title">' + I.user(22) + '<h1 class="page-h1">Nhân vật · <span class="nowrap" lang="zh-Hans">角色</span></h1></div>' + themeBtnHtml() + '</div>' +
       '<div class="card hero" style="text-align:center;padding:22px">' + avatar(124, 'showcase') +
-      (isNhu ? '<div style="margin-top:4px"><span class="badge-tag">' + I.sparkle(13) + ' Chạm để thả tim · 点击角色比心</span></div>' : '') +
+      (isNhu ? '<div style="margin-top:4px"><span class="badge-tag">' + I.sparkle(13) + ' Chạm để thả tim · <span lang="zh-Hans">点击角色比心</span></span></div>' : '') +
       '<h2 style="margin-top:8px">' + esc(S.name) + '</h2>' +
       '<div style="margin-top:8px">' + titleBadgeHtml() + '</div></div>';
 
+    // 金币小店 — 小如专属特效皮肤（让金币有实用消耗出口！）
+    h += '<div class="card"><div class="row between"><h2>Cửa hàng xu · <span lang="zh-Hans">小如特效小店</span></h2><span class="pill honey">' + I.coin(15) + ' ' + S.coins + '</span></div>' +
+      '<small>Đổi hiệu ứng thả tim cho Bé Như bằng xu · 用金币解锁小如专属比心粒子皮肤</small>' +
+      '<div class="items-grid">' +
+      '<button type="button" class="item-btn ' + (S.nhuFx === 'default' ? 'on' : '') + '" aria-pressed="' + (S.nhuFx === 'default' ? 'true' : 'false') + '" data-fx-use="default">' + I.sparkle(26) + '<span>Mặc định</span><small>默认粉金</small></button>' +
+      fxIds.map(function (id) {
+        const it = C.ITEMS[id], own = S.owned.indexOf(id) >= 0, active = S.nhuFx === it.skin;
+        return '<button type="button" class="item-btn ' + (active ? 'on ' : '') + (own ? '' : 'shop-lock') + '" aria-pressed="' + (active ? 'true' : 'false') + '" ' +
+          (own ? 'data-fx-use="' + it.skin + '"' : 'data-fx-buy="' + id + '"') + '>' +
+          Ic.itemArt(id, 42) + '<span lang="zh-Hans">' + esc(it.zh) + '</span><small>' + (own ? esc(it.vi) : it.price + ' xu') + '</small></button>';
+      }).join('') + '</div></div>';
+
     ['char', 'hat', 'top', 'title'].forEach(function (type) {
       const ids = Object.keys(C.ITEMS).filter(function (id) { return C.ITEMS[id].type === type; });
-      const dimForNhu = isNhu && (type === 'hat' || type === 'top');
-      h += '<div class="card"><h3>' + slotName[type] + '</h3>' +
-        (dimForNhu && type === 'hat' ? '<div class="nhu-note">' + I.info(16) + '<span>小如 là nhân vật minh họa đặc biệt có trang phục riêng — Mũ &amp; Trang phục bên dưới chỉ hiển thị trên 4 nhân vật thường.<br><small>小如为特别限定立绘角色，帽子与服装仅对其他4位萌宠生效。</small></span></div>' : '') +
-        '<div class="items-grid' + (dimForNhu ? ' nhu-muted' : '') + '">';
+      const isNhuExcluded = isNhu && (type === 'hat' || type === 'top');
+      h += '<div class="card"><h2>' + slotName[type] + '</h2>' +
+        (isNhuExcluded && type === 'hat' ? '<div class="nhu-note">' + I.info(16) + '<span>Bé Như (<span lang="zh-Hans">小如</span>) là nhân vật đặc biệt có trang phục riêng — Mũ &amp; Trang phục hiển thị trên 4 nhân vật thường, đồng thời mỗi trang phục 100% bạn sở hữu sẽ thắp sáng thêm <b>sao hào quang</b> quanh Bé Như!<br><small>小如为特别限定立绘角色，帽服仅显示在其他4位萌宠身上，且每收集地图满分装扮都会为小如点亮环绕星光！</small></span></div>' : '') +
+        '<div class="items-grid' + (isNhuExcluded ? ' nhu-dashed' : '') + '">';
       if (type === 'hat' || type === 'top') {
         const isNone = !S.equip[type];
-        h += '<button type="button" class="item-btn ' + (isNone ? 'on' : '') + '" data-eq="' + type + ':">' + I.x(22) + '<span>Không dùng</span><small>卸下</small></button>';
+        h += '<button type="button" class="item-btn ' + (isNone ? 'on' : '') + '" aria-pressed="' + (isNone ? 'true' : 'false') + '" data-eq="' + type + ':">' + I.x(22) + '<span>Không dùng</span><small lang="zh-Hans">卸下</small></button>';
       }
       ids.forEach(function (id) {
         const it = C.ITEMS[id], own = S.owned.indexOf(id) >= 0;
         const on = (type === 'char' && S.char === id) || (type === 'title' && S.title === id) || ((type === 'hat' || type === 'top') && S.equip[type] === id);
         const visual = Ic.itemArt(id, 46) + (own ? '' : '<span class="lock-pin" aria-hidden="true">' + I.lock(12) + '</span>');
-        h += '<button type="button" class="item-btn ' + (on ? 'on ' : '') + (own ? '' : 'lock') + '" ' + (own ? 'data-eq="' + type + ':' + id + '"' : 'data-lock="' + id + '"') + '>' +
-          visual + '<span>' + esc(it.zh) + '</span><small>' + esc(it.vi) + '</small></button>';
+        h += '<button type="button" class="item-btn ' + (on ? 'on ' : '') + (own ? '' : 'lock') + '"' + (own ? ' aria-pressed="' + (on ? 'true' : 'false') + '" data-eq="' + type + ':' + id + '"' : ' aria-disabled="true" data-lock="' + id + '"') + '>' +
+          visual + '<span lang="zh-Hans">' + esc(it.zh) + '</span><small>' + esc(it.vi) + (own ? '' : ' (Khóa)') + '</small></button>';
       });
       h += '</div></div>';
     });
 
     const muted = Sfx.isMuted();
-    h += '<div class="card"><h3>Chủ đề giao diện · 主题选择</h3><small>Chọn màu yêu thích của bạn (hỗ trợ cả chế độ Đêm dịu mắt)</small>' +
+    h += '<div class="card"><h2>Chủ đề giao diện · <span lang="zh-Hans">主题选择</span></h2><small>Chọn màu yêu thích của bạn (hỗ trợ cả chế độ Đêm dịu mắt)</small>' +
       '<div class="theme-cards">' +
-      '<button type="button" class="theme-card ' + (palette === 'strawberry' ? 'on' : '') + '" data-set-palette="strawberry"><span class="swatch strawberry"></span><span>Dâu tây<br><small>草莓粉</small></span></button>' +
-      '<button type="button" class="theme-card ' + (palette === 'cream' ? 'on' : '') + '" data-set-palette="cream"><span class="swatch cream"></span><span>Kem sữa<br><small>奶油柿</small></span></button>' +
+      '<button type="button" class="theme-card ' + (palette === 'strawberry' ? 'on' : '') + '" aria-pressed="' + (palette === 'strawberry' ? 'true' : 'false') + '" data-set-palette="strawberry"><span class="swatch strawberry"></span><span>Dâu tây<br><small lang="zh-Hans">草莓粉</small></span></button>' +
+      '<button type="button" class="theme-card ' + (palette === 'cream' ? 'on' : '') + '" aria-pressed="' + (palette === 'cream' ? 'true' : 'false') + '" data-set-palette="cream"><span class="swatch cream"></span><span>Kem sữa<br><small lang="zh-Hans">奶油柿</small></span></button>' +
       '</div></div>' +
-      '<div class="card row between"><div class="grow"><h3>Âm thanh · 音效</h3><small>' + (muted ? 'Đang tắt · 已静音' : 'Đang bật · 已开启') + '</small></div>' +
-      '<button type="button" class="btn ghost small" id="sfxBtn">' + (muted ? I.volumeOff(17) : I.volume(17)) + ' ' + (muted ? 'Bật · 开' : 'Tắt · 关') + '</button></div>' +
-      '<div class="card row between"><div class="grow"><h3>Cài đặt · 设置</h3><small>Xóa tiến độ để chơi lại từ đầu</small></div>' +
-      '<button type="button" class="btn ghost small" id="resetSave">' + I.trash(17) + ' Đặt lại</button></div>';
-    $app.innerHTML = h + nav();
-    bindNav();
+      '<div class="card">' +
+      '<div class="row between" style="margin-bottom:12px"><div class="grow"><h3>Âm thanh · <span lang="zh-Hans">音效</span></h3><small>' + (muted ? 'Đang tắt · 已静音' : 'Đang bật · 已开启') + '</small></div>' +
+      '<button type="button" class="btn ghost small" id="sfxBtn" aria-pressed="' + (!muted ? 'true' : 'false') + '">' + (muted ? I.volumeOff(17) : I.volume(17)) + ' ' + (muted ? 'Bật · 开' : 'Tắt · 关') + '</button></div>' +
+      '<div class="row between" style="margin-bottom:12px"><div class="grow"><h3>Chế độ nơi công cộng · <span lang="zh-Hans">公共场合静音</span></h3><small>Thay câu nói bằng câu nghe/đọc khi đi xe buýt, thư viện</small></div>' +
+      '<button type="button" class="btn ghost small" id="muteModeBtn" aria-pressed="' + (S.muteMode ? 'true' : 'false') + '">' + (S.muteMode ? 'Đang bật · 开' : 'Đang tắt · 关') + '</button></div>' +
+      '<div class="row between"><div class="grow"><h3>Nhắc nghỉ mắt 15 phút · <span lang="zh-Hans">护眼提醒</span></h3><small>Nhắc nhẹ sau mỗi 15 phút học liên tục</small></div>' +
+      '<button type="button" class="btn ghost small" id="eyeBtn" aria-pressed="' + (S.eyeReminder ? 'true' : 'false') + '">' + (S.eyeReminder ? 'Đang bật · 开' : 'Đang tắt · 关') + '</button></div></div>' +
+
+      '<div class="card"><h2>Sao lưu &amp; Quyền riêng tư · <span lang="zh-Hans">存档备份与隐私</span></h2>' +
+      '<small>Dữ liệu học tập chỉ lưu cục bộ trên trình duyệt của bạn. Nhận dạng giọng nói dùng dịch vụ của trình duyệt; ứng dụng không ghi âm hay tải dữ liệu lên máy chủ. · 数据仅本地保存，本应用不录音不上传。</small>' +
+      '<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">' +
+      '<button type="button" class="btn ghost small grow" id="exportSave">' + I.download(16) + ' Xuất mã sao lưu · 导出</button>' +
+      '<button type="button" class="btn ghost small grow" id="importSave">' + I.upload(16) + ' Nhập mã · 导入</button>' +
+      '<button type="button" class="btn ghost small" id="resetSave">' + I.trash(16) + ' Đặt lại</button></div></div>';
+
+    $app.innerHTML = h;
     bindThemeBtn();
+    focusHeading();
     if (Chibi) Chibi.mountAll($app);
+
+    $app.querySelectorAll('[data-fx-use]').forEach(function (b) {
+      b.onclick = function () {
+        S.nhuFx = b.dataset.fxUse;
+        if (S.char !== 'char_nhu') { S.char = 'char_nhu'; toast('Đã chuyển sang Bé Như & đổi hiệu ứng!'); }
+        else toast('Đã đổi hiệu ứng thả tim cho Bé Như!');
+        Sfx.tap(); save(); render();
+      };
+    });
+    $app.querySelectorAll('[data-fx-buy]').forEach(function (b) {
+      b.onclick = function () {
+        const id = b.dataset.fxBuy, it = C.ITEMS[id];
+        const r = C.buyShopItem(S, id);
+        if (r.ok) {
+          if (S.char !== 'char_nhu') S.char = 'char_nhu';
+          Sfx.win(); save();
+          toast('Đã mở khóa hiệu ứng ' + it.zh + ' (' + it.vi + ')!');
+          render();
+        } else {
+          toast('Cần ' + it.price + ' xu để mở khóa · 需要 ' + it.price + ' 金币');
+        }
+      };
+    });
     document.getElementById('sfxBtn').onclick = function () {
       const on = Sfx.toggle();
       toast(on ? 'Đã bật âm thanh · 已开启音效' : 'Đã tắt âm thanh · 已关闭音效');
       render();
+    };
+    document.getElementById('muteModeBtn').onclick = function () {
+      S.muteMode = !S.muteMode; save(); Sfx.tap();
+      toast(S.muteMode ? 'Đã bật chế độ nơi công cộng (tạm ẩn bài nói)' : 'Đã tắt chế độ nơi công cộng');
+      render();
+    };
+    document.getElementById('eyeBtn').onclick = function () {
+      S.eyeReminder = !S.eyeReminder; save(); Sfx.tap();
+      toast(S.eyeReminder ? 'Đã bật nhắc nghỉ mắt 15 phút' : 'Đã tắt nhắc nghỉ mắt');
+      render();
+    };
+    document.getElementById('exportSave').onclick = function () {
+      const code = C.Store.exportCode(S);
+      openPopupBox(
+        '<h2>Mã sao lưu tiến độ · 导出存档码</h2>' +
+        '<p class="muted" style="margin:6px 0">Sao chép đoạn mã dưới đây để khôi phục khi đổi thiết bị:</p>' +
+        '<textarea class="input" id="expCode" rows="4" readonly style="font-size:12px;word-break:break-all">' + esc(code) + '</textarea>' +
+        '<div class="row" style="margin-top:10px">' +
+        '<button type="button" class="btn ghost grow" style="margin:0" id="expClose">Đóng · 关闭</button>' +
+        '<button type="button" class="btn grow" style="margin:0" id="expCopy">Sao chép · 复制</button></div>',
+        function (d, close) {
+          d.querySelector('#expClose').onclick = close;
+          d.querySelector('#expCopy').onclick = function () {
+            const ta = d.querySelector('#expCode');
+            ta.select();
+            try { navigator.clipboard.writeText(code); } catch (e) { try { document.execCommand('copy'); } catch (e2) {} }
+            Sfx.tap(); toast('Đã sao chép mã sao lưu! · 已复制存档码');
+          };
+        }
+      );
+    };
+    document.getElementById('importSave').onclick = function () {
+      openPopupBox(
+        '<h2>Khôi phục tiến độ · 导入存档码</h2>' +
+        '<p class="muted" style="margin:6px 0">Dán mã sao lưu bắt đầu bằng <b>HQ1:</b> vào ô bên dưới:</p>' +
+        '<textarea class="input" id="impCode" rows="4" placeholder="HQ1:..." style="font-size:12px"></textarea>' +
+        '<div class="row" style="margin-top:10px">' +
+        '<button type="button" class="btn ghost grow" style="margin:0" id="impClose">Hủy · 取消</button>' +
+        '<button type="button" class="btn grow" style="margin:0" id="impGo">Khôi phục · 恢复</button></div>',
+        function (d, close) {
+          d.querySelector('#impClose').onclick = close;
+          d.querySelector('#impGo').onclick = function () {
+            const val = d.querySelector('#impCode').value;
+            const restored = C.Store.importCode(val);
+            if (!restored) { toast('Mã sao lưu không hợp lệ · 存档码无效'); return; }
+            S = restored; Sfx.win(); close();
+            toast('Khôi phục tiến độ thành công! · 存档恢复成功');
+            screen = 'home'; tab = 'home'; render();
+          };
+        }
+      );
     };
     $app.querySelectorAll('[data-eq]').forEach(function (e) {
       e.onclick = function () {
@@ -722,50 +1024,61 @@
   }
 
   function renderRewards() {
+    renderNav(true);
     const st = C.currentStreak(S, today()), month = today().slice(0, 7), bought = S.passLog[month] || 0;
     const canBuy = S.coins >= 50 && bought < 2;
-    let h = '<div class="section-head"><div class="section-title">' + I.gift(22) + '<h2>Điểm danh · 打卡奖励</h2></div></div>' +
-      '<div class="card hero"><div class="row between"><div class="section-title" style="color:var(--primary)">' + I.flame(22) + '<h3 style="white-space:nowrap">Chuỗi: ' + st + ' ngày</h3></div>' +
+    const stats = S.stats || { spoken: 0, exams: 0, levelsCleared: 0 };
+    const totalStars = Object.keys(S.stars || {}).reduce(function (a, k) { return a + (S.stars[k] || 0); }, 0);
+
+    let h = '<div class="section-head"><div class="section-title">' + I.gift(22) + '<h1 class="page-h1">Điểm danh · <span lang="zh-Hans">打卡奖励</span></h1></div></div>' +
+      '<div class="card hero"><div class="row between"><div class="section-title" style="color:var(--primary)">' + I.flame(22) + '<h2 style="font-size:16.5px;white-space:nowrap">Chuỗi: ' + st + ' ngày</h2></div>' +
       '<span class="pill honey">' + I.coin(16) + ' ' + S.coins + '</span></div>' +
       renderWeekStrip() +
       '<p class="muted" style="margin:6px 0 12px">Thẻ bù hiện có: <b>' + S.passes + '</b> · Đã mua tháng này: <b>' + bought + '/2</b></p>' +
       '<button type="button" class="btn gold small" id="buy"' + (canBuy ? '' : ' disabled') + '>' + I.ticket(18) + ' Mua thẻ bù (50 xu)</button>' +
       (canBuy ? '' : '<p class="muted" style="margin-top:6px;font-size:12.5px">' + (bought >= 2 ? 'Tháng này đã mua đủ 2 thẻ · 本月已达上限' : 'Cần 50 xu để mua thẻ bù · 满 50 金币可购买') + '</p>') +
-      '<p class="muted" style="margin-top:8px;font-size:13px">Thẻ bù giúp giữ chuỗi nếu bỏ lỡ tối đa 2 ngày. Nếu đứt chuỗi, tổng số ngày học vẫn được giữ nguyên.</p></div>';
+      '<p class="muted" style="margin-top:8px;font-size:13px">Thẻ bù giúp giữ chuỗi nếu bỏ lỡ tối đa 2 ngày. Nếu đứt chuỗi, tổng số ngày học vẫn được giữ nguyên.</p></div>' +
 
-    h += '<div class="card"><h3 style="margin-bottom:10px">Mốc phần thưởng · 打卡里程碑</h3>';
+      // 学习简报（家长与学生直观查看学习成效）
+      '<div class="card"><h2 style="margin-bottom:8px">Báo cáo học tập · <span lang="zh-Hans">学习简报</span></h2>' +
+      '<div class="score-grid">' +
+      '<div class="score-cell"><small>Màn đã qua</small><b>' + (stats.levelsCleared || Object.keys(S.stars).length) + '</b><small>' + totalStars + ' sao</small></div>' +
+      '<div class="score-cell"><small>Lần luyện nói</small><b>' + (stats.spoken || 0) + '</b><small>lượt đọc</small></div>' +
+      '<div class="score-cell"><small>Đề HSK đã thi</small><b>' + (stats.exams || 0) + '</b><small>bài thi</small></div></div></div>';
+
+    h += '<div class="card"><h2 style="margin-bottom:10px">Mốc phần thưởng · <span lang="zh-Hans">打卡里程碑</span></h2>';
     C.MILESTONES.forEach(function (m) {
       const got = S.claimed.indexOf(m) >= 0;
       h += '<div class="mile ' + (got ? 'done' : '') + '"><div class="mile-ic">' + (got ? I.check(18) : I.lock(16)) + '</div>' +
         '<div class="grow"><b>' + esc(C.LABELS[m]) + '</b><div class="mile-chips">' +
         C.MILESTONE_REWARDS[m].map(function (id) {
           const it = C.ITEMS[id];
-          return '<span class="mile-chip">' + Ic.itemArt(id, 22) + '<span>' + esc(it.zh) + ' (' + esc(it.vi) + ')</span></span>';
+          return '<span class="mile-chip">' + Ic.itemArt(id, 22) + '<span><span lang="zh-Hans">' + esc(it.zh) + '</span> (' + esc(it.vi) + ')</span></span>';
         }).join('') + '</div></div></div>';
     });
     h += '</div>';
 
     const certs = S.owned.filter(function (id) { return C.ITEMS[id] && C.ITEMS[id].type === 'cert'; });
     if (certs.length) {
-      h += '<div class="card"><h3>Chứng nhận · 电子证书</h3>';
+      h += '<div class="card"><h2>Chứng nhận · <span lang="zh-Hans">电子证书</span></h2>';
       certs.forEach(function (id) {
-        h += '<button type="button" class="btn alt" data-cert="' + id + '">' + Ic.certArt(id, 24) + ' ' + esc(C.ITEMS[id].zh) + ' · ' + esc(C.ITEMS[id].vi) + ' ' + I.download(17) + '</button>';
+        h += '<button type="button" class="btn alt" data-cert="' + id + '">' + Ic.certArt(id, 24) + ' <span lang="zh-Hans">' + esc(C.ITEMS[id].zh) + '</span> · ' + esc(C.ITEMS[id].vi) + ' ' + I.download(17) + '</button>';
       });
       h += '</div>';
     }
 
     const allBadges = Object.keys(C.ITEMS).filter(function (id) { return C.ITEMS[id].type === 'badge'; });
     const ownedCount = allBadges.filter(function (id) { return S.owned.indexOf(id) >= 0; }).length;
-    h += '<div class="card"><div class="row between"><h3>Bộ sưu tập huy hiệu · 徽章墙</h3><span class="pill" style="font-size:12px">' + ownedCount + '/' + allBadges.length + '</span></div>' +
+    h += '<div class="card"><div class="row between"><h2>Bộ sưu tập huy hiệu · <span lang="zh-Hans">徽章墙</span></h2><span class="pill" style="font-size:12px">' + ownedCount + '/' + allBadges.length + '</span></div>' +
       '<div class="items-grid">' + allBadges.map(function (id) {
         const it = C.ITEMS[id], own = S.owned.indexOf(id) >= 0;
-        return '<button type="button" class="item-btn ' + (own ? 'on' : 'lock') + '" data-badge="' + id + '">' +
+        return '<button type="button" class="item-btn ' + (own ? 'on' : 'lock') + '"' + (own ? '' : ' aria-disabled="true"') + ' data-badge="' + id + '">' +
           Ic.badgeArt(id, 46) + (own ? '' : '<span class="lock-pin" aria-hidden="true">' + I.lock(12) + '</span>') +
-          '<span>' + esc(it.zh) + '</span><small>' + esc(it.vi) + '</small></button>';
+          '<span lang="zh-Hans">' + esc(it.zh) + '</span><small>' + esc(it.vi) + '</small></button>';
       }).join('') + '</div></div>';
 
-    $app.innerHTML = h + nav();
-    bindNav();
+    $app.innerHTML = h;
+    focusHeading();
     document.getElementById('buy').onclick = function () {
       const r = C.buyPass(S, today());
       if (r.ok) { Sfx.tap(); save(); toast('Đã mua thẻ bù! · 补签卡购买成功'); render(); }
@@ -777,6 +1090,7 @@
     $app.querySelectorAll('[data-cert]').forEach(function (b) { b.onclick = function () { downloadCert(b.dataset.cert); }; });
   }
 
+  // iOS Safari / Zalo / Messenger 兼容电子证书保存（toBlob + Web Share + 长按保存预览弹窗）
   function downloadCert(id) {
     const it = C.ITEMS[id], cv = document.createElement('canvas'); cv.width = 1000; cv.height = 700;
     const g = cv.getContext('2d'), gold = id === 'c365', rose = id === 'c180';
@@ -786,18 +1100,49 @@
     g.strokeStyle = gold ? '#F3D17A' : '#F3C4D3'; g.lineWidth = 3; g.strokeRect(42, 42, 916, 616);
     g.textAlign = 'center'; g.fillStyle = '#3A262E';
     g.font = 'bold 58px "Microsoft YaHei",sans-serif'; g.fillText('荣 誉 证 书', 500, 145);
-    g.font = 'bold 26px "Nunito","Segoe UI",sans-serif'; g.fillStyle = border; g.fillText('CHỨNG NHẬN · HÁN NGỮ PHIÊU LƯU', 500, 195);
-    g.font = 'bold 64px "Nunito","Segoe UI",sans-serif'; g.fillStyle = '#3A262E'; g.fillText(S.name, 500, 315, 860);
+    g.font = 'bold 26px system-ui,sans-serif'; g.fillStyle = border; g.fillText('CHỨNG NHẬN · HÁN NGỮ PHIÊU LƯU', 500, 195);
+    g.font = 'bold 64px system-ui,sans-serif'; g.fillStyle = '#3A262E'; g.fillText(S.name, 500, 315, 860);
     g.strokeStyle = border; g.lineWidth = 2.5; g.beginPath(); g.moveTo(310, 342); g.lineTo(690, 342); g.stroke();
     g.fillStyle = '#3A262E'; g.font = '32px "Microsoft YaHei",sans-serif';
     g.fillText('已坚持学习中文 ' + it.days + ' 天', 500, 408);
-    g.font = '27px "Nunito","Segoe UI",sans-serif'; g.fillStyle = '#745863';
+    g.font = '27px system-ui,sans-serif'; g.fillStyle = '#745863';
     g.fillText('Đã kiên trì học tiếng Trung ' + it.days + ' ngày liên tiếp', 500, 456);
-    g.fillStyle = border; g.font = 'bold 28px "Microsoft YaHei","Nunito",sans-serif'; g.fillText(it.zh + ' · ' + it.vi, 500, 520);
-    g.beginPath(); g.arc(820, 550, 48, 0, Math.PI * 2); g.fillStyle = '#FFD166'; g.fill(); g.strokeStyle = border; g.lineWidth = 4; g.stroke();
-    g.fillStyle = '#3A262E'; g.font = 'bold 20px "Microsoft YaHei",sans-serif'; g.fillText(it.days + '天', 820, 558);
-    g.font = '22px "Nunito","Segoe UI",sans-serif'; g.fillStyle = '#745863'; g.fillText(today(), 500, 612);
-    const a = document.createElement('a'); a.download = 'chungnhan-' + id + '.png'; a.href = cv.toDataURL('image/png'); a.click();
+    g.fillStyle = border; g.font = 'bold 28px "Microsoft YaHei",sans-serif';
+    g.fillText(it.zh + ' · ' + it.vi, 500, 526);
+    g.fillStyle = '#745863'; g.font = '22px system-ui,sans-serif';
+    g.fillText('Ngày cấp: ' + today(), 500, 608);
+
+    const filename = 'chungnhan-' + id + '.png';
+    const showPreview = function (url) {
+      openPopupBox(
+        '<h2>' + esc(it.zh) + ' · ' + esc(it.vi) + '</h2>' +
+        '<img src="' + url + '" alt="Chứng nhận học tiếng Trung" style="width:100%;border-radius:12px;margin:10px 0;border:1px solid var(--border)">' +
+        '<p class="muted" style="font-size:13px">Nhấn giữ ảnh để lưu về máy · 长按图片即可保存</p>' +
+        '<div class="row" style="margin-top:10px">' +
+        '<button type="button" class="btn ghost grow" style="margin:0" id="cClose">Đóng · 关闭</button>' +
+        '<a class="btn grow" style="margin:0;text-decoration:none" id="cDl" href="' + url + '" download="' + filename + '">' + I.download(16) + ' Tải ảnh</a></div>',
+        function (d, close) { d.querySelector('#cClose').onclick = close; }
+      );
+    };
+
+    if (cv.toBlob) {
+      cv.toBlob(function (blob) {
+        if (!blob) return showPreview(cv.toDataURL('image/png'));
+        const url = URL.createObjectURL(blob);
+        try {
+          if (navigator.canShare && typeof File !== 'undefined') {
+            const f = new File([blob], filename, { type: 'image/png' });
+            if (navigator.canShare({ files: [f] })) {
+              navigator.share({ files: [f], title: it.vi }).catch(function () { showPreview(url); });
+              return;
+            }
+          }
+        } catch (e) {}
+        showPreview(url);
+      }, 'image/png');
+    } else {
+      showPreview(cv.toDataURL('image/png'));
+    }
   }
 
   // ---------- Màn chơi (Từ vựng, Thường & Đối thoại BOSS) ----------
@@ -815,7 +1160,7 @@
       const steps = lv.lines.map(function (ln) {
         return { t: 'dialogue', npc: lv.npc, ln: ln, opts: shuffle([ln.answerZh].concat(ln.distractors)) };
       });
-      run = { mi: mi, li: li, lv: lv, steps: steps, retries: [], inRetry: false, i: 0, ok: 0, speakStars: 0, vocabScores: {}, total: steps.length, combo: 0, maxCombo: 0 };
+      run = { mi: mi, li: li, lv: lv, steps: steps, retries: [], inRetry: false, i: 0, ok: 0, speakStars: 0, chatLog: [], total: steps.length, combo: 0, maxCombo: 0 };
       screen = 'level'; render(); return;
     }
     const pool = [];
@@ -833,7 +1178,14 @@
       if (k % 2 === 0) steps.push({ t: 'listen', kind: 'vi', it: o.it, opts: shuffle([o.it].concat(others(o.it, 'vi', 3))) });
       else steps.push({ t: 'listen', kind: 'pic', it: o.it, opts: shuffle([o.it].concat(others(o.it, 'em', 3))) });
     });
-    shuffle(items).forEach(function (it) { steps.push({ t: 'speak', it: it }); });
+    if (S.muteMode) {
+      // 公共场合静音模式：用听/读题替代口语题，方便公交/图书馆无压力通关
+      shuffle(items).slice(0, 3).forEach(function (it) {
+        steps.push({ t: 'read', it: it, opts: shuffle([it].concat(others(it, 'zh', 3))) });
+      });
+    } else {
+      shuffle(items).forEach(function (it) { steps.push({ t: 'speak', it: it }); });
+    }
     shuffle(items).slice(0, 2).forEach(function (it) { steps.push({ t: 'read', it: it, opts: shuffle([it].concat(others(it, 'zh', 3))) }); });
     run = { mi: mi, li: li, lv: lv, items: items, steps: steps, retries: [], inRetry: false, i: 0, ok: 0, speakStars: 0, total: steps.length - 1, combo: 0, maxCombo: 0 };
     screen = 'level'; render();
@@ -857,8 +1209,8 @@
     const pct = Math.min(100, (run.i / run.steps.length) * 100);
     const showCombo = run.lv.type !== 'vocab' && run.combo >= 2;
     return '<div class="row"><button type="button" class="btn ghost icon-btn" id="quit" aria-label="Thoát màn chơi">' + I.x(20) + '</button>' +
-      '<div class="grow"><div class="row between"><b class="lv-title">' +
-      (run.inRetry ? 'Ôn lại câu sai · 错题重练' : esc(run.lv.zh) + ' · ' + esc(run.lv.vi)) + '</b>' +
+      '<div class="grow"><div class="row between"><h1 class="lv-title" style="font-size:15px">' +
+      (run.inRetry ? 'Ôn lại câu sai · <span lang="zh-Hans">错题重练</span>' : '<span lang="zh-Hans">' + esc(run.lv.zh) + '</span> · ' + esc(run.lv.vi)) + '</h1>' +
       '<span id="comboSlot">' + (showCombo ? '<span class="pill combo">' + I.flame(14) + ' x' + run.combo + '</span>' : '') + '</span>' +
       '</div><div class="progress"><i style="width:' + pct + '%"></i></div></div></div>';
   }
@@ -895,7 +1247,7 @@
   }
 
   function renderLevel() {
-    clearFocus();
+    renderNav(false);
     window.scrollTo(0, 0);
     const st = run.steps[run.i];
     let h = header();
@@ -903,69 +1255,81 @@
       const w = st.w;
       const targetHl = esc(w.hl || w.zh);
       const exHtml = esc(w.exZh).replace(targetHl, function () { return '<mark class="vocab-hl">' + targetHl + '</mark>'; });
+      const prevStars = run.vocabScores[st.idx] || 0;
       h += '<div class="card hero vocab-card">' +
-        '<div class="row between"><span class="badge-tag">' + I.book(14) + ' Từ ' + (st.idx + 1) + '/' + st.count + ' · 词语</span><small>Nghe &amp; đọc theo · 跟读</small></div>' +
-        '<div class="vocab-zh">' + esc(w.zh) + '</div>' +
+        '<div class="row between"><span class="badge-tag">' + I.book(14) + ' Từ ' + (st.idx + 1) + '/' + st.count + ' · <span lang="zh-Hans">词语</span></span>' +
+        (prevStars ? '<span class="pill" style="font-size:12px">' + I.check(13) + ' Đã học (' + prevStars + '★)</span>' : '<small>Nghe &amp; đọc theo · 跟读</small>') + '</div>' +
+        '<div class="vocab-zh" lang="zh-Hans">' + esc(w.zh) + '</div>' +
         '<div class="vocab-py">' + esc(w.py) + '</div>' +
         '<div class="vocab-vi">' + esc(w.vi) + '</div>' +
         '<div class="vocab-audio-row">' +
         '<button type="button" class="audio-circle" id="sp" aria-label="Nghe phát âm từ">' + I.volume(32) + '</button>' +
-        '<button type="button" class="btn ghost small" id="spSlow">' + I.volume(15) + ' 0.65x 慢速 · Chậm</button></div>' +
-        '<div class="vocab-tip">' + I.info(16) + '<div><b>Cách đọc · 读音提示:</b> ' + esc(w.tip) + '</div></div>' +
+        '<button type="button" class="btn ghost small" id="spSlow">' + I.volume(15) + ' 0.65x <span lang="zh-Hans">慢速</span> · Chậm</button></div>' +
+        '<div class="vocab-tip">' + I.info(16) + '<div><b>Cách đọc · <span lang="zh-Hans">读音提示</span>:</b> ' + esc(w.tip) + '</div></div>' +
         '<div class="vocab-ex">' +
-        '<div class="row between" style="margin-bottom:6px"><small><b>Nội dung &amp; ví dụ · 例句内容</b></small>' +
+        '<div class="row between" style="margin-bottom:6px"><small><b>Câu ví dụ · <span lang="zh-Hans">例句</span></b></small>' +
         '<button type="button" class="btn ghost small vocab-ex-btn" id="spEx">' + I.volume(14) + ' Nghe câu</button></div>' +
-        '<div class="vocab-ex-zh">' + exHtml + '</div>' +
+        '<div class="vocab-ex-zh" lang="zh-Hans">' + exHtml + '</div>' +
         '<div class="word-py" style="margin-top:3px">' + esc(w.exPy) + '</div>' +
         '<div class="word-vi" style="margin-top:2px">' + esc(w.exVi) + '</div></div>' +
         '<div id="res" aria-live="polite"></div>' +
         (Sp.hasSTT
-          ? '<button type="button" class="btn" id="mic">' + I.mic(19) + ' Bấm và đọc theo · 点击跟读</button><button type="button" class="btn alt" id="self">' + I.check(19) + ' Không có micro — Tự đọc · 我已跟读</button>'
-          : '<div class="warn">' + I.info(18) + '<span>Trình duyệt không hỗ trợ chấm điểm giọng nói. Bạn tự đọc to theo mẫu rồi bấm xác nhận nhé.</span></div><button type="button" class="btn" id="self">' + I.check(19) + ' Tôi đã đọc theo · 我已跟读</button>') +
+          ? '<button type="button" class="btn" id="mic">' + I.mic(19) + ' Bấm và đọc theo · <span lang="zh-Hans">点击跟读</span></button><button type="button" class="btn alt" id="self">' + I.check(19) + ' Không có micro — Tự đọc · <span lang="zh-Hans">我已跟读</span></button>'
+          : '<div class="warn">' + I.info(18) + '<span>Trình duyệt không hỗ trợ chấm điểm giọng nói. Bạn tự đọc to theo mẫu rồi bấm xác nhận nhé.</span></div><button type="button" class="btn" id="self">' + I.check(19) + ' Không có micro — Tự đọc · <span lang="zh-Hans">我已跟读</span></button>') +
         '<div class="row" style="margin-top:8px">' +
         (st.idx > 0 ? '<button type="button" class="btn ghost grow" style="margin:0" id="vPrev">← Từ trước · 上一个</button>' : '') +
-        '<button type="button" class="btn ghost grow" style="margin:0" id="skip">Bỏ qua (0 điểm) · 跳过</button></div></div>';
+        '<button type="button" class="btn ghost grow" style="margin:0" id="skip">' + (prevStars ? 'Từ tiếp theo · 下一个' : 'Bỏ qua (0 điểm) · 跳过') + '</button></div></div>';
     } else if (st.t === 'learn') {
-      h += '<div class="card"><div class="section-title" style="margin-bottom:8px">' + I.book(20) + '<h3>Học câu mới (HSK 3–4) · 学一学</h3></div>' +
+      h += '<div class="card"><div class="section-title" style="margin-bottom:8px">' + I.book(20) + '<h2>Học câu mới (HSK 3–4) · <span lang="zh-Hans">学一学</span></h2></div>' +
         run.items.map(function (it, i) {
-          return '<button type="button" class="word-row" data-say="' + i + '"><span class="word-em">' + esc(it.em) + '</span>' +
-            '<div class="grow"><div class="word-zh">' + esc(it.zh) + '</div><div class="word-py">' + esc(it.py) + '</div><div class="word-vi">' + esc(it.vi) + '</div></div>' +
+          return '<button type="button" class="word-row" data-say="' + i + '"><span class="word-em" aria-hidden="true">' + esc(it.em) + '</span>' +
+            '<div class="grow"><div class="word-zh" lang="zh-Hans">' + esc(it.zh) + '</div><div class="word-py">' + esc(it.py) + '</div><div class="word-vi">' + esc(it.vi) + '</div></div>' +
             '<span style="color:var(--primary)">' + I.volume(20) + '</span></button>';
-        }).join('') + '</div><button type="button" class="btn" id="nx">Bắt đầu thử thách · 开始挑战 ' + I.chevron(18) + '</button>';
+        }).join('') + '</div><button type="button" class="btn" id="nx">Bắt đầu thử thách · <span lang="zh-Hans">开始挑战</span> ' + I.chevron(18) + '</button>';
     } else if (st.t === 'listen') {
       const noVoice = !Sp.hasVoice();
-      h += '<div class="card"><div class="section-title">' + I.volume(20) + '<h3>Nghe và chọn · 听一听，选一选</h3></div>' +
-        '<button type="button" class="audio-circle" id="sp" aria-label="Phát âm thanh">' + I.volume(32) + '</button>' +
+      h += '<div class="card"><div class="section-title">' + I.volume(20) + '<h2>Nghe và chọn · <span lang="zh-Hans">听一听，选一选</span></h2></div>' +
+        '<div class="vocab-audio-row"><button type="button" class="audio-circle" id="sp" aria-label="Phát âm thanh">' + I.volume(32) + '</button>' +
+        '<button type="button" class="btn ghost small" id="spSlow">' + I.volume(15) + ' 0.75x <span lang="zh-Hans">慢速</span></button></div>' +
         (noVoice ? '<div style="text-align:center;margin-bottom:8px"><button type="button" class="btn ghost small" id="hintBtn">' + I.eye(17) + ' Xem chữ Hán · 显示汉字</button><div id="hintText"></div></div>' : '') +
         '<div class="opts ' + (st.kind === 'vi' ? 'single' : '') + '">' + st.opts.map(function (o, i) {
           return st.kind === 'vi'
             ? '<button type="button" class="opt" data-o="' + i + '"><span class="opt-key">' + LETTERS[i] + '</span><span class="grow">' + esc(o.vi) + '</span></button>'
-            : '<button type="button" class="opt pic" data-o="' + i + '" aria-label="' + esc(o.vi) + '"><span class="opt-key">' + LETTERS[i] + '</span><span class="opt-pic-em">' + esc(o.em) + '</span><span class="opt-pic-lbl">' + esc(o.vi) + '</span></button>';
+            : '<button type="button" class="opt pic" data-o="' + i + '" aria-label="' + esc(o.vi) + '"><span class="opt-key">' + LETTERS[i] + '</span><span class="opt-pic-em" aria-hidden="true">' + esc(o.em) + '</span><span class="opt-pic-lbl">' + esc(o.vi) + '</span></button>';
         }).join('') + '</div><div id="fb" aria-live="polite"></div></div>';
     } else if (st.t === 'speak') {
-      h += '<div class="card"><div class="section-title">' + I.mic(20) + '<h3>Nói theo · 跟我说</h3></div>' +
-        '<div class="big-zh">' + esc(st.it.zh) + '</div><div class="py">' + esc(st.it.py) + '</div><div class="vi">' + esc(st.it.vi) + '</div>' +
-        '<button type="button" class="audio-circle" id="sp" aria-label="Nghe câu mẫu">' + I.volume(32) + '</button><div id="res" aria-live="polite"></div>' +
+      h += '<div class="card"><div class="section-title">' + I.mic(20) + '<h2>Nói theo · <span lang="zh-Hans">跟我说</span></h2></div>' +
+        '<div class="big-zh" lang="zh-Hans">' + esc(st.it.zh) + '</div><div class="py">' + esc(st.it.py) + '</div><div class="vi">' + esc(st.it.vi) + '</div>' +
+        '<div class="vocab-audio-row"><button type="button" class="audio-circle" id="sp" aria-label="Nghe câu mẫu">' + I.volume(32) + '</button>' +
+        '<button type="button" class="btn ghost small" id="spSlow">' + I.volume(15) + ' 0.72x <span lang="zh-Hans">慢速</span></button></div>' +
+        '<div id="res" aria-live="polite"></div>' +
         (Sp.hasSTT
-          ? '<button type="button" class="btn" id="mic">' + I.mic(19) + ' Bấm và nói · 点击说话</button><button type="button" class="btn alt" id="self">' + I.check(19) + ' Không có micro — Tự đọc · 无麦跟读</button>'
-          : '<div class="warn">' + I.info(18) + '<span>Trình duyệt không hỗ trợ chấm điểm giọng nói. Bạn tự đọc to rồi bấm xác nhận nhé.</span></div><button type="button" class="btn" id="self">' + I.check(19) + ' Tôi đã tự đọc xong · 我已跟读</button>') +
+          ? '<button type="button" class="btn" id="mic">' + I.mic(19) + ' Bấm và nói · <span lang="zh-Hans">点击说话</span></button><button type="button" class="btn alt" id="self">' + I.check(19) + ' Không có micro — Tự đọc · <span lang="zh-Hans">无麦跟读</span></button><small style="display:block;text-align:center;margin-top:6px">Nhận dạng giọng nói qua trình duyệt · 浏览器语音识别（不录音不上传）</small>'
+          : '<div class="warn">' + I.info(18) + '<span>Trình duyệt không hỗ trợ chấm điểm giọng nói. Bạn tự đọc to rồi bấm xác nhận nhé.</span></div><button type="button" class="btn" id="self">' + I.check(19) + ' Không có micro — Tự đọc · <span lang="zh-Hans">我已跟读</span></button>') +
         '<button type="button" class="btn ghost" id="skip">Bỏ qua (0 điểm) · 跳过</button></div>';
     } else if (st.t === 'read') {
-      h += '<div class="card"><div class="section-title">' + I.book(20) + '<h3>Pinyin → Chữ Hán · 拼音选汉字</h3></div>' +
+      h += '<div class="card"><div class="section-title">' + I.book(20) + '<h2>Pinyin → Chữ Hán · <span lang="zh-Hans">拼音选汉字</span></h2></div>' +
         '<div class="py" style="font-size:19px;margin:12px 0 4px">' + esc(st.it.py) + '</div><div class="vi">' + esc(st.it.vi) + '</div>' +
-        '<div class="opts single">' + st.opts.map(function (o, i) { return '<button type="button" class="opt zh" data-o="' + i + '"><span class="opt-key">' + LETTERS[i] + '</span><span class="grow">' + esc(o.zh) + '</span></button>'; }).join('') + '</div><div id="fb" aria-live="polite"></div></div>';
+        '<div class="opts single">' + st.opts.map(function (o, i) { return '<button type="button" class="opt zh" data-o="' + i + '"><span class="opt-key">' + LETTERS[i] + '</span><span class="grow" lang="zh-Hans">' + esc(o.zh) + '</span></button>'; }).join('') + '</div><div id="fb" aria-live="polite"></div></div>';
     } else if (st.t === 'dialogue') {
       const ln = st.ln;
-      h += '<div class="card"><div class="section-title">' + I.chat(20) + '<h3>Đối thoại tình huống · 情景对话</h3></div>' +
+      const logHtml = (run.chatLog && run.chatLog.length)
+        ? '<div class="chat-log">' + run.chatLog.map(function (item) {
+          return '<div class="chat-line npc"><small>' + esc(st.npc.name) + ':</small> <span lang="zh-Hans">' + esc(item.npc) + '</span></div>' +
+            '<div class="chat-line me"><small>' + esc(S.name) + ':</small> <span lang="zh-Hans">' + esc(item.me) + '</span></div>';
+        }).join('') + '</div>' : '';
+      h += '<div class="card"><div class="section-title">' + I.chat(20) + '<h2>Đối thoại tình huống · <span lang="zh-Hans">情景对话</span></h2></div>' +
+        logHtml +
         '<div class="npc-box">' + Ic.npcAvatar(run.mi, 58) + '<div class="bubble"><small><b>' + esc(st.npc.name) + '</b></small>' +
-        '<div class="bubble-zh">' + esc(ln.npcZh) + '</div>' +
+        '<div class="bubble-zh" lang="zh-Hans">' + esc(ln.npcZh) + '</div>' +
         '<div id="dHint" class="hidden"><div class="word-py">' + esc(ln.npcPy) + '</div><small>' + esc(ln.npcVi) + '</small></div>' +
-        '<div class="row" style="margin-top:8px"><button type="button" class="btn ghost small" id="dsp">' + I.volume(16) + ' Nghe</button><button type="button" class="btn ghost small" id="dtrans">' + I.eye(16) + ' Gợi ý</button></div></div></div>' +
-        '<p style="margin:10px 0 4px;font-weight:800;font-size:14.5px">Bạn trả lời thế nào? · 你怎么回答？</p>' +
-        '<div class="opts single">' + st.opts.map(function (o, i) { return '<button type="button" class="opt zh" data-o="' + i + '"><span class="opt-key">' + LETTERS[i] + '</span><span class="grow">' + esc(o) + '</span></button>'; }).join('') + '</div><div id="fb" aria-live="polite"></div></div>';
+        '<div class="row" style="margin-top:8px"><button type="button" class="btn ghost small" id="dsp">' + I.volume(16) + ' Nghe</button><button type="button" class="btn ghost small" id="dtrans" aria-expanded="false" aria-controls="dHint">' + I.eye(16) + ' Gợi ý</button></div></div></div>' +
+        '<p style="margin:10px 0 4px;font-weight:800;font-size:14.5px">Bạn trả lời thế nào? · <span lang="zh-Hans">你怎么回答？</span></p>' +
+        '<div class="opts single">' + st.opts.map(function (o, i) { return '<button type="button" class="opt zh" data-o="' + i + '"><span class="opt-key">' + LETTERS[i] + '</span><span class="grow" lang="zh-Hans">' + esc(o) + '</span></button>'; }).join('') + '</div><div id="fb" aria-live="polite"></div></div>';
     }
     $app.innerHTML = h;
     bindQuit();
+    focusHeading();
 
     if (st.t === 'vocab') {
       const w = st.w;
@@ -974,13 +1338,14 @@
       document.getElementById('sp').onclick = function () { Sp.speak(w.zh, 0.85); };
       document.getElementById('spSlow').onclick = function () { Sp.speak(w.zh, 0.65); };
       document.getElementById('spEx').onclick = function () { Sp.speak(w.exZh, 0.86); };
-      addTimer(function () { Sp.speak(w.zh, 0.85); }, 250);
+      Sp.speak(w.zh, 0.85);
       document.getElementById('skip').onclick = function () { finished = true; Sp.stop(); next(); };
       const vPrevBtn = document.getElementById('vPrev');
       if (vPrevBtn) vPrevBtn.onclick = function () { Sp.stop(); clearTimers(); run.i = Math.max(0, run.i - 1); renderLevel(); };
-      function doneVocab(n, msg) {
+      function doneVocab(n, msg, countedSpoken) {
         if (finished) return;
         finished = true;
+        if (countedSpoken) { S.stats.spoken = (S.stats.spoken || 0) + 1; save(); }
         if (!run.inRetry) {
           const prevSc = run.vocabScores[st.idx] || 0;
           if (n > prevSc) {
@@ -1006,7 +1371,7 @@
         document.getElementById('skip').style.display = 'none';
         if (vPrevBtn) vPrevBtn.style.display = 'none';
       }
-      document.getElementById('self').onclick = function () { Sp.stop(); doneVocab(3, 'Tuyệt vời! Đã đọc xong “' + esc(w.zh) + '” · 已完成跟读'); };
+      document.getElementById('self').onclick = function () { Sp.stop(); doneVocab(3, 'Tuyệt vời! Đã đọc xong “<span lang="zh-Hans">' + esc(w.zh) + '</span>” · 已完成跟读', true); };
       if (Sp.hasSTT) {
         const mic = document.getElementById('mic'); let tries = 0;
         mic.onclick = function () {
@@ -1018,12 +1383,13 @@
               document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>Hết thời gian nghe, bạn hãy bấm nói lại nhé · 录音超时，请重试。</span></div>'; return;
             }
             if (r.error && r.error !== 'no-speech') {
-              document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>' + (r.error === 'not-allowed' || r.error === 'service-not-allowed' ? 'Chưa cấp quyền micro. Bạn có thể bấm nút “Không có micro — Tự đọc” bên dưới.' : 'Không nhận dạng được (' + esc(r.error) + '). Hãy thử lại.') + '</span></div>'; return;
+              const noMic = r.error === 'not-allowed' || r.error === 'service-not-allowed' || r.error === 'audio-capture' || r.error === 'network';
+              document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>' + (noMic ? 'Không dùng được micro (' + esc(r.error) + '). Bạn có thể bấm nút “Không có micro — Tự đọc” bên dưới.' : 'Không nhận dạng được (' + esc(r.error) + '). Hãy thử lại.') + '</span></div>'; return;
             }
             if (!r.heard) { document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>Không nghe thấy gì. Hãy đọc to rõ từ “' + esc(w.zh) + '” nhé.</span></div>'; return; }
             tries++;
-            if (r.stars >= 2 || tries >= 3) doneVocab(r.stars, 'Tôi nghe được: <b>' + esc(r.heard) + '</b><br>' + (r.stars === 3 ? 'Phát âm chuẩn quá!' : r.stars === 2 ? 'Khá tốt!' : 'Cố lên nhé!'));
-            else document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>Tôi nghe được: <b>' + esc(r.heard) + '</b> — đọc lại một lần nữa nhé (' + tries + '/3)</span></div>';
+            if (r.stars >= 2 || tries >= 3) doneVocab(r.stars, 'Hệ thống nghe được: <b lang="zh-Hans">' + esc(r.heard) + '</b><br>' + (r.stars === 3 ? 'Phát âm chuẩn quá!' : r.stars === 2 ? 'Khá tốt!' : 'Cố lên nhé!'), true);
+            else document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>Hệ thống nghe được: <b lang="zh-Hans">' + esc(r.heard) + '</b> — đọc lại một lần nữa nhé (' + tries + '/3)</span></div>';
           });
         };
       }
@@ -1034,14 +1400,16 @@
       let hintRevealed = false;
       if (st.t === 'listen') {
         document.getElementById('sp').onclick = function () { Sp.speak(st.it.zh, 0.88); };
-        addTimer(function () { Sp.speak(st.it.zh, 0.88); }, 250);
+        document.getElementById('spSlow').onclick = function () { Sp.speak(st.it.zh, 0.72); };
+        Sp.speak(st.it.zh, 0.88);
         const hb = document.getElementById('hintBtn');
         if (hb) hb.onclick = function () {
           hintRevealed = true;
           hb.style.display = 'none';
-          document.getElementById('hintText').innerHTML = '<div class="big-zh" style="font-size:20px">' + esc(st.it.zh) + '</div><div class="py" style="font-size:14.5px">' + esc(st.it.py) + '</div>';
+          document.getElementById('hintText').innerHTML = '<div class="big-zh" lang="zh-Hans" style="font-size:20px">' + esc(st.it.zh) + '</div><div class="py" style="font-size:14.5px">' + esc(st.it.py) + '</div>';
         };
-      } else Sp.speak(st.it.zh, 0.88);
+      }
+      // 注意：read（拼音选汉字）默认不自动播音，答完后再播报强化认字效果
       let locked = false;
       $app.querySelectorAll('.opt').forEach(function (b) {
         b.onclick = function () {
@@ -1049,6 +1417,7 @@
           $app.querySelectorAll('.opt').forEach(function (x) { x.disabled = true; });
           const good = st.opts[+b.dataset.o] === st.it;
           b.classList.add(good ? 'right' : 'wrong');
+          b.insertAdjacentHTML('beforeend', '<span class="opt-mark" aria-hidden="true">' + (good ? I.check(16) : I.x(16)) + '</span>');
           addCombo(good);
           const fb = document.getElementById('fb');
           if (good) {
@@ -1058,16 +1427,22 @@
             const advanceOnce = function () { if (!advanced && screen === 'level' && run && run.steps[run.i] === st) { advanced = true; next(); } };
             Sp.speak(st.it.zh, 0.88, function () { addTimer(advanceOnce, 320); });
             fb.innerHTML = '<div class="review-box ok"><b>Chính xác! · 正确' + (run.combo >= 2 ? ' (Combo x' + run.combo + ')' : '') + '</b>' +
-              (hintRevealed ? '<div class="vi" style="margin:4px 0 0">' + esc(st.it.vi) + '</div>' : '<div style="font-size:18px;font-weight:800;margin:4px 0">' + esc(st.it.zh) + '</div><div class="py" style="font-size:14px">' + esc(st.it.py) + '</div>') + '</div>';
+              (hintRevealed ? '<div class="vi" style="margin:4px 0 0">' + esc(st.it.vi) + '</div>' : '<div lang="zh-Hans" style="font-size:18px;font-weight:800;margin:4px 0">' + esc(st.it.zh) + '</div><div class="py" style="font-size:14px">' + esc(st.it.py) + '</div>') + '</div>';
             addTimer(advanceOnce, Math.min(3200, Math.max(1250, st.it.zh.length * 220)));
           } else {
             Sfx.wrong();
-            $app.querySelectorAll('.opt').forEach(function (x) { if (st.opts[+x.dataset.o] === st.it) x.classList.add('right'); });
+            C.addMistake(S, st.it); save();
+            $app.querySelectorAll('.opt').forEach(function (x) {
+              if (st.opts[+x.dataset.o] === st.it) {
+                x.classList.add('right');
+                x.insertAdjacentHTML('beforeend', '<span class="opt-mark" aria-hidden="true">' + I.check(16) + '</span>');
+              }
+            });
             if (!run.inRetry) run.retries.push(Object.assign({}, st, { retryCount: 0, opts: shuffle(st.opts) }));
             else if ((st.retryCount || 0) < 1) run.steps.push(Object.assign({}, st, { retryCount: (st.retryCount || 0) + 1, opts: shuffle(st.opts) }));
             Sp.speak(st.it.zh, 0.85);
             fb.innerHTML = '<div class="review-box"><b>Chưa đúng · 答错了 — Xem lại đáp án:</b>' +
-              '<div style="font-size:20px;font-weight:800;margin:6px 0">' + esc(st.it.zh) + '</div>' +
+              '<div lang="zh-Hans" style="font-size:20px;font-weight:800;margin:6px 0">' + esc(st.it.zh) + '</div>' +
               '<div class="py" style="font-size:14.5px">' + esc(st.it.py) + '</div>' +
               '<div class="vi">' + esc(st.it.vi) + '</div>' +
               '<div class="row" style="margin-top:8px"><button type="button" class="btn ghost small" id="rep">' + I.volume(17) + ' Nghe lại</button><button type="button" class="btn alt grow" style="margin:0" id="nx">Tiếp tục · 继续</button></div></div>';
@@ -1083,9 +1458,10 @@
       const dtrans = document.getElementById('dtrans');
       dtrans.onclick = function () {
         const shown = !document.getElementById('dHint').classList.toggle('hidden');
+        dtrans.setAttribute('aria-expanded', shown ? 'true' : 'false');
         dtrans.innerHTML = I.eye(16) + (shown ? ' Ẩn gợi ý' : ' Gợi ý');
       };
-      addTimer(function () { Sp.speak(ln.npcZh, 0.88); }, 250);
+      Sp.speak(ln.npcZh, 0.88);
       let locked = false;
       $app.querySelectorAll('.opt').forEach(function (b) {
         b.onclick = function () {
@@ -1093,10 +1469,14 @@
           $app.querySelectorAll('.opt').forEach(function (x) { x.disabled = true; });
           const chosen = st.opts[+b.dataset.o], good = chosen === ln.answerZh;
           b.classList.add(good ? 'right' : 'wrong');
+          b.insertAdjacentHTML('beforeend', '<span class="opt-mark" aria-hidden="true">' + (good ? I.check(16) : I.x(16)) + '</span>');
           addCombo(good);
           const fb = document.getElementById('fb');
           if (good) {
-            if (!run.inRetry) run.ok++;
+            if (!run.inRetry) {
+              run.ok++;
+              run.chatLog.push({ npc: ln.npcZh, me: ln.answerZh });
+            }
             Sfx.ok(run.combo);
             Sp.speak(ln.answerZh, 0.88);
             fb.innerHTML = '<div class="review-box ok"><b>Trả lời chuẩn xác! · 回答得真好' + (run.combo >= 2 ? ' (Combo x' + run.combo + ')' : '') + '</b>' +
@@ -1107,12 +1487,18 @@
             document.getElementById('nx').onclick = next;
           } else {
             Sfx.wrong();
-            $app.querySelectorAll('.opt').forEach(function (x) { if (st.opts[+x.dataset.o] === ln.answerZh) x.classList.add('right'); });
+            C.addMistake(S, { zh: ln.answerZh, py: ln.answerPy, vi: ln.answerVi }); save();
+            $app.querySelectorAll('.opt').forEach(function (x) {
+              if (st.opts[+x.dataset.o] === ln.answerZh) {
+                x.classList.add('right');
+                x.insertAdjacentHTML('beforeend', '<span class="opt-mark" aria-hidden="true">' + I.check(16) + '</span>');
+              }
+            });
             if (!run.inRetry) run.retries.push(Object.assign({}, st, { retryCount: 0, opts: shuffle(st.opts) }));
             else if ((st.retryCount || 0) < 1) run.steps.push(Object.assign({}, st, { retryCount: (st.retryCount || 0) + 1, opts: shuffle(st.opts) }));
             Sp.speak(ln.answerZh, 0.85);
             fb.innerHTML = '<div class="review-box"><b>Câu trả lời phù hợp hơn là:</b>' +
-              '<div style="font-size:19px;font-weight:800;margin:6px 0">' + esc(ln.answerZh) + '</div>' +
+              '<div lang="zh-Hans" style="font-size:19px;font-weight:800;margin:6px 0">' + esc(ln.answerZh) + '</div>' +
               '<div class="py" style="font-size:14px">' + esc(ln.answerPy) + '</div>' +
               '<div class="vi">' + esc(ln.answerVi) + '</div>' +
               '<div class="row" style="margin-top:8px"><button type="button" class="btn ghost small" id="rep">' + I.volume(17) + ' Nghe lại</button><button type="button" class="btn alt grow" style="margin:0" id="nx">Tiếp tục · 继续</button></div></div>';
@@ -1125,11 +1511,13 @@
     } else if (st.t === 'speak') {
       let finished = false;
       document.getElementById('sp').onclick = function () { Sp.speak(st.it.zh, 0.85); };
+      document.getElementById('spSlow').onclick = function () { Sp.speak(st.it.zh, 0.72); };
       Sp.speak(st.it.zh, 0.85);
       document.getElementById('skip').onclick = function () { finished = true; Sp.stop(); addCombo(false); next(); };
-      function done(n, msg) {
+      function done(n, msg, countedSpoken) {
         if (finished) return;
         finished = true;
+        if (countedSpoken) { S.stats.spoken = (S.stats.spoken || 0) + 1; save(); }
         if (!run.inRetry) run.speakStars += n;
         addCombo(n >= 2);
         if (n >= 2) Sfx.ok(run.combo); else Sfx.wrong();
@@ -1141,7 +1529,12 @@
         const m = document.getElementById('mic'), sf = document.getElementById('self'); if (m) m.style.display = 'none'; if (sf) sf.style.display = 'none';
         document.getElementById('skip').style.display = 'none';
       }
-      document.getElementById('self').onclick = function () { Sp.stop(); done(3, 'Đã tự luyện đọc! · 已完成跟读练习'); };
+      document.getElementById('self').onclick = function () {
+        Sp.stop();
+        // 有 STT 能力的设备点“无麦自读”给 2 星（防偷懒刷 100% 装扮），无 STT 设备仍给 3 星公平保底
+        const selfStars = Sp.hasSTT ? 2 : 3;
+        done(selfStars, 'Đã tự luyện đọc! · 已完成跟读练习' + (Sp.hasSTT ? '<br><small>(Dùng micro để đạt 3 sao tối đa · 使用麦克风可获满分3星)</small>' : ''), true);
+      };
       if (Sp.hasSTT) {
         const mic = document.getElementById('mic'); let tries = 0;
         mic.onclick = function () {
@@ -1153,38 +1546,48 @@
               document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>Hết thời gian nghe, bạn hãy bấm nói lại nhé · 录音超时，请重试。</span></div>'; return;
             }
             if (r.error && r.error !== 'no-speech') {
-              document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>' + (r.error === 'not-allowed' || r.error === 'service-not-allowed' ? 'Chưa cấp quyền micro. Bạn có thể bấm nút “Không có micro — Tự đọc” bên dưới.' : 'Không nhận dạng được (' + esc(r.error) + '). Hãy thử lại.') + '</span></div>'; return;
+              const noMic = r.error === 'not-allowed' || r.error === 'service-not-allowed' || r.error === 'audio-capture' || r.error === 'network';
+              document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>' + (noMic ? 'Không dùng được micro (' + esc(r.error) + '). Bạn có thể bấm nút “Không có micro — Tự đọc” bên dưới.' : 'Không nhận dạng được (' + esc(r.error) + '). Hãy thử lại.') + '</span></div>'; return;
             }
             if (!r.heard) { document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>Không nghe thấy gì. Hãy nói to hơn và thử lại.</span></div>'; return; }
             tries++;
-            if (r.stars >= 2 || tries >= 3) done(r.stars, 'Tôi nghe được: <b>' + esc(r.heard) + '</b><br>' + (r.stars === 3 ? 'Tuyệt vời!' : r.stars === 2 ? 'Khá tốt!' : 'Cố lên nhé!'));
-            else document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>Tôi nghe được: <b>' + esc(r.heard) + '</b> — thử lại nhé (' + tries + '/3)</span></div>';
+            if (r.stars >= 2 || tries >= 3) done(r.stars, 'Hệ thống nghe được: <b lang="zh-Hans">' + esc(r.heard) + '</b><br>' + (r.stars === 3 ? 'Tuyệt vời!' : r.stars === 2 ? 'Khá tốt!' : 'Cố lên nhé!'), true);
+            else document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>Hệ thống nghe được: <b lang="zh-Hans">' + esc(r.heard) + '</b> — thử lại nhé (' + tries + '/3)</span></div>';
           });
         };
       }
     }
   }
 
+  function nextLevelCoords(mi, li) {
+    if (li + 1 < DATA.maps[mi].levels.length) return { mi: mi, li: li + 1 };
+    if (mi + 1 < DATA.maps.length && C.mapUnlocked(S, DATA, mi + 1)) return { mi: mi + 1, li: 0 };
+    return null;
+  }
+
   function renderLevelResult() {
+    renderNav(false);
     window.scrollTo(0, 0);
     const fv = run && run.finishView;
     if (!fv) { screen = 'map'; tab = 'map'; return renderMap(); }
     if (!fv.res.passed) {
       $app.innerHTML = '<div class="card hero" style="text-align:center;padding:26px 20px">' +
         '<div class="result-badge fail">' + I.refresh(34) + '</div>' +
-        '<h2>Chưa đạt 60% · 未过关</h2>' +
+        '<h1>Chưa đạt 60% · <span lang="zh-Hans">未过关</span></h1>' +
         '<p style="font-size:18px;margin:8px 0">Điểm: <b>' + fv.pct + '%</b> (cần ≥ 60%)</p>' +
         '<p class="muted">Đừng nản chí! Thử lại lần nữa để mở khóa màn tiếp theo nhé.</p></div>' +
         '<button type="button" class="btn" id="retryLv">' + I.refresh(18) + ' Thử lại màn này · 再试一次</button>' +
         '<button type="button" class="btn ghost" id="back">Về bản đồ · 回地图</button>';
+      focusHeading();
       document.getElementById('retryLv').onclick = function () { startLevel(run.mi, run.li); };
       document.getElementById('back').onclick = function () { clearPopups(); screen = 'map'; tab = 'map'; render(); };
       return;
     }
     const res = fv.res, ci = res.checkin;
+    const nxt = nextLevelCoords(run.mi, run.li);
     let h = '<div class="card hero" style="text-align:center;padding:26px 20px">' +
       '<div style="margin-bottom:8px">' + avatar(116, 'celebrate') + '</div>' +
-      '<h2>Hoàn thành! · 过关了!</h2>' +
+      '<h1>Hoàn thành! · <span lang="zh-Hans">过关了!</span></h1>' +
       '<div class="stars-pop" style="margin:10px 0">' + Ic.starsSvg(fv.n, 34) + '</div>' +
       '<div class="pills" style="justify-content:center"><span class="pill' + (fv.pct === 100 ? ' combo' : '') + '">Điểm: ' + fv.pct + '%</span>' +
       '<span class="pill honey">' + I.coin(16) + ' +' + res.coins + '</span>' +
@@ -1192,8 +1595,13 @@
       (run.maxCombo >= 3 && run.lv.type !== 'vocab' ? '<div style="margin-top:10px"><span class="pill combo">' + I.flame(15) + ' Combo tối đa: x' + run.maxCombo + '</span></div>' : '') +
       (res.isReplay ? '<p class="muted" style="margin-top:8px">Chế độ ôn tập · 复习模式</p>' : '') +
       (ci.isNew ? '<p style="margin-top:10px;font-weight:800;color:var(--mint)">Điểm danh hôm nay thành công! Chuỗi: ' + ci.streak + ' ngày' + (ci.used ? ' (đã dùng ' + ci.used + ' thẻ bù)' : '') + '</p>' : '') + '</div>';
-    $app.innerHTML = h + '<button type="button" class="btn" id="back">' + I.map(19) + ' Về bản đồ · 回地图</button>';
+    $app.innerHTML = h +
+      (nxt ? '<button type="button" class="btn" id="nextLv">Màn tiếp theo · <span lang="zh-Hans">下一关</span> ' + I.chevron(18) + '</button>' : '') +
+      '<button type="button" class="btn ' + (nxt ? 'ghost' : '') + '" id="back">' + I.map(19) + ' Về bản đồ · <span lang="zh-Hans">回地图</span></button>';
+    focusHeading();
     if (Chibi) Chibi.mountAll($app);
+    const nl = document.getElementById('nextLv');
+    if (nl) nl.onclick = function () { startLevel(nxt.mi, nxt.li); };
     document.getElementById('back').onclick = function () { clearPopups(); screen = 'map'; tab = 'map'; render(); };
   }
 
@@ -1220,10 +1628,10 @@
     Sfx.win();
     renderLevelResult();
 
-    // 串行依次弹出：先弹 100% 装扮，关掉后再弹打卡里程碑，绝不重叠！
-    if (res.perfectItem) addTimer(function () { enqueuePopup(function () { popupPerfect(res.perfectItem); }); }, 320);
+    // 立即入队展示奖励弹窗，防止玩家快速点击回地图吞掉弹窗
+    if (res.perfectItem) enqueuePopup(function () { popupPerfect(res.perfectItem); });
     res.checkin.rewards.forEach(function (r) {
-      addTimer(function () { enqueuePopup(function () { popupReward(r); }); }, 340);
+      enqueuePopup(function () { popupReward(r); });
     });
   }
 
@@ -1232,14 +1640,14 @@
     openPopupBox(
       '<span class="badge-tag">100% Hoàn hảo · 满分通关</span>' +
       '<div style="margin:14px 0 8px">' + Ic.itemArt(id, 78) + '</div>' +
-      '<h2>' + esc(it.zh) + '</h2><p class="muted" style="margin:4px 0 14px">' + esc(it.vi) + ' · Đã thêm vào tủ đồ!</p>' +
+      '<h2 lang="zh-Hans">' + esc(it.zh) + '</h2><p class="muted" style="margin:4px 0 14px">' + esc(it.vi) + ' · Đã thêm vào tủ đồ!</p>' +
       '<div class="row"><button type="button" class="btn ghost grow" style="margin:0" id="pkClose">Để sau · 稍后</button>' +
       '<button type="button" class="btn grow" style="margin:0" id="pkWear">Mặc ngay · 穿戴</button></div>',
       function (d, close) {
         d.querySelector('#pkClose').onclick = close;
         d.querySelector('#pkWear').onclick = function () {
           S.equip[it.type] = id; save(); Sfx.tap(); close();
-          if (S.char === 'char_nhu') toast('Đã lưu ' + it.zh + '! (Mũ/áo áp dụng cho 4 nhân vật thường · 帽服仅对其他4位萌宠生效)');
+          if (S.char === 'char_nhu') toast('Đã lưu ' + it.zh + ' & thắp sáng sao hào quang cho Bé Như!');
           else toast('Đã mặc ' + it.zh + ' (' + it.vi + ')!');
         };
       }
@@ -1251,7 +1659,7 @@
       '<div class="result-badge">' + I.gift(34) + '</div><h2>Mốc ' + esc(C.LABELS[r.days]) + '!</h2>' +
       '<p class="muted" style="margin:6px 0 12px">Phần thưởng điểm danh của bạn:</p>' +
       '<div class="mile-chips" style="justify-content:center">' +
-      r.items.map(function (id) { return '<span class="mile-chip">' + Ic.itemArt(id, 24) + '<span>' + esc(C.ITEMS[id].zh) + ' · ' + esc(C.ITEMS[id].vi) + '</span></span>'; }).join('') +
+      r.items.map(function (id) { return '<span class="mile-chip">' + Ic.itemArt(id, 24) + '<span><span lang="zh-Hans">' + esc(C.ITEMS[id].zh) + '</span> · ' + esc(C.ITEMS[id].vi) + '</span></span>'; }).join('') +
       '</div><button type="button" class="btn" style="margin-top:16px" id="ok">Tuyệt vời! · 太棒了</button>',
       function (d, close) { d.querySelector('#ok').onclick = close; }
     );
@@ -1260,9 +1668,9 @@
   if (Sp.onVoiceReady) Sp.onVoiceReady(function () { if (screen === 'home' && S.name) renderHome(); });
 
   function render() {
-    clearFocus();
     window.scrollTo(0, 0);
     if (!S.name) return renderWelcome();
+    if (screen === 'review') return renderReview();
     if (screen === 'mockLobby') return renderMockLobby();
     if (screen === 'mockRun') { if (!mockRun) { screen = 'mockLobby'; return renderMockLobby(); } return renderMockRun({ autoPlay: false, scrollTop: false }); }
     if (screen === 'mockResult') { if (!mockRun || !mockRun.result) { screen = 'mockLobby'; return renderMockLobby(); } return renderMockResult(); }

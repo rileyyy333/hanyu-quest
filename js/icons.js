@@ -31,6 +31,7 @@
     trash: function (s) { return svg('<path d="M4 7h16"/><path d="M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/><path d="M6.5 7l1 12.5A2 2 0 0 0 9.5 21h5a2 2 0 0 0 2-1.5L17.5 7"/>', '', s); },
     chevron: function (s) { return svg('<path d="M9 6l6 6-6 6"/>', '', s); },
     download: function (s) { return svg('<path d="M12 4v11"/><path d="M7.5 11.5L12 16l4.5-4.5"/><path d="M4 19.5h16"/>', '', s); },
+    upload: function (s) { return svg('<path d="M12 16V5"/><path d="M7.5 9.5L12 5l4.5 4.5"/><path d="M4 19.5h16"/>', '', s); },
     moon: function (s) { return svg('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', '', s); },
     sun: function (s) { return svg('<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/>', '', s); },
     info: function (s) { return svg('<circle cx="12" cy="12" r="9"/><path d="M12 16v-4.5"/><circle cx="12" cy="8.2" r="1" fill="currentColor" stroke="none"/>', '', s); },
@@ -234,8 +235,20 @@
   function itemArt(id, size) {
     size = size || 46;
     if (id === 'char_nhu') {
-      return '<span class="chibi-thumb-wrap" style="width:' + size + 'px;height:' + size + 'px"><img class="chibi-thumb" src="assets/idle.png" alt="小如">' +
+      return '<span class="chibi-thumb-wrap" style="width:' + size + 'px;height:' + size + 'px"><img class="chibi-thumb" src="assets/idle.png" alt="">' +
         '<span class="chibi-sp-tag" aria-hidden="true">' + I.sparkle(10) + '</span></span>';
+    }
+    if (id.indexOf('fx_') === 0) {
+      const pal = {
+        fx_sakura: ['#FFE4EC', '#FF85A1', '#F472B6'],
+        fx_gold: ['#FFF6DD', '#F59E0B', '#FFD166'],
+        fx_rainbow: ['#F3E8FF', '#EC4899', '#3B82F6'],
+        fx_cafe: ['#F5EAE2', '#B57B56', '#E9C46A']
+      }[id] || ['#FFEBF1', '#EC4899', '#F59E0B'];
+      return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true">' +
+        '<circle cx="32" cy="32" r="27" fill="' + pal[0] + '" stroke="' + pal[1] + '" stroke-width="2.6"/>' +
+        '<path d="M32 45C23 39 19 33 19 27a7 7 0 0 1 13-3.8A7 7 0 0 1 45 27c0 6-4 12-13 18z" fill="' + pal[1] + '" stroke="#3E2D28" stroke-width="2"/>' +
+        '<path d="M46 16l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="' + pal[2] + '"/></svg>';
     }
     if (id.indexOf('char_') === 0) return mascot(id, null, null, size);
     if (id.indexOf('b') === 0) return badgeArt(id, size);
