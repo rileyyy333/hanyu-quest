@@ -34,6 +34,16 @@
     hat_lion: { type: 'hat', zh: '喜庆醒狮帽', vi: 'Mũ múa lân', unlock: 'Đạt 100% 1 màn Lễ hội & Phong tục · 节日与习俗任意1关100%通关' },
     hat_vr: { type: 'hat', zh: '未来护目镜', vi: 'Kính công nghệ VR', unlock: 'Đạt 100% 1 màn Công nghệ & Số hóa · 科技与数码任意1关100%通关' },
     hat_star: { type: 'hat', zh: '星光皇冠', vi: 'Vương miện ngôi sao', unlock: 'Đạt 100% 1 màn Ước mơ & Trưởng thành · 梦想与成长任意1关100%通关' },
+    hat_bamboo: { type: 'hat', zh: '雅致斗笠', vi: 'Nón tre trà đạo', unlock: 'Đạt 100% 1 màn Quán trà & Ẩm thực · 茶馆与美食文化任意1关100%通关' },
+    hat_conductor: { type: 'hat', zh: '高铁乘务帽', vi: 'Mũ tiếp viên tàu', unlock: 'Đạt 100% 1 màn Tàu cao tốc & Tự lái · 高铁与自驾任意1关100%通关' },
+    hat_helmet: { type: 'hat', zh: '萌趣头盔', vi: 'Mũ bảo hiểm dễ thương', unlock: 'Đạt 100% 1 màn Giao hàng & Đặt đồ ăn · 快递与外卖任意1关100%通关' },
+    hat_monocle: { type: 'hat', zh: '书香圆镜', vi: 'Kính tròn mọt sách', unlock: 'Đạt 100% 1 màn Thư viện & Đọc sách · 图书馆与阅读任意1关100%通关' },
+    hat_rain: { type: 'hat', zh: '小黄雨帽', vi: 'Mũ đi mưa vàng', unlock: 'Đạt 100% 1 màn Thời tiết & Bốn mùa · 天气与四季任意1关100%通关' },
+    hat_veil: { type: 'hat', zh: '珍珠发冠', vi: 'Vương miện ngọc trai', unlock: 'Đạt 100% 1 màn Hôn nhân & Gia đình · 婚恋与家庭任意1关100%通关' },
+    hat_fedora: { type: 'hat', zh: '商务礼帽', vi: 'Mũ phớt doanh nhân', unlock: 'Đạt 100% 1 màn Khởi nghiệp & TMĐT · 创业与跨境电商任意1关100%通关' },
+    hat_herb: { type: 'hat', zh: '草本发簪', vi: 'Trâm cài thảo mộc', unlock: 'Đạt 100% 1 màn Đông y & Dưỡng sinh · 中医与养生任意1关100%通关' },
+    hat_artist: { type: 'hat', zh: '画家贝雷帽', vi: 'Mũ họa sĩ', unlock: 'Đạt 100% 1 màn Âm nhạc & Nhiếp ảnh · 音乐与摄影任意1关100%通关' },
+    hat_explorer: { type: 'hat', zh: '环球探险帽', vi: 'Mũ thám hiểm thế giới', unlock: 'Đạt 100% 1 màn Giao lưu Việt-Trung · 中越交流与环球旅行任意1关100%通关' },
     top_tang: { type: 'top', zh: '唐装', vi: 'Đường trang', unlock: 'Điểm danh 7 ngày · 连续打卡7天' },
     top_cheong: { type: 'top', zh: '长衫', vi: 'Áo trường sam', unlock: 'Điểm danh 3 tháng · 连续打卡3个月' },
     top_chef: { type: 'top', zh: '厨师围裙', vi: 'Tạp dề đầu bếp', unlock: 'Đạt 100% 2 màn Phố nhà hàng · 餐厅街任意2关100%通关' },
@@ -56,6 +66,16 @@
     top_qipao: { type: 'top', zh: '节庆新衣', vi: 'Trang phục lễ hội', unlock: 'Đạt 100% 2 màn Lễ hội & Phong tục · 节日与习俗任意2关100%通关' },
     top_tech: { type: 'top', zh: '极客冲锋衣', vi: 'Áo khoác công nghệ', unlock: 'Đạt 100% 2 màn Công nghệ & Số hóa · 科技与数码任意2关100%通关' },
     top_cape: { type: 'top', zh: '冒险家披风', vi: 'Áo choàng thám hiểm', unlock: 'Đạt 100% 2 màn Ước mơ & Trưởng thành · 梦想与成长任意2关100%通关' },
+    top_tea: { type: 'top', zh: '青瓷茶服', vi: 'Áo trà đạo', unlock: 'Đạt 100% 2 màn Quán trà & Ẩm thực · 茶馆与美食文化任意2关100%通关' },
+    top_train: { type: 'top', zh: '高铁制服', vi: 'Đồng phục tàu cao tốc', unlock: 'Đạt 100% 2 màn Tàu cao tốc & Tự lái · 高铁与自驾任意2关100%通关' },
+    top_rider: { type: 'top', zh: '速递夹克', vi: 'Áo khoác giao hàng', unlock: 'Đạt 100% 2 màn Giao hàng & Đặt đồ ăn · 快递与外卖任意2关100%通关' },
+    top_library: { type: 'top', zh: '复古马甲', vi: 'Áo len thư viện', unlock: 'Đạt 100% 2 màn Thư viện & Đọc sách · 图书馆与阅读任意2关100%通关' },
+    top_raincoat: { type: 'top', zh: '透明雨衣', vi: 'Áo mưa đáng yêu', unlock: 'Đạt 100% 2 màn Thời tiết & Bốn mùa · 天气与四季任意2关100%通关' },
+    top_formal: { type: 'top', zh: '礼服西装', vi: 'Trang phục dự tiệc', unlock: 'Đạt 100% 2 màn Hôn nhân & Gia đình · 婚恋与家庭任意2关100%通关' },
+    top_ceo: { type: 'top', zh: '精英风衣', vi: 'Áo khoác doanh nhân', unlock: 'Đạt 100% 2 màn Khởi nghiệp & TMĐT · 创业与跨境电商任意2关100%通关' },
+    top_linen: { type: 'top', zh: '棉麻禅衣', vi: 'Áo vải lanh dưỡng sinh', unlock: 'Đạt 100% 2 màn Đông y & Dưỡng sinh · 中医与养生任意2关100%通关' },
+    top_camera: { type: 'top', zh: '摄影背带装', vi: 'Áo yếm nhiếp ảnh', unlock: 'Đạt 100% 2 màn Âm nhạc & Nhiếp ảnh · 音乐与摄影任意2关100%通关' },
+    top_globe: { type: 'top', zh: '星辰旅行装', vi: 'Trang phục du hành', unlock: 'Đạt 100% 2 màn Giao lưu Việt-Trung · 中越交流与环球旅行任意2关100%通关' },
     b1: { type: 'badge', zh: '第一步', vi: 'Bước đầu tiên', unlock: 'Điểm danh 1 ngày · 连续打卡1天' },
     b3: { type: 'badge', zh: '三天', vi: '3 ngày liền', unlock: 'Điểm danh 3 ngày · 连续打卡3天' },
     b7: { type: 'badge', zh: '一周坚持', vi: 'Kiên trì một tuần', unlock: 'Điểm danh 7 ngày · 连续打卡7天' },
@@ -106,7 +126,17 @@
     m17: ['hat_cat', 'top_paw'],
     m18: ['hat_lion', 'top_qipao'],
     m19: ['hat_vr', 'top_tech'],
-    m20: ['hat_star', 'top_cape']
+    m20: ['hat_star', 'top_cape'],
+    m21: ['hat_bamboo', 'top_tea'],
+    m22: ['hat_conductor', 'top_train'],
+    m23: ['hat_helmet', 'top_rider'],
+    m24: ['hat_monocle', 'top_library'],
+    m25: ['hat_rain', 'top_raincoat'],
+    m26: ['hat_veil', 'top_formal'],
+    m27: ['hat_fedora', 'top_ceo'],
+    m28: ['hat_herb', 'top_linen'],
+    m29: ['hat_artist', 'top_camera'],
+    m30: ['hat_explorer', 'top_globe']
   };
   const ALL_PERFECT_POOL = [
     'hat_chef', 'top_chef', 'hat_lantern', 'top_hanfu',
@@ -119,7 +149,12 @@
     'hat_sweatband', 'top_jersey', 'hat_straw', 'top_apron',
     'hat_ribbon', 'top_cardigan', 'hat_3d', 'top_popcorn',
     'hat_cat', 'top_paw', 'hat_lion', 'top_qipao',
-    'hat_vr', 'top_tech', 'hat_star', 'top_cape'
+    'hat_vr', 'top_tech', 'hat_star', 'top_cape',
+    'hat_bamboo', 'top_tea', 'hat_conductor', 'top_train',
+    'hat_helmet', 'top_rider', 'hat_monocle', 'top_library',
+    'hat_rain', 'top_raincoat', 'hat_veil', 'top_formal',
+    'hat_fedora', 'top_ceo', 'hat_herb', 'top_linen',
+    'hat_artist', 'top_camera', 'hat_explorer', 'top_globe'
   ];
 
   function dayNum(s) { const p = s.split('-').map(Number); return Math.round(Date.UTC(p[0], p[1] - 1, p[2]) / 86400000); }
@@ -289,14 +324,14 @@
     return { passed: true, coins: coins, xp: xp, isReplay: isReplay, perfectItem: perfectItem, checkin: ci };
   }
 
-  // 定级与模拟考解锁适配 20 张地图：3/5 解锁地图2，4/5 解锁地图1-3，5/5 (HSK 4 达标) 解锁全部 20 张地图
+  // 定级与模拟考解锁适配 30 张地图：3/5 解锁地图2，4/5 解锁地图1-3，5/5 (HSK 4 达标) 解锁全部 30 张地图
   function applyPlacement(s, correctCount) {
     if (!Array.isArray(s.unlockedMaps)) s.unlockedMaps = [0];
     const unlock = function (idx) { if (s.unlockedMaps.indexOf(idx) < 0) s.unlockedMaps.push(idx); };
     if (correctCount >= 3) unlock(1);
     if (correctCount >= 4) unlock(2);
     if (correctCount >= 5) {
-      for (let i = 1; i < 20; i++) unlock(i);
+      for (let i = 1; i < 30; i++) unlock(i);
     }
     return s.unlockedMaps.slice();
   }
@@ -367,9 +402,9 @@
       top: (isObj(r.equip) && hasItem(r.equip.top) && ITEMS[r.equip.top].type === 'top') ? r.equip.top : null
     };
     st.claimed = Array.isArray(r.claimed) ? r.claimed.filter(function (m) { return MILESTONES.indexOf(m) >= 0; }) : [];
-    st.unlockedMaps = Array.isArray(r.unlockedMaps) ? r.unlockedMaps.filter(function (i) { return typeof i === 'number' && Number.isFinite(i) && i >= 0 && i < 30; }) : [0];
+    st.unlockedMaps = Array.isArray(r.unlockedMaps) ? r.unlockedMaps.filter(function (i) { return typeof i === 'number' && Number.isFinite(i) && i >= 0 && i < 40; }) : [0];
     if (st.unlockedMaps.indexOf(0) < 0) st.unlockedMaps.unshift(0);
-    st.perfectLevels = Array.isArray(r.perfectLevels) ? r.perfectLevels.filter(function (id) { return typeof id === 'string' && LEVEL_ID_RE.test(id); }).slice(0, 120) : [];
+    st.perfectLevels = Array.isArray(r.perfectLevels) ? r.perfectLevels.filter(function (id) { return typeof id === 'string' && LEVEL_ID_RE.test(id); }).slice(0, 180) : [];
     const validSkins = ['default', 'sakura', 'gold', 'rainbow', 'cafe'];
     st.nhuFx = (typeof r.nhuFx === 'string' && validSkins.indexOf(r.nhuFx) >= 0) ? r.nhuFx : 'default';
     st.mistakes = Array.isArray(r.mistakes)

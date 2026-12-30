@@ -3,6 +3,7 @@
 <body><pre id="out">running…</pre>
 <script src="../js/data.js"></script>
 <script src="../js/data2.js"></script>
+<script src="../js/data3.js"></script>
 <script src="../js/mock.js"></script>
 <script src="../js/core.js"></script>
 <script src="../js/speech.js"></script>
@@ -31,14 +32,14 @@ GAME_DATA.maps.forEach(m=>m.levels.forEach(l=>{
     l.items.forEach(i=>{count++;if(i.length!==4||!i[0]||!i[1]||!i[2]||!i[3])dataOk=false;});
   }
 }));
-t('data complete ('+count+' items, '+dialogues+' dialogue boss levels, '+vocabLevels+' vocab stages / '+vocabWords+' words)',dataOk&&GAME_DATA.maps.length===20&&count===400&&dialogues===20&&vocabLevels===20&&vocabWords===200);
-t('all 200 vocab words highlight cleanly in exZh (including separable verbs)',vocabHlOk);
+t('data complete ('+count+' items, '+dialogues+' dialogue boss levels, '+vocabLevels+' vocab stages / '+vocabWords+' words)',dataOk&&GAME_DATA.maps.length===30&&count===600&&dialogues===30&&vocabLevels===30&&vocabWords===300);
+t('all 300 vocab words highlight cleanly in exZh (including separable verbs)',vocabHlOk);
 // unique vocab words & 20 unique emojis per map
 const vocabSet=new Set();
 GAME_DATA.maps.forEach(m=>m.levels.forEach(l=>{if(l.type==='vocab')l.words.forEach(w=>vocabSet.add(w.zh));}));
-t('all 200 vocab words are unique across 20 maps',vocabSet.size===200);
+t('all 300 vocab words are unique across 30 maps',vocabSet.size===300);
 const emojisUnique=GAME_DATA.maps.every(m=>{const s=new Set();m.levels.forEach(l=>{if(l.items)l.items.forEach(i=>s.add(i[3]));});return s.size===20;});
-t('each of 20 maps has 20 unique lesson emojis',emojisUnique);
+t('each of 30 maps has 20 unique lesson emojis',emojisUnique);
 // item unlock descriptions
 t('all items have unlock desc',Object.keys(C.ITEMS).every(k=>!!C.ITEMS[k].unlock));
 // similarity & multi-digit Chinese number conversion
@@ -53,7 +54,7 @@ t('Speech trad-to-simp normalize, diagnose & gradePinyin',Sp.normalize('嗎這�
 // punctuation check on all 100 items
 let punctOk=true;
 GAME_DATA.maps.forEach(m=>m.levels.forEach(l=>{if(l.items)l.items.forEach(i=>{if(!/[。？！]$/.test(i[0])||!/[.?!]$/.test(i[2]))punctOk=false;});}));
-t('all 400 items end with punctuation',punctOk);
+t('all 600 items end with punctuation',punctOk);
 // 60% pass threshold & NaN guard & anti-farm
 t('stars threshold <60% & NaN fail',C.levelStars(.59)===0&&C.levelStars(.3)===0&&C.levelStars(NaN)===0);
 t('stars thresholds >=60%',C.levelStars(.6)===1&&C.levelStars(.72)===2&&C.levelStars(.85)===3);
@@ -74,7 +75,7 @@ t('placement 3/5 unlocks map2 only',C.mapUnlocked(s,GAME_DATA,1)&&!C.mapUnlocked
 C.applyPlacement(s,4);
 t('placement 4/5 unlocks map3 only',C.mapUnlocked(s,GAME_DATA,2)&&!C.mapUnlocked(s,GAME_DATA,3));
 C.applyPlacement(s,5);
-t('placement 5/5 (HSK 4 pass) unlocks all 20 maps',C.mapUnlocked(s,GAME_DATA,3)&&C.mapUnlocked(s,GAME_DATA,9)&&C.mapUnlocked(s,GAME_DATA,19));
+t('placement 5/5 (HSK 4 pass) unlocks all 30 maps',C.mapUnlocked(s,GAME_DATA,3)&&C.mapUnlocked(s,GAME_DATA,19)&&C.mapUnlocked(s,GAME_DATA,29));
 // negative gap (timezone/clock rollback) cannot farm streak
 s=C.newState();C.checkin(s,'2026-01-05');
 let back=C.checkin(s,'2026-01-04');
@@ -144,8 +145,10 @@ let p9=C.finishLevel(s,'m10l1',3,'2026-01-01',0,true,'m10');
 let p10=C.finishLevel(s,'m11l1',3,'2026-01-01',0,true,'m11');
 let p11=C.finishLevel(s,'m15l1',3,'2026-01-01',0,true,'m15');
 let p12=C.finishLevel(s,'m20l1',3,'2026-01-01',0,true,'m20');
-t('100% clear m4-m20 grants each map themed hat',p3.perfectItem==='hat_beret'&&p4.perfectItem==='hat_heart'&&p5.perfectItem==='hat_visor'&&p6.perfectItem==='hat_pilot'&&p7.perfectItem==='hat_nurse'&&p8.perfectItem==='hat_glasses'&&p9.perfectItem==='hat_bandana'&&p10.perfectItem==='hat_grad'&&p11.perfectItem==='hat_ribbon'&&p12.perfectItem==='hat_star');
-t('40 total perfect rewards exist across 20 maps',C.ALL_PERFECT_POOL.length===40&&C.ALL_PERFECT_POOL.every(id=>!!C.ITEMS[id]));
+let p13=C.finishLevel(s,'m21l1',3,'2026-01-01',0,true,'m21');
+let p14=C.finishLevel(s,'m30l1',3,'2026-01-01',0,true,'m30');
+t('100% clear m4-m30 grants each map themed hat',p3.perfectItem==='hat_beret'&&p4.perfectItem==='hat_heart'&&p5.perfectItem==='hat_visor'&&p6.perfectItem==='hat_pilot'&&p7.perfectItem==='hat_nurse'&&p8.perfectItem==='hat_glasses'&&p9.perfectItem==='hat_bandana'&&p10.perfectItem==='hat_grad'&&p11.perfectItem==='hat_ribbon'&&p12.perfectItem==='hat_star'&&p13.perfectItem==='hat_bamboo'&&p14.perfectItem==='hat_explorer');
+t('60 total perfect rewards exist across 30 maps',C.ALL_PERFECT_POOL.length===60&&C.ALL_PERFECT_POOL.every(id=>!!C.ITEMS[id]));
 // special character char_nhu unlocked for everyone (new & legacy saves)
 t('special character char_nhu unlocked by default in newState',C.newState().owned.includes('char_nhu')&&!!C.ITEMS.char_nhu);
 try{
@@ -180,7 +183,7 @@ GAME_DATA.maps.forEach(m=>m.levels.forEach(l=>{
     if(ln.answerZh.length>maxD)bossStrictLong++;
   });
 }));
-t('BOSS dialogue anti-guessing (strictly longest < 35%) & >=120 Hán-Việt cognates',bossTurns===81&&bossStrictLong/bossTurns<0.35&&hvCount>=120);
+t('BOSS dialogue anti-guessing (strictly longest < 35%) & >=220 Hán-Việt cognates',bossTurns===121&&bossStrictLong/bossTurns<0.35&&hvCount>=220);
 const emptyRes=M.gradeExam(M.EXAMS.hsk3,M.EXAMS.hsk3.questions.map(q=>q.kind==='order'?[]:null));
 t('MockExam empty submission scores 0/300 fail',emptyRes.total===0&&!emptyRes.passed);
 const altAns=M.EXAMS.hsk3.questions.map((q,i)=>{
