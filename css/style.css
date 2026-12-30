@@ -663,6 +663,26 @@ html:not([data-theme="dark"]) .pill.honey { color: var(--honey-ink); }
 .map-card[data-map-theme="wellness"] .map-banner { background: linear-gradient(135deg, #EDF7ED 0%, #F6FCF6 100%); }
 .map-card[data-map-theme="art"] .map-banner { background: linear-gradient(135deg, #F2ECFF 0%, #F9F6FF 100%); }
 .map-card[data-map-theme="globe"] .map-banner { background: linear-gradient(135deg, #E8F4FF 0%, #F5F1FF 100%); }
+.map-card[data-map-theme="nightmarket"] .map-banner { background: linear-gradient(135deg, #FFECE8 0%, #FFF6E8 100%); }
+.map-card[data-map-theme="hotel"] .map-banner { background: linear-gradient(135deg, #EAF4FF 0%, #F4FAFF 100%); }
+.map-card[data-map-theme="museum"] .map-banner { background: linear-gradient(135deg, #F4EFE8 0%, #FAF7F2 100%); }
+.map-card[data-map-theme="spa"] .map-banner { background: linear-gradient(135deg, #E8F8EE 0%, #F4FFF8 100%); }
+.map-card[data-map-theme="bakery"] .map-banner { background: linear-gradient(135deg, #FFF0F5 0%, #FFF8EC 100%); }
+.map-card[data-map-theme="camp"] .map-banner { background: linear-gradient(135deg, #E8F7EE 0%, #F3FDF6 100%); }
+.map-card[data-map-theme="ev"] .map-banner { background: linear-gradient(135deg, #E6F8F5 0%, #F2FCFA 100%); }
+.map-card[data-map-theme="social"] .map-banner { background: linear-gradient(135deg, #FFEBF4 0%, #FFF4FA 100%); }
+.map-card[data-map-theme="gaming"] .map-banner { background: linear-gradient(135deg, #EFEAFF 0%, #F4F8FF 100%); }
+.map-card[data-map-theme="charity"] .map-banner { background: linear-gradient(135deg, #FFF6E0 0%, #FFFBF0 100%); }
+.map-card[data-map-theme="abroad"] .map-banner { background: linear-gradient(135deg, #EAF2FF 0%, #F4F8FF 100%); }
+.map-card[data-map-theme="decor"] .map-banner { background: linear-gradient(135deg, #FFF5E4 0%, #FFFBF2 100%); }
+.map-card[data-map-theme="emergency"] .map-banner { background: linear-gradient(135deg, #FFEBEA 0%, #FFF5F5 100%); }
+.map-card[data-map-theme="mindful"] .map-banner { background: linear-gradient(135deg, #F2EEFF 0%, #F9F7FF 100%); }
+.map-card[data-map-theme="expo"] .map-banner { background: linear-gradient(135deg, #EAF0F8 0%, #F4F7FC 100%); }
+.map-card[data-map-theme="law"] .map-banner { background: linear-gradient(135deg, #EDF1F5 0%, #F6F8FA 100%); }
+.map-card[data-map-theme="craft"] .map-banner { background: linear-gradient(135deg, #FFF0E8 0%, #FFF8F2 100%); }
+.map-card[data-map-theme="space"] .map-banner { background: linear-gradient(135deg, #E8F2FF 0%, #F1EEFF 100%); }
+.map-card[data-map-theme="growth"] .map-banner { background: linear-gradient(135deg, #E8F7F4 0%, #F4FCF9 100%); }
+.map-card[data-map-theme="grandfinale"] .map-banner { background: linear-gradient(135deg, #F5EBFF 0%, #FFF4E6 100%); }
 html[data-theme="dark"] .map-card[data-map-theme="noodle"] .map-banner { background: linear-gradient(135deg, #3A252C 0%, #312428 100%); }
 html[data-theme="dark"] .map-card[data-map-theme="lantern"] .map-banner { background: linear-gradient(135deg, #3A2F20 0%, #332422 100%); }
 html[data-theme="dark"] .map-card[data-map-theme="friends"] .map-banner { background: linear-gradient(135deg, #1F332B 0%, #222F3A 100%); }
@@ -693,6 +713,26 @@ html[data-theme="dark"] .map-card[data-map-theme="startup"] .map-banner { backgr
 html[data-theme="dark"] .map-card[data-map-theme="wellness"] .map-banner { background: linear-gradient(135deg, #1F3322 0%, #1A2A1C 100%); }
 html[data-theme="dark"] .map-card[data-map-theme="art"] .map-banner { background: linear-gradient(135deg, #2C2440 0%, #241E34 100%); }
 html[data-theme="dark"] .map-card[data-map-theme="globe"] .map-banner { background: linear-gradient(135deg, #1E2D40 0%, #2B233D 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="nightmarket"] .map-banner { background: linear-gradient(135deg, #3D2623 0%, #33291E 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="hotel"] .map-banner { background: linear-gradient(135deg, #1E2E3E 0%, #192633 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="museum"] .map-banner { background: linear-gradient(135deg, #332C25 0%, #2A241F 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="spa"] .map-banner { background: linear-gradient(135deg, #1D3428 0%, #182B22 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="bakery"] .map-banner { background: linear-gradient(135deg, #3D252F 0%, #342B20 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="camp"] .map-banner { background: linear-gradient(135deg, #1C3326 0%, #182A20 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="ev"] .map-banner { background: linear-gradient(135deg, #1B3330 0%, #172A28 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="social"] .map-banner { background: linear-gradient(135deg, #3D2433 0%, #321E2A 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="gaming"] .map-banner { background: linear-gradient(135deg, #2A2140 0%, #1E2A3D 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="charity"] .map-banner { background: linear-gradient(135deg, #3B301D 0%, #302718 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="abroad"] .map-banner { background: linear-gradient(135deg, #1E2B40 0%, #1A2436 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="decor"] .map-banner { background: linear-gradient(135deg, #3B2E1E 0%, #30261A 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="emergency"] .map-banner { background: linear-gradient(135deg, #3E2224 0%, #321C1E 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="mindful"] .map-banner { background: linear-gradient(135deg, #2B2440 0%, #241F35 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="expo"] .map-banner { background: linear-gradient(135deg, #202A3A 0%, #1B2330 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="law"] .map-banner { background: linear-gradient(135deg, #252B33 0%, #1E232A 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="craft"] .map-banner { background: linear-gradient(135deg, #3B2921 0%, #30221C 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="space"] .map-banner { background: linear-gradient(135deg, #1D2B42 0%, #28213D 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="growth"] .map-banner { background: linear-gradient(135deg, #1B332E 0%, #172A26 100%); }
+html[data-theme="dark"] .map-card[data-map-theme="grandfinale"] .map-banner { background: linear-gradient(135deg, #332245 0%, #3A2C1D 100%); }
 
 .map-body { padding: 12px 16px 16px; }
 .map-tag {

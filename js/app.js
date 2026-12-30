@@ -250,7 +250,7 @@
     if (S.char === 'char_nhu') {
       const m = mode || (size >= 120 ? 'showcase' : 'home');
       const s = m === 'showcase' ? 200 : m === 'celebrate' ? 116 : 96;
-      const aura = Math.min(5, Math.ceil(perfectAuraCount() / 12));
+      const aura = Math.min(5, Math.ceil(perfectAuraCount() / 20));
       return '<div class="mascot-wrap chibi-wrap chibi-loading" style="width:' + s + 'px;height:' + s + 'px">' +
         '<canvas class="chibi-canvas" data-chibi="1" data-chibi-mode="' + m + '" data-chibi-skin="' + esc(S.nhuFx || 'default') + '" data-chibi-aura="' + aura + '" width="640" height="640" role="button" tabindex="0" title="Chạm để thả tim · 点击比心" aria-label="Bé Như — Chạm để thả tim · 小如，点击比心"></canvas></div>';
     }
@@ -296,7 +296,7 @@
       '<span class="badge-tag">HSK 3–4 + Thực tế · Nghe, Nói &amp; Gõ Pinyin</span>' +
       '<h1 style="margin-top:10px">Hán Ngữ Phiêu Lưu</h1>' +
       '<p class="muted" style="margin-top:4px"><span lang="zh-Hans">汉语冒险</span> · Học tiếng Trung qua hành trình vui nhộn</p>' +
-      '<p style="margin-top:12px;font-size:14.5px">30 chặng phiêu lưu HSK 3–4 &amp; thực tế: ẩm thực, trà đạo, tàu cao tốc, giao hàng, thư viện, công sở, khởi nghiệp, Đông y, nghệ thuật &amp; giao lưu thế giới!</p>' +
+      '<p style="margin-top:12px;font-size:14.5px">50 chặng phiêu lưu HSK 3–4 &amp; thực tế: ẩm thực, chợ đêm, du lịch, làm bánh, cắm trại, du học, công tác, pháp luật, thiên văn &amp; đại tiệc 50 chặng!</p>' +
       '<div style="text-align:left;font-weight:800;font-size:14px;margin-top:14px">Chọn nhân vật đồng hành · <span class="nowrap" lang="zh-Hans">选择初始角色</span></div>' +
       '<div class="starter-grid">' + starters.map(function (id) {
         const it = C.ITEMS[id];
@@ -374,7 +374,7 @@
           return '<span class="pill ' + (item.score >= 180 ? '' : 'honey') + '">' + esc(item.examId.toUpperCase()) + ': <b>' + item.score + '/300</b>' + (item.date ? ' (' + esc(item.date.slice(5)) + ')' : '') + '</span>';
         }).join('') + '</div></div>';
     }
-    h += '<div class="card"><small>Hoàn thành bài thi tự động điểm danh hôm nay (+xu &amp; XP). Đạt ≥ 180/300 HSK 3 mở khóa 3 chặng đầu; đạt ≥ 180/300 HSK 4 mở khóa toàn bộ 30 bản đồ phiêu lưu!</small></div>';
+    h += '<div class="card"><small>Hoàn thành bài thi tự động điểm danh hôm nay (+xu &amp; XP). Đạt ≥ 180/300 HSK 3 mở khóa 3 chặng đầu; đạt ≥ 180/300 HSK 4 mở khóa toàn bộ 50 bản đồ phiêu lưu!</small></div>';
     $app.innerHTML = h;
     bindThemeBtn();
     focusHeading();
@@ -698,7 +698,7 @@
     let unlockMsg = '';
     if (res.passed) {
       Sfx.win();
-      if (ex.id === 'hsk4') { C.applyPlacement(S, 5); unlockMsg = 'Đạt HSK 4! Đã mở khóa toàn bộ 30 bản đồ phiêu lưu!'; }
+      if (ex.id === 'hsk4') { C.applyPlacement(S, 5); unlockMsg = 'Đạt HSK 4! Đã mở khóa toàn bộ 50 bản đồ phiêu lưu!'; }
       else { C.applyPlacement(S, 4); unlockMsg = 'Đạt HSK 3! Đã mở khóa 3 chặng đầu tiên!'; }
     } else {
       Sfx.fail();

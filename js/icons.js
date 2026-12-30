@@ -155,6 +155,66 @@
     } else if (topId === 'top_globe') {
       body = '<path d="M25 95 C25 72, 75 72, 75 95 Z" fill="#4E5BA6" stroke="#3E2D28" stroke-width="2.6"/>' +
         '<circle cx="40" cy="85" r="2" fill="#FFD166"/><circle cx="50" cy="88" r="2.4" fill="#FFFDF8"/><circle cx="60" cy="84" r="2" fill="#FFD166"/>';
+    } else if (topId === 'top_street') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#FF6B5B" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M36 82 H64 M38 89 H62" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/>';
+    } else if (topId === 'top_robe') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#FFF8F0" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M40 76 L54 95 M60 76 L46 95" stroke="#89C2F5" stroke-width="2.4"/><path d="M35 88 H65" stroke="#89C2F5" stroke-width="2.6"/>';
+    } else if (topId === 'top_museum') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#8D6E63" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M42 75 L50 86 L58 75" fill="#F5E6D3" stroke="#3E2D28" stroke-width="2"/><circle cx="50" cy="90" r="2.4" fill="#FFD166"/>';
+    } else if (topId === 'top_spa') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#D8F3DC" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M41 76 L56 95" stroke="#74C69D" stroke-width="2.8" stroke-linecap="round"/><circle cx="48" cy="86" r="2.2" fill="#FFFDF8"/>';
+    } else if (topId === 'top_baker') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#FFF5E4" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M35 79 H65 V95 H35 Z" fill="#FFB3C6" stroke="#3E2D28" stroke-width="2"/><circle cx="50" cy="87" r="3" fill="#FFFDF8"/>';
+    } else if (topId === 'top_camp') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#52B788" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M50 75 V95" stroke="#3E2D28" stroke-width="2.2"/><path d="M35 86 H44 M56 86 H65" stroke="#FFD166" stroke-width="2.4"/>';
+    } else if (topId === 'top_driver') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#2A9D8F" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M34 84 H66" stroke="#FFFDF8" stroke-width="3"/><path d="M50 75 V95" stroke="#FFD166" stroke-width="2.2"/>';
+    } else if (topId === 'top_creator') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#F472B6" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M44 78 V88 M56 78 V88" stroke="#FFFDF8" stroke-width="2.4" stroke-linecap="round"/><circle cx="50" cy="89" r="2.6" fill="#FFD166"/>';
+    } else if (topId === 'top_gamer') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#4C1D95" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M36 80 L50 88 L64 80" fill="none" stroke="#38BDF8" stroke-width="2.8" stroke-linecap="round"/>';
+    } else if (topId === 'top_volunteer') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#F59E0B" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M43 75 L50 86 L57 75" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2"/><path d="M50 88c1-1.4 2.8-1.4 3.2 0 .4 1.4-1.4 2.8-3.2 3.8-1.8-1-3.6-2.4-3.2-3.8.4-1.4 2.2-1.4 3.2 0z" fill="#FFFDF8"/>';
+    } else if (topId === 'top_campus') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#3B82F6" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M35 77 V95 M65 77 V95" stroke="#FFFDF8" stroke-width="3"/><circle cx="50" cy="86" r="3" fill="#FFD166"/>';
+    } else if (topId === 'top_decor') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#FDE68A" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M36 78 V95 M64 78 V95" stroke="#92400E" stroke-width="2.6"/><rect x="43" y="84" width="14" height="8" rx="2" fill="#92400E"/>';
+    } else if (topId === 'top_medic') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#EF4444" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M46 86 H54 M50 82 V90" stroke="#FFFDF8" stroke-width="2.8" stroke-linecap="round"/>';
+    } else if (topId === 'top_mindful') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#C4B5FD" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M38 85 Q50 91 62 85" fill="none" stroke="#FFFDF8" stroke-width="2.4" stroke-linecap="round"/>';
+    } else if (topId === 'top_expo') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#1E3A5F" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M42 75 L50 87 L58 75" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2"/><rect x="55" y="85" width="7" height="5" rx="1" fill="#FFD166"/>';
+    } else if (topId === 'top_law') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#475569" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M43 75 L50 88 L57 75" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2"/><circle cx="50" cy="91" r="2.2" fill="#FFD166"/>';
+    } else if (topId === 'top_craft') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#E07A5F" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M40 76 Q54 81 60 95" fill="none" stroke="#F4F1DE" stroke-width="2.6" stroke-linecap="round"/><circle cx="52" cy="84" r="2.2" fill="#FFD166"/>';
+    } else if (topId === 'top_astro') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#F8FAFC" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<rect x="42" y="82" width="16" height="9" rx="2.5" fill="#38BDF8" stroke="#3E2D28" stroke-width="1.8"/>';
+    } else if (topId === 'top_growth') {
+      body = '<path d="M26 95 C26 73, 74 73, 74 95 Z" fill="#0F766E" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M42 75 L50 86 L58 75" fill="#FEF3C7" stroke="#3E2D28" stroke-width="2"/><path d="M36 90 H64" stroke="#FFD166" stroke-width="2.2"/>';
+    } else if (topId === 'top_legend') {
+      body = '<path d="M24 95 C24 72, 76 72, 76 95 Z" fill="#7C3AED" stroke="#3E2D28" stroke-width="2.6"/>' +
+        '<path d="M36 76 L50 88 L64 76" fill="#FFD166" stroke="#3E2D28" stroke-width="2"/><circle cx="50" cy="89" r="3.2" fill="#FF6B93"/>';
     }
 
     let head = '';
@@ -310,6 +370,67 @@
       hat = '<ellipse cx="50" cy="34" rx="30" ry="6" fill="#D9A760" stroke="#3E2D28" stroke-width="2.3"/>' +
         '<path d="M30 33 C32 17, 68 17, 70 33 Z" fill="#D9A760" stroke="#3E2D28" stroke-width="2.3"/>' +
         '<circle cx="50" cy="25" r="4" fill="#5BA4E6" stroke="#3E2D28" stroke-width="1.6"/>';
+    } else if (hatId === 'hat_skewer') {
+      hat = '<path d="M28 34 C30 18, 70 18, 72 34 Z" fill="#FF6B5B" stroke="#3E2D28" stroke-width="2.3"/>' +
+        '<path d="M27 34 Q50 30 73 34" fill="none" stroke="#FFD166" stroke-width="3.2"/><circle cx="50" cy="21" r="3.5" fill="#FFD166" stroke="#3E2D28" stroke-width="1.6"/>';
+    } else if (hatId === 'hat_sleepmask') {
+      hat = '<rect x="27" y="25" width="46" height="14" rx="7" fill="#BFDBFE" stroke="#3E2D28" stroke-width="2.2"/>' +
+        '<path d="M36 32 Q40 35 44 32 M56 32 Q60 35 64 32" fill="none" stroke="#3E2D28" stroke-width="2" stroke-linecap="round"/>';
+    } else if (hatId === 'hat_scholar') {
+      hat = '<ellipse cx="50" cy="34" rx="29" ry="5.5" fill="#8D6E63" stroke="#3E2D28" stroke-width="2.2"/>' +
+        '<path d="M31 33 L35 19 H65 L69 33 Z" fill="#8D6E63" stroke="#3E2D28" stroke-width="2.2"/><path d="M33 30 H67" stroke="#FFD166" stroke-width="2.8"/>';
+    } else if (hatId === 'hat_towel') {
+      hat = '<circle cx="24" cy="32" r="8" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2.2"/><circle cx="76" cy="32" r="8" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2.2"/>' +
+        '<path d="M27 35 C31 20, 69 20, 73 35 Z" fill="#D8F3DC" stroke="#3E2D28" stroke-width="2.2"/>';
+    } else if (hatId === 'hat_cupcake') {
+      hat = '<path d="M28 34 C28 17, 72 17, 72 34 Z" fill="#FFF5E4" stroke="#3E2D28" stroke-width="2.3"/>' +
+        '<circle cx="50" cy="17" r="4.5" fill="#FF6B8B" stroke="#3E2D28" stroke-width="1.8"/><path d="M30 33 H70" stroke="#FFB3C6" stroke-width="3.2"/>';
+    } else if (hatId === 'hat_bucket') {
+      hat = '<path d="M22 36 L29 21 H71 L78 36 Q50 32 22 36 Z" fill="#52B788" stroke="#3E2D28" stroke-width="2.3"/>' +
+        '<path d="M28 31 H72" stroke="#FFD166" stroke-width="2.8"/>';
+    } else if (hatId === 'hat_racing') {
+      hat = '<path d="M26 35 C28 18, 72 18, 74 35 Z" fill="#2A9D8F" stroke="#3E2D28" stroke-width="2.3"/>' +
+        '<path d="M23 35 Q50 30 81 37" fill="none" stroke="#3E2D28" stroke-width="3.4" stroke-linecap="round"/><path d="M46 21 L54 21 L49 30" fill="none" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/>';
+    } else if (hatId === 'hat_ringlight') {
+      hat = '<path d="M27 39 C31 23, 69 23, 73 39" fill="none" stroke="#F472B6" stroke-width="3.2" stroke-linecap="round"/>' +
+        '<circle cx="50" cy="18" r="7" fill="none" stroke="#FFD166" stroke-width="3"/>';
+    } else if (hatId === 'hat_gamer') {
+      hat = '<path d="M23 50 C23 22, 77 22, 77 50" fill="none" stroke="#4C1D95" stroke-width="3.8" stroke-linecap="round"/>' +
+        '<rect x="17" y="45" width="9" height="16" rx="4.5" fill="#38BDF8" stroke="#3E2D28" stroke-width="2.2"/>' +
+        '<rect x="74" y="45" width="9" height="16" rx="4.5" fill="#38BDF8" stroke="#3E2D28" stroke-width="2.2"/>';
+    } else if (hatId === 'hat_sunflower') {
+      hat = '<ellipse cx="50" cy="34" rx="29" ry="6" fill="#FDE047" stroke="#3E2D28" stroke-width="2.2"/>' +
+        '<path d="M31 33 C33 18, 67 18, 69 33 Z" fill="#F59E0B" stroke="#3E2D28" stroke-width="2.2"/><circle cx="50" cy="25" r="4" fill="#78350F"/>';
+    } else if (hatId === 'hat_oxford') {
+      hat = '<path d="M23 29 L50 18 L77 29 L50 38 Z" fill="#1D4ED8" stroke="#3E2D28" stroke-width="2.3" stroke-linejoin="round"/>' +
+        '<path d="M71 31 V41" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/>';
+    } else if (hatId === 'hat_painter') {
+      hat = '<ellipse cx="50" cy="27" rx="25" ry="10" transform="rotate(-7 50 27)" fill="#F59E0B" stroke="#3E2D28" stroke-width="2.3"/>' +
+        '<circle cx="42" cy="27" r="2.5" fill="#EF4444"/><circle cx="54" cy="25" r="2.5" fill="#3B82F6"/>';
+    } else if (hatId === 'hat_medic') {
+      hat = '<path d="M27 34 C29 18, 71 18, 73 34 Z" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2.3"/>' +
+        '<path d="M46 26 H54 M50 22 V30" stroke="#EF4444" stroke-width="2.8" stroke-linecap="round"/>';
+    } else if (hatId === 'hat_cloud') {
+      hat = '<path d="M28 38 C32 24, 68 24, 72 38" fill="none" stroke="#A78BFA" stroke-width="3" stroke-linecap="round"/>' +
+        '<path d="M38 27a6 6 0 0 1 11-2 6 6 0 0 1 11 2 5 5 0 0 1 0 9H38a5 5 0 0 1 0-9z" fill="#FFFDF8" stroke="#3E2D28" stroke-width="1.8"/>';
+    } else if (hatId === 'hat_badgehat') {
+      hat = '<path d="M26 34 L30 20 H70 L74 34 Z" fill="#1E3A5F" stroke="#3E2D28" stroke-width="2.3"/>' +
+        '<path d="M25 34 Q50 30 75 34" fill="none" stroke="#38BDF8" stroke-width="3"/><circle cx="50" cy="26" r="3.5" fill="#FFD166"/>';
+    } else if (hatId === 'hat_scales') {
+      hat = '<path d="M27 34 C29 18, 71 18, 73 34 Z" fill="#475569" stroke="#3E2D28" stroke-width="2.3"/>' +
+        '<path d="M42 26 H58 M50 22 V30" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/>';
+    } else if (hatId === 'hat_embroidery') {
+      hat = '<path d="M28 34 C30 18, 70 18, 72 34 Z" fill="#E07A5F" stroke="#3E2D28" stroke-width="2.3"/>' +
+        '<path d="M31 32 Q50 27 69 32" fill="none" stroke="#FFD166" stroke-width="3.2"/><circle cx="50" cy="24" r="3.5" fill="#81B29A" stroke="#3E2D28" stroke-width="1.5"/>';
+    } else if (hatId === 'hat_astro') {
+      hat = '<circle cx="50" cy="50" r="30" fill="rgba(186,230,253,0.22)" stroke="#38BDF8" stroke-width="2.8"/>' +
+        '<path d="M34 28 Q50 22 66 28" fill="none" stroke="#FFFDF8" stroke-width="2.6" stroke-linecap="round"/>';
+    } else if (hatId === 'hat_clock') {
+      hat = '<path d="M30 34 L34 18 H66 L70 34 Z" fill="#0F766E" stroke="#3E2D28" stroke-width="2.3"/>' +
+        '<circle cx="50" cy="26" r="5" fill="#FEF3C7" stroke="#3E2D28" stroke-width="1.6"/><path d="M50 23 V26 H53" stroke="#3E2D28" stroke-width="1.6" stroke-linecap="round"/>';
+    } else if (hatId === 'hat_legend') {
+      hat = '<path d="M29 33 L26 16 L40 24 L50 10 L60 24 L74 16 L71 33 Z" fill="#FFD166" stroke="#3E2D28" stroke-width="2.3" stroke-linejoin="round"/>' +
+        '<circle cx="38" cy="26" r="2.4" fill="#38BDF8"/><circle cx="50" cy="23" r="3.2" fill="#EC4899"/><circle cx="62" cy="26" r="2.4" fill="#A855F7"/>';
     }
 
     const clipId = 'mc_' + (++clipSeq);
@@ -320,12 +441,14 @@
       '<g clip-path="url(#' + clipId + ')">' + body + '</g>' + head + face + hat + '</svg>';
   }
 
-  // NPC 专属可爱头像（30 张地图各有专属角色）
+  // NPC 专属可爱头像（50 张地图各有专属角色）
   function npcAvatar(mapIdx, size) {
     size = size || 58;
     const bg = ['#FFE8EE', '#E8F4FD', '#EDF8F0', '#F5EAE2', '#FFE6F0', '#F4EAFF', '#E6F3FF', '#E8FAF3', '#EEF2FF', '#FFF3E4',
       '#EAF0FF', '#FFF4DE', '#FFEBE3', '#E8F9EC', '#FFE8F2', '#EFE8FF', '#E8FAF5', '#FFEAE8', '#E5F7FF', '#F3EBFF',
-      '#E8F7EE', '#E6F0FF', '#FFF2DF', '#F5EFE6', '#EAF6FF', '#FFEBF2', '#EDF1F8', '#EDF7ED', '#F1ECFF', '#E8F4FF'][mapIdx] || '#FFF4E6';
+      '#E8F7EE', '#E6F0FF', '#FFF2DF', '#F5EFE6', '#EAF6FF', '#FFEBF2', '#EDF1F8', '#EDF7ED', '#F1ECFF', '#E8F4FF',
+      '#FFECE8', '#EAF4FF', '#F4EFE8', '#E8F8EE', '#FFF0F5', '#E8F7EE', '#E6F8F5', '#FFEBF4', '#EFEAFF', '#FFF6E0',
+      '#EAF2FF', '#FFF5E4', '#FFEBEA', '#F2EEFF', '#EAF0F8', '#EDF1F5', '#FFF0E8', '#E8F2FF', '#E8F7F4', '#F5EBFF'][mapIdx] || '#FFF4E6';
     const hats = [
       '<path d="M28 36 C24 22, 38 18, 42 24 C46 15, 54 15, 58 24 C62 18, 76 22, 72 36 Z" fill="#FFF" stroke="#3E2D28" stroke-width="2.4"/>',
       '<circle cx="50" cy="23" r="9" fill="#9E8B84" stroke="#3E2D28" stroke-width="2.3"/><path d="M26 48 C28 28, 72 28, 74 48 C62 40, 38 40, 26 48 Z" fill="#9E8B84" stroke="#3E2D28" stroke-width="2.3"/>',
@@ -356,7 +479,27 @@
       '<ellipse cx="50" cy="36" rx="28" ry="5" fill="#2D3A4B" stroke="#3E2D28" stroke-width="2.2"/><path d="M32 35 L36 22 H64 L68 35 Z" fill="#2D3A4B" stroke="#3E2D28" stroke-width="2.2"/>',
       '<circle cx="50" cy="24" r="9" fill="#C4BCB8" stroke="#3E2D28" stroke-width="2.2"/><path d="M26 50 C28 29, 72 29, 74 50 C62 41, 38 41, 26 50 Z" fill="#C4BCB8" stroke="#3E2D28" stroke-width="2.3"/>',
       '<ellipse cx="50" cy="30" rx="24" ry="9" transform="rotate(8 50 30)" fill="#7E6BC4" stroke="#3E2D28" stroke-width="2.3"/>',
-      '<ellipse cx="50" cy="36" rx="28" ry="5.5" fill="#D9A760" stroke="#3E2D28" stroke-width="2.2"/><path d="M32 35 C34 21, 66 21, 68 35 Z" fill="#D9A760" stroke="#3E2D28" stroke-width="2.2"/><circle cx="50" cy="27" r="3.5" fill="#5BA4E6"/>'
+      '<ellipse cx="50" cy="36" rx="28" ry="5.5" fill="#D9A760" stroke="#3E2D28" stroke-width="2.2"/><path d="M32 35 C34 21, 66 21, 68 35 Z" fill="#D9A760" stroke="#3E2D28" stroke-width="2.2"/><circle cx="50" cy="27" r="3.5" fill="#5BA4E6"/>',
+      '<path d="M27 38 C29 22, 71 22, 73 38 Z" fill="#FF6B5B" stroke="#3E2D28" stroke-width="2.2"/><path d="M26 38 Q50 34 74 38" stroke="#FFD166" stroke-width="3" fill="none"/>',
+      '<path d="M26 50 C26 28, 74 28, 74 50 C64 41, 36 41, 26 50 Z" fill="#5A3A31" stroke="#3E2D28" stroke-width="2.2"/><rect x="30" y="29" width="40" height="10" rx="5" fill="#BFDBFE" stroke="#3E2D28" stroke-width="1.8"/>',
+      '<ellipse cx="50" cy="36" rx="27" ry="5" fill="#8D6E63" stroke="#3E2D28" stroke-width="2.2"/><path d="M33 35 L37 22 H63 L67 35 Z" fill="#8D6E63" stroke="#3E2D28" stroke-width="2.2"/>',
+      '<circle cx="26" cy="35" r="7" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2"/><circle cx="74" cy="35" r="7" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2"/><path d="M29 38 C33 24, 67 24, 71 38 Z" fill="#D8F3DC" stroke="#3E2D28" stroke-width="2.2"/>',
+      '<path d="M28 38 C28 21, 72 21, 72 38 Z" fill="#FFF5E4" stroke="#3E2D28" stroke-width="2.2"/><circle cx="50" cy="21" r="4" fill="#FF6B8B" stroke="#3E2D28" stroke-width="1.6"/>',
+      '<path d="M24 39 L30 25 H70 L76 39 Q50 35 24 39 Z" fill="#52B788" stroke="#3E2D28" stroke-width="2.2"/>',
+      '<path d="M26 39 C28 23, 72 23, 74 39 Z" fill="#2A9D8F" stroke="#3E2D28" stroke-width="2.2"/><path d="M23 39 Q50 34 79 41" stroke="#3E2D28" stroke-width="3" fill="none"/>',
+      '<path d="M26 52 C26 26, 74 26, 74 52 C64 41, 36 41, 26 52 Z" fill="#4A352F" stroke="#3E2D28" stroke-width="2.2"/><circle cx="50" cy="22" r="6" fill="none" stroke="#FFD166" stroke-width="2.8"/>',
+      '<path d="M24 50 C24 24, 76 24, 76 50" fill="none" stroke="#4C1D95" stroke-width="3.6"/><rect x="18" y="45" width="8" height="14" rx="4" fill="#38BDF8" stroke="#3E2D28" stroke-width="2"/><rect x="74" y="45" width="8" height="14" rx="4" fill="#38BDF8" stroke="#3E2D28" stroke-width="2"/>',
+      '<ellipse cx="50" cy="36" rx="27" ry="5.5" fill="#FDE047" stroke="#3E2D28" stroke-width="2.2"/><path d="M32 35 C34 22, 66 22, 68 35 Z" fill="#F59E0B" stroke="#3E2D28" stroke-width="2.2"/>',
+      '<path d="M23 33 L50 22 L77 33 L50 42 Z" fill="#1D4ED8" stroke="#3E2D28" stroke-width="2.2"/><path d="M71 35 V44" stroke="#FFD166" stroke-width="2.4"/>',
+      '<ellipse cx="50" cy="30" rx="24" ry="9" transform="rotate(-7 50 30)" fill="#F59E0B" stroke="#3E2D28" stroke-width="2.2"/>',
+      '<path d="M28 38 C30 22, 70 22, 72 38 Z" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2.2"/><path d="M46 30 H54 M50 26 V34" stroke="#EF4444" stroke-width="2.6" stroke-linecap="round"/>',
+      '<path d="M26 52 C26 26, 74 26, 74 52 C64 41, 36 41, 26 52 Z" fill="#6B4C3B" stroke="#3E2D28" stroke-width="2.2"/><path d="M40 28a5 5 0 0 1 10-2 5 5 0 0 1 10 2 4 4 0 0 1 0 8H40a4 4 0 0 1 0-8z" fill="#FFFDF8" stroke="#3E2D28" stroke-width="1.6"/>',
+      '<path d="M27 38 L31 24 H69 L73 38 Z" fill="#1E3A5F" stroke="#3E2D28" stroke-width="2.2"/><circle cx="50" cy="30" r="3.5" fill="#FFD166"/>',
+      '<path d="M26 50 C26 27, 74 27, 74 50 C64 40, 36 40, 26 50 Z" fill="#334155" stroke="#3E2D28" stroke-width="2.2"/><path d="M43 28 H57 M50 24 V32" stroke="#FFD166" stroke-width="2.4"/>',
+      '<path d="M28 38 C30 22, 70 22, 72 38 Z" fill="#E07A5F" stroke="#3E2D28" stroke-width="2.2"/><path d="M30 35 Q50 31 70 35" stroke="#FFD166" stroke-width="3" fill="none"/>',
+      '<circle cx="50" cy="54" r="29" fill="rgba(186,230,253,0.22)" stroke="#38BDF8" stroke-width="2.6"/>',
+      '<path d="M30 38 L34 22 H66 L70 38 Z" fill="#0F766E" stroke="#3E2D28" stroke-width="2.2"/><circle cx="50" cy="30" r="4.5" fill="#FEF3C7" stroke="#3E2D28" stroke-width="1.6"/>',
+      '<path d="M30 36 L27 20 L40 28 L50 14 L60 28 L73 20 L70 36 Z" fill="#FFD166" stroke="#3E2D28" stroke-width="2.2" stroke-linejoin="round"/><circle cx="50" cy="27" r="3" fill="#EC4899"/>'
     ];
     return '<svg class="npc-svg" width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' +
       '<circle cx="50" cy="50" r="46" fill="' + bg + '" stroke="var(--border)" stroke-width="2"/>' +
@@ -398,7 +541,27 @@
       '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#EDF1F8"/><path d="M18 44V30M28 44V24M38 44V28M48 44V18" stroke="#4E6BA6" stroke-width="5.5" stroke-linecap="round"/><path d="M16 46h32" stroke="#3E2D28" stroke-width="2.4" stroke-linecap="round"/></svg>',
       '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#EDF7ED"/><path d="M32 46V26M32 34c-11 0-14-7-14-14 9 0 14 4 14 14zM32 38c10 0 13-6 13-13-8 0-13 4-13 13z" fill="#82C98A" stroke="#3E2D28" stroke-width="2.4" stroke-linejoin="round"/></svg>',
       '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#F1ECFF"/><rect x="15" y="23" width="34" height="23" rx="6" fill="#7E6BC4" stroke="#3E2D28" stroke-width="2.4"/><circle cx="32" cy="34.5" r="7" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2.2"/><circle cx="32" cy="34.5" r="3" fill="#FFD166"/></svg>',
-      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#E8F4FF"/><circle cx="32" cy="32" r="16" fill="#5BA4E6" stroke="#3E2D28" stroke-width="2.4"/><ellipse cx="32" cy="32" rx="8" ry="16" fill="none" stroke="#FFFDF8" stroke-width="2"/><path d="M16 32h32" stroke="#FFFDF8" stroke-width="2"/></svg>'
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#E8F4FF"/><circle cx="32" cy="32" r="16" fill="#5BA4E6" stroke="#3E2D28" stroke-width="2.4"/><ellipse cx="32" cy="32" rx="8" ry="16" fill="none" stroke="#FFFDF8" stroke-width="2"/><path d="M16 32h32" stroke="#FFFDF8" stroke-width="2"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#FFECE8"/><path d="M18 46L44 20" stroke="#3E2D28" stroke-width="2.6" stroke-linecap="round"/><circle cx="28" cy="36" r="5" fill="#FF6B5B" stroke="#3E2D28" stroke-width="2.2"/><circle cx="35" cy="29" r="5" fill="#FFD166" stroke="#3E2D28" stroke-width="2.2"/><circle cx="42" cy="22" r="5" fill="#FF8FAB" stroke="#3E2D28" stroke-width="2.2"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#EAF4FF"/><rect x="14" y="30" width="36" height="14" rx="4" fill="#89C2F5" stroke="#3E2D28" stroke-width="2.4"/><rect x="18" y="23" width="12" height="7" rx="3" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2"/><path d="M16 44v4M48 44v4" stroke="#3E2D28" stroke-width="2.6" stroke-linecap="round"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#F4EFE8"/><path d="M14 26L32 16l18 10H14z" fill="#A47551" stroke="#3E2D28" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 26v16M32 26v16M44 26v16M14 44h36" stroke="#3E2D28" stroke-width="2.6" stroke-linecap="round"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#E8F8EE"/><path d="M32 18c8 7 12 14 12 20a12 12 0 0 1-24 0c0-6 4-13 12-20z" fill="#74C69D" stroke="#3E2D28" stroke-width="2.4"/><circle cx="32" cy="36" r="4" fill="#FFFDF8"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#FFF0F5"/><path d="M19 34h26l-4 13H23l-4-13z" fill="#FFB3C6" stroke="#3E2D28" stroke-width="2.4"/><path d="M18 34c0-8 6-13 14-13s14 5 14 13H18z" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2.4"/><circle cx="32" cy="18" r="3.8" fill="#FF6B8B" stroke="#3E2D28" stroke-width="1.8"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#E8F7EE"/><path d="M14 45L32 18l18 27H14z" fill="#52B788" stroke="#3E2D28" stroke-width="2.4" stroke-linejoin="round"/><path d="M27 45l5-10 5 10" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2.2"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#E6F8F5"/><rect x="15" y="28" width="34" height="14" rx="6" fill="#2A9D8F" stroke="#3E2D28" stroke-width="2.4"/><circle cx="23" cy="43" r="4" fill="#3E2D28"/><circle cx="41" cy="43" r="4" fill="#3E2D28"/><path d="M33 21l-4 8h6l-4 7" fill="none" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#FFEBF4"/><rect x="15" y="21" width="34" height="22" rx="6" fill="#F472B6" stroke="#3E2D28" stroke-width="2.4"/><path d="M28 27l10 5-10 5V27z" fill="#FFFDF8" stroke="#3E2D28" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#EFEAFF"/><rect x="14" y="24" width="36" height="18" rx="9" fill="#6D28D9" stroke="#3E2D28" stroke-width="2.4"/><path d="M22 33h6M25 30v6" stroke="#FFFDF8" stroke-width="2.4" stroke-linecap="round"/><circle cx="40" cy="31" r="2.2" fill="#38BDF8"/><circle cx="44" cy="35" r="2.2" fill="#FFD166"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#FFF6E0"/><circle cx="32" cy="32" r="14" fill="#FDE047" stroke="#3E2D28" stroke-width="2.4"/><circle cx="32" cy="32" r="7" fill="#F59E0B" stroke="#3E2D28" stroke-width="2"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#EAF2FF"/><rect x="18" y="16" width="28" height="32" rx="5" fill="#3B82F6" stroke="#3E2D28" stroke-width="2.4"/><circle cx="32" cy="30" r="6" fill="#FFD166" stroke="#3E2D28" stroke-width="1.8"/><path d="M24 41h16" stroke="#FFFDF8" stroke-width="2.2" stroke-linecap="round"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#FFF5E4"/><rect x="17" y="20" width="30" height="26" rx="4" fill="#FDE68A" stroke="#3E2D28" stroke-width="2.4"/><path d="M17 30h30M27 30v16" stroke="#3E2D28" stroke-width="2.2"/><circle cx="39" cy="25" r="2.5" fill="#E07A5F"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#FFEBEA"/><path d="M32 16l14 6v10c0 9-6 14-14 17-8-3-14-8-14-17V22l14-6z" fill="#EF4444" stroke="#3E2D28" stroke-width="2.4"/><path d="M26 32h12M32 26v12" stroke="#FFFDF8" stroke-width="3.2" stroke-linecap="round"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#F2EEFF"/><path d="M18 39h28a7 7 0 0 0 0-14 10 10 0 0 0-19-2 7 7 0 0 0-9 16z" fill="#C4B5FD" stroke="#3E2D28" stroke-width="2.4"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#EAF0F8"/><rect x="18" y="20" width="28" height="28" rx="4" fill="#1E3A5F" stroke="#3E2D28" stroke-width="2.4"/><path d="M26 20v-4h12v4" fill="none" stroke="#3E2D28" stroke-width="2.2"/><circle cx="32" cy="31" r="4.5" fill="#FFD166"/><path d="M24 41h16" stroke="#FFFDF8" stroke-width="2.2" stroke-linecap="round"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#EDF1F5"/><path d="M32 16v30M18 24h28M22 46h20" stroke="#3E2D28" stroke-width="2.6" stroke-linecap="round"/><path d="M18 24l-4 10h8l-4-10zM46 24l-4 10h8l-4-10z" fill="#FFD166" stroke="#3E2D28" stroke-width="2"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#FFF0E8"/><path d="M18 32c0-8 6-14 14-14s14 6 14 14-6 14-14 14-14-6-14-14z" fill="#E07A5F" stroke="#3E2D28" stroke-width="2.4"/><path d="M24 32l8-8 8 8-8 8-8-8z" fill="#FFD166" stroke="#3E2D28" stroke-width="2"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#E8F2FF"/><circle cx="32" cy="32" r="11" fill="#38BDF8" stroke="#3E2D28" stroke-width="2.4"/><ellipse cx="32" cy="32" rx="22" ry="7" transform="rotate(-20 32 32)" fill="none" stroke="#FFD166" stroke-width="3"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#E8F7F4"/><circle cx="32" cy="32" r="15" fill="#FEF3C7" stroke="#3E2D28" stroke-width="2.4"/><path d="M32 23v10l7 4" fill="none" stroke="#0F766E" stroke-width="2.8" stroke-linecap="round"/></svg>',
+      '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#F5EBFF"/><path d="M16 42l-2-16 10 8 8-16 8 16 10-8-2 16z" fill="#FFD166" stroke="#3E2D28" stroke-width="2.4" stroke-linejoin="round"/><circle cx="32" cy="34" r="3.8" fill="#EC4899"/></svg>'
     ];
     return '<div class="map-art' + (locked ? ' locked-art' : '') + '">' + (svgs[mapIdx] || svgs[0]) +
       (locked ? '<span class="lock-pin" aria-hidden="true">' + I.lock(12) + '</span>' : '') + '</div>';
@@ -503,6 +666,26 @@
     if (id === 'hat_herb') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 40 L52 24" stroke="#689F77" stroke-width="4" stroke-linecap="round"/><circle cx="44" cy="27" r="7" fill="#8CC5A8" stroke="#3E2D28" stroke-width="2.2"/><circle cx="52" cy="22" r="4.5" fill="#FFD166" stroke="#3E2D28" stroke-width="2"/></svg>';
     if (id === 'hat_artist') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="34" rx="23" ry="11" transform="rotate(9 32 34)" fill="#7E6BC4" stroke="#3E2D28" stroke-width="2.8"/><path d="M33 22 L29 16" stroke="#3E2D28" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="34" r="3.5" fill="#FFD166"/></svg>';
     if (id === 'hat_explorer') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="40" rx="25" ry="7" fill="#D9A760" stroke="#3E2D28" stroke-width="2.6"/><path d="M18 39 C20 20, 44 20, 46 39 Z" fill="#D9A760" stroke="#3E2D28" stroke-width="2.6"/><circle cx="32" cy="29" r="5" fill="#5BA4E6" stroke="#3E2D28" stroke-width="2"/></svg>';
+    if (id === 'hat_skewer') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 42 C14 22, 50 22, 52 42 Z" fill="#FF6B5B" stroke="#3E2D28" stroke-width="2.6"/><path d="M11 42 Q32 37 53 42" fill="none" stroke="#FFD166" stroke-width="3.6"/><circle cx="32" cy="24" r="4" fill="#FFD166" stroke="#3E2D28" stroke-width="2"/></svg>';
+    if (id === 'hat_sleepmask') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="24" width="44" height="18" rx="9" fill="#BFDBFE" stroke="#3E2D28" stroke-width="2.6"/><path d="M19 33 Q24 37 29 33 M35 33 Q40 37 45 33" fill="none" stroke="#3E2D28" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    if (id === 'hat_scholar') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="40" rx="24" ry="6" fill="#8D6E63" stroke="#3E2D28" stroke-width="2.6"/><path d="M18 39 L22 20 H42 L46 39 Z" fill="#8D6E63" stroke="#3E2D28" stroke-width="2.6"/><path d="M20 35 H44" stroke="#FFD166" stroke-width="3.4"/></svg>';
+    if (id === 'hat_towel') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><circle cx="14" cy="34" r="9" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2.4"/><circle cx="50" cy="34" r="9" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2.4"/><path d="M16 40 C20 20, 44 20, 48 40 Z" fill="#D8F3DC" stroke="#3E2D28" stroke-width="2.6"/></svg>';
+    if (id === 'hat_cupcake') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 42 C14 22, 50 22, 50 42 Z" fill="#FFF5E4" stroke="#3E2D28" stroke-width="2.6"/><circle cx="32" cy="20" r="5" fill="#FF6B8B" stroke="#3E2D28" stroke-width="2"/><path d="M16 40 H48" stroke="#FFB3C6" stroke-width="4"/></svg>';
+    if (id === 'hat_bucket') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 42 L18 22 H46 L54 42 Q32 37 10 42 Z" fill="#52B788" stroke="#3E2D28" stroke-width="2.6"/><path d="M17 36 H47" stroke="#FFD166" stroke-width="3.4"/></svg>';
+    if (id === 'hat_racing') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 40 C14 18, 50 18, 52 40 Z" fill="#2A9D8F" stroke="#3E2D28" stroke-width="2.6"/><path d="M8 40 Q32 34 58 42" fill="none" stroke="#3E2D28" stroke-width="3.6" stroke-linecap="round"/><path d="M29 24 L36 24 L31 34" fill="none" stroke="#FFD166" stroke-width="2.8" stroke-linecap="round"/></svg>';
+    if (id === 'hat_ringlight') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 46 C18 28, 46 28, 50 46" fill="none" stroke="#F472B6" stroke-width="3.6" stroke-linecap="round"/><circle cx="32" cy="22" r="9" fill="none" stroke="#FFD166" stroke-width="3.8"/></svg>';
+    if (id === 'hat_gamer') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 38 C14 14, 50 14, 50 38" fill="none" stroke="#4C1D95" stroke-width="4.2" stroke-linecap="round"/><rect x="9" y="32" width="10" height="18" rx="5" fill="#38BDF8" stroke="#3E2D28" stroke-width="2.4"/><rect x="45" y="32" width="10" height="18" rx="5" fill="#38BDF8" stroke="#3E2D28" stroke-width="2.4"/></svg>';
+    if (id === 'hat_sunflower') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="40" rx="25" ry="7" fill="#FDE047" stroke="#3E2D28" stroke-width="2.6"/><path d="M18 39 C20 20, 44 20, 46 39 Z" fill="#F59E0B" stroke="#3E2D28" stroke-width="2.6"/><circle cx="32" cy="29" r="5" fill="#78350F"/></svg>';
+    if (id === 'hat_oxford') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 29 L32 17 L56 29 L32 41 Z" fill="#1D4ED8" stroke="#3E2D28" stroke-width="2.6" stroke-linejoin="round"/><path d="M50 32 V46" stroke="#FFD166" stroke-width="3" stroke-linecap="round"/></svg>';
+    if (id === 'hat_painter') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="34" rx="23" ry="11" transform="rotate(-8 32 34)" fill="#F59E0B" stroke="#3E2D28" stroke-width="2.6"/><circle cx="24" cy="34" r="3" fill="#EF4444"/><circle cx="36" cy="31" r="3" fill="#3B82F6"/></svg>';
+    if (id === 'hat_medic') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 42 C16 20, 48 20, 50 42 Z" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2.6"/><path d="M26 32 H38 M32 26 V38" stroke="#EF4444" stroke-width="3.6" stroke-linecap="round"/></svg>';
+    if (id === 'hat_cloud') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 46 C18 30, 46 30, 50 46" fill="none" stroke="#A78BFA" stroke-width="3.4" stroke-linecap="round"/><path d="M20 28a8 8 0 0 1 14-3 8 8 0 0 1 14 3 6 6 0 0 1 0 11H20a6 6 0 0 1 0-11z" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2.2"/></svg>';
+    if (id === 'hat_badgehat') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 40 L17 20 H47 L52 40 Z" fill="#1E3A5F" stroke="#3E2D28" stroke-width="2.6"/><path d="M11 40 Q32 35 53 40" fill="none" stroke="#38BDF8" stroke-width="3.8"/><circle cx="32" cy="29" r="4.5" fill="#FFD166"/></svg>';
+    if (id === 'hat_scales') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 42 C16 20, 48 20, 50 42 Z" fill="#475569" stroke="#3E2D28" stroke-width="2.6"/><path d="M22 31 H42 M32 25 V37" stroke="#FFD166" stroke-width="3.2" stroke-linecap="round"/></svg>';
+    if (id === 'hat_embroidery') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 42 C16 20, 48 20, 50 42 Z" fill="#E07A5F" stroke="#3E2D28" stroke-width="2.6"/><path d="M16 38 Q32 33 48 38" fill="none" stroke="#FFD166" stroke-width="3.8"/><circle cx="32" cy="28" r="4.5" fill="#81B29A" stroke="#3E2D28" stroke-width="2"/></svg>';
+    if (id === 'hat_astro') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="20" fill="#E0F2FE" stroke="#38BDF8" stroke-width="3"/><path d="M20 26 Q32 20 44 26" fill="none" stroke="#FFFDF8" stroke-width="3" stroke-linecap="round"/></svg>';
+    if (id === 'hat_clock') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M16 42 L20 20 H44 L48 42 Z" fill="#0F766E" stroke="#3E2D28" stroke-width="2.6"/><circle cx="32" cy="31" r="7" fill="#FEF3C7" stroke="#3E2D28" stroke-width="2"/><path d="M32 27 V31 H36" stroke="#3E2D28" stroke-width="2" stroke-linecap="round"/></svg>';
+    if (id === 'hat_legend') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 44 L8 20 L23 30 L32 12 L41 30 L56 20 L52 44 Z" fill="#FFD166" stroke="#3E2D28" stroke-width="2.6" stroke-linejoin="round"/><circle cx="22" cy="35" r="3" fill="#38BDF8"/><circle cx="32" cy="32" r="4" fill="#EC4899"/><circle cx="42" cy="35" r="3" fill="#A855F7"/></svg>';
     if (id === 'top_tang') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#E65265" stroke="#3E2D28" stroke-width="2.8"/><path d="M32 24 V52" stroke="#FFD166" stroke-width="2.8"/><circle cx="32" cy="34" r="2.5" fill="#FFD166"/><circle cx="32" cy="43" r="2.5" fill="#FFD166"/></svg>';
     if (id === 'top_cheong') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#4DA8A9" stroke="#3E2D28" stroke-width="2.8"/><path d="M26 26 Q38 30 44 50" fill="none" stroke="#FFF3C4" stroke-width="2.6" stroke-linecap="round"/></svg>';
     if (id === 'top_chef') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2.8"/><rect x="21" y="31" width="22" height="21" rx="2" fill="#FF7F9B" stroke="#3E2D28" stroke-width="2.2"/><path d="M26 40 H38" stroke="#FFF" stroke-width="2.4" stroke-linecap="round"/></svg>';
@@ -535,6 +718,26 @@
     if (id === 'top_linen') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#E9DFCE" stroke="#3E2D28" stroke-width="2.8"/><path d="M23 26 L40 50" stroke="#689F77" stroke-width="3.4" stroke-linecap="round"/></svg>';
     if (id === 'top_camera') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#89B4FA" stroke="#3E2D28" stroke-width="2.8"/><rect x="24" y="34" width="16" height="12" rx="2.5" fill="#3E2D28"/><circle cx="32" cy="40" r="3.5" fill="#FFD166"/></svg>';
     if (id === 'top_globe') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M13 52 C13 21, 51 21, 51 52 Z" fill="#4E5BA6" stroke="#3E2D28" stroke-width="2.8"/><circle cx="24" cy="39" r="2.6" fill="#FFD166"/><circle cx="32" cy="43" r="3" fill="#FFFDF8"/><circle cx="40" cy="38" r="2.6" fill="#FFD166"/></svg>';
+    if (id === 'top_street') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#FF6B5B" stroke="#3E2D28" stroke-width="2.8"/><path d="M22 36 H42 M24 44 H40" stroke="#FFD166" stroke-width="3" stroke-linecap="round"/></svg>';
+    if (id === 'top_robe') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#FFF8F0" stroke="#3E2D28" stroke-width="2.8"/><path d="M24 26 L36 50 M40 26 L28 50" stroke="#89C2F5" stroke-width="2.8"/><path d="M20 42 H44" stroke="#89C2F5" stroke-width="3"/></svg>';
+    if (id === 'top_museum') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#8D6E63" stroke="#3E2D28" stroke-width="2.8"/><path d="M24 25 L32 39 L40 25" fill="#F5E6D3" stroke="#3E2D28" stroke-width="2.2"/><circle cx="32" cy="45" r="3" fill="#FFD166"/></svg>';
+    if (id === 'top_spa') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#D8F3DC" stroke="#3E2D28" stroke-width="2.8"/><path d="M24 26 L40 50" stroke="#74C69D" stroke-width="3.4" stroke-linecap="round"/></svg>';
+    if (id === 'top_baker') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#FFF5E4" stroke="#3E2D28" stroke-width="2.8"/><rect x="21" y="30" width="22" height="22" rx="2" fill="#FFB3C6" stroke="#3E2D28" stroke-width="2.2"/><circle cx="32" cy="41" r="3.8" fill="#FFFDF8"/></svg>';
+    if (id === 'top_camp') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#52B788" stroke="#3E2D28" stroke-width="2.8"/><path d="M32 25 V52" stroke="#3E2D28" stroke-width="2.4"/><path d="M20 40 H28 M36 40 H44" stroke="#FFD166" stroke-width="2.8"/></svg>';
+    if (id === 'top_driver') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#2A9D8F" stroke="#3E2D28" stroke-width="2.8"/><path d="M18 39 H46" stroke="#FFFDF8" stroke-width="3.6"/><path d="M32 25 V52" stroke="#FFD166" stroke-width="2.4"/></svg>';
+    if (id === 'top_creator') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#F472B6" stroke="#3E2D28" stroke-width="2.8"/><path d="M26 28 V42 M38 28 V42" stroke="#FFFDF8" stroke-width="2.8" stroke-linecap="round"/><circle cx="32" cy="44" r="3.2" fill="#FFD166"/></svg>';
+    if (id === 'top_gamer') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#4C1D95" stroke="#3E2D28" stroke-width="2.8"/><path d="M21 32 L32 42 L43 32" fill="none" stroke="#38BDF8" stroke-width="3.4" stroke-linecap="round"/></svg>';
+    if (id === 'top_volunteer') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#F59E0B" stroke="#3E2D28" stroke-width="2.8"/><path d="M25 25 L32 38 L39 25" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2.2"/><circle cx="32" cy="44" r="3.5" fill="#FFFDF8"/></svg>';
+    if (id === 'top_campus') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#3B82F6" stroke="#3E2D28" stroke-width="2.8"/><path d="M22 27 V51 M42 27 V51" stroke="#FFFDF8" stroke-width="3.2"/><circle cx="32" cy="40" r="3.8" fill="#FFD166"/></svg>';
+    if (id === 'top_decor') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#FDE68A" stroke="#3E2D28" stroke-width="2.8"/><rect x="24" y="36" width="16" height="10" rx="2" fill="#92400E"/></svg>';
+    if (id === 'top_medic') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#EF4444" stroke="#3E2D28" stroke-width="2.8"/><path d="M26 39 H38 M32 33 V45" stroke="#FFFDF8" stroke-width="3.4" stroke-linecap="round"/></svg>';
+    if (id === 'top_mindful') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#C4B5FD" stroke="#3E2D28" stroke-width="2.8"/><path d="M22 39 Q32 46 42 39" fill="none" stroke="#FFFDF8" stroke-width="3" stroke-linecap="round"/></svg>';
+    if (id === 'top_expo') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#1E3A5F" stroke="#3E2D28" stroke-width="2.8"/><path d="M24 25 L32 40 L40 25" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2.2"/><rect x="37" y="38" width="8" height="6" rx="1.5" fill="#FFD166"/></svg>';
+    if (id === 'top_law') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#475569" stroke="#3E2D28" stroke-width="2.8"/><path d="M25 25 L32 41 L39 25" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2.2"/><circle cx="32" cy="46" r="2.8" fill="#FFD166"/></svg>';
+    if (id === 'top_craft') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#E07A5F" stroke="#3E2D28" stroke-width="2.8"/><path d="M24 26 Q38 31 44 50" fill="none" stroke="#F4F1DE" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="36" r="2.8" fill="#FFD166"/></svg>';
+    if (id === 'top_astro') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#F8FAFC" stroke="#3E2D28" stroke-width="2.8"/><rect x="23" y="34" width="18" height="11" rx="3" fill="#38BDF8" stroke="#3E2D28" stroke-width="2"/></svg>';
+    if (id === 'top_growth') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52 C14 22, 50 22, 50 52 Z" fill="#0F766E" stroke="#3E2D28" stroke-width="2.8"/><path d="M24 25 L32 39 L40 25" fill="#FEF3C7" stroke="#3E2D28" stroke-width="2.2"/><path d="M20 45 H44" stroke="#FFD166" stroke-width="2.8"/></svg>';
+    if (id === 'top_legend') return '<svg class="art-svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 52 C12 21, 52 21, 52 52 Z" fill="#7C3AED" stroke="#3E2D28" stroke-width="2.8"/><path d="M21 26 L32 40 L43 26" fill="#FFD166" stroke="#3E2D28" stroke-width="2.2"/><circle cx="32" cy="43" r="4" fill="#FF6B93"/></svg>';
     return I.award(size * 0.65);
   }
 
