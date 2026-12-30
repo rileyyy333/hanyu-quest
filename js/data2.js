@@ -431,7 +431,7 @@
           ['新年到了，祝您身体健康、工作顺利，把最美的祝福送给您！', 'Xīnnián dào le, zhù nín shēntǐ jiànkāng, gōngzuò shùnlì, bǎ zuìměi de zhùfú sònggěi nín!', 'Năm mới đến rồi, chúc anh/chị dồi dào sức khỏe, công việc thuận lợi, xin gửi những lời chúc đẹp nhất tới anh/chị!', '🎉'],
           ['祝你新的一年学业进步、心想事成、每天都开开心心！', 'Zhù nǐ xīn de yì nián xuéyè jìnbù, xīnxiǎng-shìchéng, měitiān dōu kāikāi-xīnxīn!', 'Chúc bạn năm mới học hành tiến bộ, ước gì được nấy, mỗi ngày đều vui vẻ hạnh phúc!', '🌸'],
           ['恭喜发财、万事如意，愿我们的友谊长长久久！', 'Gōngxǐ fācái, wànshì rúyì, yuàn wǒmen de yǒuyì chángcháng-jiǔjiǔ!', 'Chúc mừng phát tài, vạn sự như ý, mong tình bạn của chúng ta mãi bền lâu!', '🥂'],
-          ['逢年过节别忘了给远方的家人打个视频电话报平安。', 'Féngnián-guòjié bié wàngle gěi yuǎnfāng de jiārén dǎ ge shìpín diànhuà bào píng'ān.', 'Dịp lễ Tết đừng quên gọi video cho người thân phương xa để báo bình an nhé.', '📱'],
+          ['逢年过节别忘了给远方的家人打个视频电话报平安。', 'Féngnián-guòjié bié wàngle gěi yuǎnfāng de jiārén dǎ ge shìpín diànhuà bào píng\'ān.', 'Dịp lễ Tết đừng quên gọi video cho người thân phương xa để báo bình an nhé.', '📱'],
           ['传承这些温暖的传统习俗，让生活更有仪式感和人情味。', 'Chuánchéng zhèxiē wēnnuǎn de chuántǒng xísú, ràng shēnghuó gèng yǒu yíshìgǎn hé rénqíngwèi.', 'Giữ gìn những phong tục truyền thống ấm áp này khiến cuộc sống thêm ý nghĩa và đậm tình người.', '❤️']] },
         { id: 'm18l5', zh: '过年拜年对话', vi: 'Đối thoại chúc Tết (BOSS)', type: 'dialogue', npc: { name: '王奶奶 · Bà nội Vương' },
           lines: [
@@ -518,7 +518,7 @@
           { zh: '勇敢', py: 'yǒnggǎn', hv: 'dũng cảm', vi: 'Dũng cảm', exZh: '别被害怕拖住脚步，勇敢去尝试你一直想做的事吧！', exPy: 'Bié bèi hàipà tuōzhù jiǎobù, yǒnggǎn qù chángshì nǐ yìzhí xiǎng zuò de shì ba!', exVi: 'Đừng để nỗi sợ níu chân bạn, hãy dũng cảm thử làm điều bạn luôn ấp ủ nhé!', tip: '2 thanh 3 đi liền → đọc thành yónggǎn (thanh 2 + thanh 3)' },
           { zh: '心态', py: 'xīntài', hv: 'tâm thái', vi: 'Tâm thế, thái độ tinh thần', exZh: '遇到挫折时调整好心态，把失败当成下次成功的经验。', exPy: 'Yùdào cuòzhé shí tiáozhěnghǎo xīntài, bǎ shībài dàngchéng xiàcì chénggōng de jīngyàn.', exVi: 'Khi gặp trắc trở hãy điều chỉnh tốt tâm thế, coi thất bại là kinh nghiệm cho lần thành công tới.', tip: 'xīn (x- âm mặt lưỡi, thanh 1) + tài (t- bật hơi, thanh 4)' },
           { zh: '规划', py: 'guīhuà', hv: 'quy hoạch', vi: 'Kế hoạch, định hướng', exZh: '我已经做好了明年的学习规划，准备冲刺更高的汉语等级。', exPy: 'Wǒ yǐjīng zuòhǎo le míngnián de xuéxí guīhuà, zhǔnbèi chōngcì gèng gāo de Hànyǔ děngjí.', exVi: 'Tôi đã lập xong kế hoạch học tập cho năm tới, chuẩn bị bứt phá lên trình độ Hán ngữ cao hơn.', tip: 'guī (thanh 1 ngang cao) + huà (thanh 4)' },
-          { zh: '感恩', py: 'gǎn''ēn', vi: 'Biết ơn', exZh: '感恩一路上鼓励我的老师和朋友，也感谢没有放弃的自己。', exPy: 'Gǎn'ēn yílù shang gǔlì wǒ de lǎoshī hé péngyou, yě gǎnxiè méiyǒu fàngqì de zìjǐ.', exVi: 'Biết ơn thầy cô và bạn bè đã động viên suốt chặng đường, và cũng cảm ơn chính mình vì đã không bỏ cuộc.', tip: 'gǎn (nửa thanh 3) + ēn (thanh 1 ngang cao)' },
+          { zh: '感恩', py: 'gǎn\'ēn', hv: 'cảm ân', vi: 'Biết ơn', exZh: '感恩一路上鼓励我的老师和朋友，也感谢没有放弃的自己。', exPy: 'Gǎn\'ēn yílù shang gǔlì wǒ de lǎoshī hé péngyou, yě gǎnxiè méiyǒu fàngqì de zìjǐ.', exVi: 'Biết ơn thầy cô và bạn bè đã động viên suốt chặng đường, và cũng cảm ơn chính mình vì đã không bỏ cuộc.', tip: 'gǎn (nửa thanh 3) + ēn (thanh 1 ngang cao)' },
           { zh: '未来', py: 'wèilái', hv: 'vị lai', vi: 'Tương lai', exZh: '多掌握一门语言就像多打开一扇窗，让未来拥有更多可能！', exPy: 'Duō zhǎngwò yì mén yǔyán jiù xiàng duō dǎkāi yí shàn chuāng, ràng wèilái yōngyǒu gèng duō kěnéng!', exVi: 'Nắm vững thêm một ngôn ngữ giống như mở thêm một khung cửa sổ, giúp tương lai có thêm bao cơ hội!', tip: 'wèi (thanh 4) + lái (thanh 2 đi lên)' }
         ] },
         { id: 'm20l1', zh: '自信开口', vi: 'Tự tin mở lời', items: [
@@ -541,10 +541,10 @@
           ['种一棵树最好的时间是十年前，其次就是现在！', 'Zhòng yì kē shù zuìhǎo de shíjiān shì shí nián qián, qícì jiùshì xiànzài!', 'Thời điểm tốt nhất để trồng một cái cây là mười năm trước, và thời điểm tốt thứ hai chính là ngay bây giờ!', '🌱']] },
         { id: 'm20l4', zh: '感恩与收获', vi: 'Biết ơn & gặt hái thành quả', items: [
           ['回过头看这一年坚持打卡的日子，我真的收获了太多。', 'Huíguotóu kàn zhè yì nián jiānchí dǎkǎ de rìzi, wǒ zhēnde shōuhuò le tài duō.', 'Nhìn lại một năm kiên trì điểm danh học mỗi ngày, tôi thật sự đã gặt hái được quá nhiều.', '🏆'],
-          ['感恩一路上鼓励我的老师和朋友，也感谢没有放弃的自己。', 'Gǎn'ēn yílù shang gǔlì wǒ de lǎoshī hé péngyou, yě gǎnxiè méiyǒu fàngqì de zìjǐ.', 'Biết ơn thầy cô và bạn bè đã động viên suốt chặng đường, và cũng cảm ơn chính mình vì đã không bỏ cuộc.', '💐'],
+          ['感恩一路上鼓励我的老师和朋友，也感谢没有放弃的自己。', 'Gǎn\'ēn yílù shang gǔlì wǒ de lǎoshī hé péngyou, yě gǎnxiè méiyǒu fàngqì de zìjǐ.', 'Biết ơn thầy cô và bạn bè đã động viên suốt chặng đường, và cũng cảm ơn chính mình vì đã không bỏ cuộc.', '💐'],
           ['走完这二十张冒险地图，你已经拥有了扎实的汉语沟通力！', 'Zǒuwán zhè èrshí zhāng màoxiǎn dìtú, nǐ yǐjīng yōngyǒu le zhāshi de Hànyǔ gōutōnglì!', 'Đi hết hai mươi bản đồ phiêu lưu này, bạn đã sở hữu năng lực giao tiếp tiếng Trung vững vàng rồi!', '🗺️'],
           ['每一次用心听、大声说，都在悄悄改变你的世界。', 'Měi yí cì yòngxīn tīng, dàshēng shuō, dōu zài qiāoqiāo gǎibiàn nǐ de shìjiè.', 'Mỗi lần chăm chú lắng nghe và mạnh dạn cất lời đều đang âm thầm thay đổi thế giới của bạn.', '🌈'],
-          ['愿你带着这份勇气和热爱，奔向更加闪亮的未来！', 'Yuàn nǐ dàizhe zhè fèn yǒngqì hé rè'ài, bēnxiàng gèngjiā shǎnliàng de wèilái!', 'Chúc bạn mang theo lòng dũng cảm và niềm đam mê này tiến bước tới một tương lai rực rỡ hơn nữa!', '🌟']] },
+          ['愿你带着这份勇气和热爱，奔向更加闪亮的未来！', 'Yuàn nǐ dàizhe zhè fèn yǒngqì hé rè\'ài, bēnxiàng gèngjiā shǎnliàng de wèilái!', 'Chúc bạn mang theo lòng dũng cảm và niềm đam mê này tiến bước tới một tương lai rực rỡ hơn nữa!', '🌟']] },
         { id: 'm20l5', zh: '毕业与未来对话', vi: 'Đối thoại trưởng thành & ước mơ (BOSS)', type: 'dialogue', npc: { name: '学姐小雅 · Chị khóa trên Tiểu Nhã' },
           lines: [
             { npcZh: '恭喜你一路闯到第二十张地图啦！回想刚开始学中文的时候，你觉得自己最大的变化是什么？', npcPy: 'Gōngxǐ nǐ yílù chuǎngdào dì-èrshí zhāng dìtú la! Huíxiǎng gāng kāishǐ xué Zhōngwén de shíhou, nǐ juéde zìjǐ zuìdà de biànhuà shì shénme?', npcVi: 'Chúc mừng em đã vượt ải đến tận bản đồ thứ 20 rồi! Nhớ lại lúc mới bắt đầu học tiếng Trung, em thấy thay đổi lớn nhất của mình là gì?',
@@ -557,7 +557,7 @@
               answerZh: '我想先拿下 HSK 4 级证书，再用中文交更多朋友，让自己的未来有更多可能！', answerPy: 'Wǒ xiǎng xiān náxià HSK sì jí zhèngshū, zài yòng Zhōngwén jiāo gèng duō péngyou, ràng zìjǐ de wèilái yǒu gèng duō kěnéng!', answerVi: 'Em muốn chinh phục chứng chỉ HSK 4 trước, rồi dùng tiếng Trung kết thêm nhiều bạn mới để tương lai có thật nhiều cơ hội hơn!',
               distractors: ['谢谢您的热心提醒和帮助，只要每天往前迈出一小步，离自己的梦想就会更近一步。', '对了，我还想顺便问一下，真正的成熟不是没有烦恼，而是懂得温柔地接纳不完美。', '学会独立解决生活和工作中的难题，是成长的重要标志。'] },
             { npcZh: '太棒的规划了！最后有什么话，想对一路坚持到今天的自己说吗？', npcPy: 'Tài bàng de guīhuà le! Zuìhòu yǒu shénme huà, xiǎng duì yílù jiānchí dào jīntiān de zìjǐ shuō ma?', npcVi: 'Kế hoạch tuyệt vời quá! Cuối cùng em có lời nào muốn nhắn nhủ với chính bản thân mình vì đã kiên trì đến hôm nay không?',
-              answerZh: '感恩所有帮助过我的人，更要感谢一直没有放弃的自己，未来我们继续加油！', answerPy: 'Gǎn'ēn suǒyǒu bāngzhùguo wǒ de rén, gèng yào gǎnxiè yìzhí méiyǒu fàngqì de zìjǐ, wèilái wǒmen jìxù jiāyóu!', answerVi: 'Em biết ơn tất cả những người đã giúp đỡ mình, và càng cảm ơn chính mình đã không bỏ cuộc, tương lai cùng cố gắng tiếp nhé!',
+              answerZh: '感恩所有帮助过我的人，更要感谢一直没有放弃的自己，未来我们继续加油！', answerPy: 'Gǎn\'ēn suǒyǒu bāngzhùguo wǒ de rén, gèng yào gǎnxiè yìzhí méiyǒu fàngqì de zìjǐ, wèilái wǒmen jìxù jiāyóu!', answerVi: 'Em biết ơn tất cả những người đã giúp đỡ mình, và càng cảm ơn chính mình đã không bỏ cuộc, tương lai cùng cố gắng tiếp nhé!',
               distractors: ['对了，我还想顺便问一下，回过头看这一年坚持打卡的日子，我真的收获了太多。', '如果时间来得及的话，我觉得学习一门新语言充满挑战，但突破自己的感觉太棒了。', '压力大的时候允许自己暂停休息一会儿，再重新出发。'] }
           ] }
       ]
