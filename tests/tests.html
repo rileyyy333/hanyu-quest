@@ -52,7 +52,16 @@ t('numToZh edge cases 0/100/105/115',Sp.numToZh(0)==='零'&&Sp.numToZh(100)==='�
 t('sim 2 vs 两 & 的/地/得',Sp.similarity('2位','两位')===1&&Sp.similarity('安安静静的陪着你','安安静静地陪着你')===1);
 t('sim wrong low',Sp.starsFor(Sp.similarity('你好','我要这个'))===0);
 t('short 2-char vocab strict scoring (no 1/2 pass)',Sp.starsFor(0.5,2)===1&&Sp.starsFor(0.75,2)===2&&Sp.starsFor(0.5,6)===1);
-t('Speech trad-to-simp normalize, diagnose & gradePinyin',Sp.normalize('嗎這個人們〇')==='吗这个人们零'&&Sp.gradePinyin('ni hao','nǐ hǎo').ok&&Sp.gradePinyin('yu4yue1','yùyuē').ok&&Sp.diagnose('zhe','这','zhè').length>10);
+t('Speech trad-to-simp, thousands, erhua, diagnose & gradePinyin',
+  Sp.normalize('嗎這個人們〇預約書開門')==='吗这个人们零预约书开门'&&
+  Sp.numToZh(1500)==='一千五百'&&Sp.numToZh(2026)==='二零二六'&&
+  Sp.similarity('有点儿冷','有点冷')===1&&
+  Sp.diagnose('zhe','这','zhè').indexOf('uốn lưỡi')>=0&&
+  Sp.diagnose('qu','去','qù').indexOf('mặt lưỡi')>=0&&
+  Sp.diagnose('yuyue','预约','yùyuē').indexOf('ü')>=0&&
+  Sp.gradePinyin('hao3','hǎo').exactTone&&
+  Sp.gradePinyin('ni1 hao1','nǐ hǎo').toneWrong&&
+  Sp.gradePinyin('luyou','lǚyóu').ok);
 // punctuation check on all 100 items
 let punctOk=true;
 GAME_DATA.maps.forEach(m=>m.levels.forEach(l=>{if(l.items)l.items.forEach(i=>{if(!/[。？！]$/.test(i[0])||!/[.?!]$/.test(i[2]))punctOk=false;});}));
@@ -75,7 +84,7 @@ t('map2 locked initially',!C.mapUnlocked(s,GAME_DATA,1)&&!C.mapUnlocked(s,GAME_D
 C.applyPlacement(s,3);
 t('placement 3/5 unlocks map2 only',C.mapUnlocked(s,GAME_DATA,1)&&!C.mapUnlocked(s,GAME_DATA,2));
 C.applyPlacement(s,4);
-t('placement 4/5 unlocks map3 only',C.mapUnlocked(s,GAME_DATA,2)&&!C.mapUnlocked(s,GAME_DATA,3));
+t('placement 4/5 (HSK 3 pass) unlocks maps 1-10',C.mapUnlocked(s,GAME_DATA,2)&&C.mapUnlocked(s,GAME_DATA,9)&&!C.mapUnlocked(s,GAME_DATA,10));
 C.applyPlacement(s,5);
 t('placement 5/5 (HSK 4 pass) unlocks all 50 maps',C.mapUnlocked(s,GAME_DATA,3)&&C.mapUnlocked(s,GAME_DATA,29)&&C.mapUnlocked(s,GAME_DATA,49));
 // negative gap (timezone/clock rollback) cannot farm streak
@@ -247,12 +256,14 @@ try{
   const code=C.Store.exportCode(s);
   const imp=C.Store.importCode(code);
   const bad=C.Store.importCode('not-valid');
-  const huge=C.Store.importCode('HQ1:'+'A'.repeat(40000));
-  const xssPayload='{"name":"Safe","stars":{"m1l1":"<img src=x onerror=alert(1)>","bad key":3},"passLog":{"2026-12":"<script>","bad":2},"__proto__":{"polluted":true}}';
+  const huge=C.Store.importCode('HQ1:'+'A'.repeat(140000));
+  const xssPayload='{"name":"Safe","stars":{"m1l1":"<img src=x onerror=alert(1)>","bad key":3},"passLog":{"2026-12":"<script>","bad":2},"equip":{"hat":"hat_crown","top":"top_legend"},"title":"t365","nhuFx":"rainbow","days":["2026-01-01","2026-01-01"],"__proto__":{"polluted":true}}';
   const xssRes=C.Store.importCode(xssPayload);
-  t('Store exportCode/importCode round-trip & invalid/oversized/XSS rejection',
+  t('Store exportCode/importCode round-trip, ownership & dedup & XSS rejection',
     code.indexOf('HQ1:')===0&&imp&&imp.name==='BackupUser'&&imp.nhuFx==='sakura'&&bad===null&&huge===null&&
-    xssRes&&xssRes.stars.m1l1===0&&xssRes.stars['bad key']===undefined&&xssRes.passLog['2026-12']===0&&({}).polluted===undefined);
+    xssRes&&xssRes.stars.m1l1===0&&xssRes.stars['bad key']===undefined&&xssRes.passLog['2026-12']===0&&
+    xssRes.equip.hat===null&&xssRes.equip.top===null&&xssRes.title===null&&xssRes.nhuFx==='default'&&
+    xssRes.days.length===1&&({}).polluted===undefined);
   if(bak!==null)localStorage.setItem('hanyuquest_v1',bak);else localStorage.removeItem('hanyuquest_v1');
 }catch(e){t('Store exportCode/importCode round-trip & invalid rejection',false);}
 document.getElementById('out').textContent=out.join('\n')+'\n\n'+(fail?fail+' FAILED':'ALL PASSED');

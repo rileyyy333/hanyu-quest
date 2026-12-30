@@ -48,13 +48,13 @@
               distractors: ['越南的莲花茶和中国的茉莉花茶一样，闻起来沁人心脾。', '美食不仅是填饱肚子，更是了解一座城市文化的窗口。', '周末陪家人慢悠悠地吃顿早茶，感情也越来越亲近。'] },
             { npcZh: '好眼光！这款高山乌龙香气特别清雅。我先用紫砂茶壶帮您洗茶，再泡第一道给您尝尝。', npcPy: 'Hǎo yǎnguāng! Zhè kuǎn gāoshān wūlóng xiāngqì tèbié qīngyǎ. Wǒ xiān yòng zǐshā cháhú bāng nín xǐchá, zài pào dì-yī dào gěi nín chángchang.', npcVi: 'Anh/chị tinh ý quá! Trà Ô Long núi cao này hương thanh lắm. Em tráng trà bằng ấm tử sa trước rồi pha nước đầu mời anh/chị nếm thử nhé.',
               answerZh: '您泡功夫茶的动作真优雅！原来泡茶对水温这么讲究呀。', answerPy: 'Nín pào gōngfuchá de dòngzuò zhēn yōuyǎ! Yuánlái pàochá duì shuǐwēn zhème jiǎngjiu ya.', answerVi: 'Động tác pha trà công phu của chị tao nhã quá! Hóa ra pha trà lại chú trọng nhiệt độ nước đến vậy.',
-              distractors: ['其实我平时一直都很注意，中国各地小吃风味不同，南甜北咸各有各的魅力。', '这碗牛肉面的汤头用的是老板祖传的秘方，别处喝不到。', '老字号的招牌菜都是几代人慢慢打磨出来的。'] },
+              distractors: ['中国各地小吃风味不同，南甜北咸各有各的魅力。', '这碗牛肉面的汤头用的是老板祖传的秘方，别处喝不到。', '老字号的招牌菜都是几代人慢慢打磨出来的。'] },
             { npcZh: '谢谢夸奖！喝茶配点小点心会更舒服，我们店的招牌桂花糕和虾饺都很受欢迎，要不要来一份？', npcPy: 'Xièxie kuājiǎng! Hēchá pèi diǎn xiǎo diǎnxin huì gèng shūfu, wǒmen diàn de zhāopái guìhuāgāo hé xiājiǎo dōu hěn shòu huānyíng, yào bu yào lái yí fèn?', npcVi: 'Em cảm ơn lời khen ạ! Uống trà kèm chút điểm tâm sẽ càng dễ chịu, bánh hoa quế và há cảo tôm món tủ của quán rất được ưa chuộng, anh/chị dùng một phần nhé?',
               answerZh: '来一份桂花糕吧，听说甜而不腻，配这壶乌龙茶肯定绝配！', answerPy: 'Lái yí fèn guìhuāgāo ba, tīngshuō tián ér bú nì, pèi zhè hú wūlóngchá kěndìng juépèi!', answerVi: 'Cho tôi một phần bánh hoa quế nhé, nghe nói ngọt thanh không ngấy, dùng kèm ấm trà Ô Long này chắc chắn tuyệt vời!',
-              distractors: ['谢谢您的热心提醒和帮助，第一遍洗茶通常不喝，主要是为了唤醒茶叶的香气。', '对了，我还想顺便问一下，给长辈倒茶时不要倒得太满，七分满既礼貌又不烫手。', '上次去餐厅街吃过川菜后，这次想尝尝清淡的江南风味。'] },
+              distractors: ['第一遍洗茶通常不喝，主要是为了唤醒茶叶的香气。', '给长辈倒茶时不要倒得太满，七分满既礼貌又不烫手。', '嗯，一般来说，上次去餐厅街吃过川菜后，这次想尝尝清淡的江南风味。'] },
             { npcZh: '请慢用！您觉得这杯茶的口感怎么样？如果喜欢，我们也有礼盒装可以带回去送朋友。', npcPy: 'Qǐng mànyòng! Nín juéde zhè bēi chá de kǒugǎn zěnmeyàng? Rúguǒ xǐhuan, wǒmen yě yǒu lǐhézhuāng kěyǐ dài huíqù sòng péngyou.', npcVi: 'Mời anh/chị thưởng thức! Anh/chị thấy hương vị chén trà này thế nào ạ? Nếu thích quán em cũng có hộp quà để anh/chị mang về tặng bạn bè đấy ạ.',
               answerZh: '刚入口微苦，过一会儿满口回甘，太好喝了！请帮我包两盒吧。', answerPy: 'Gāng rùkǒu wēikǔ, guò yìhuìr mǎnkǒu huígān, tài hǎohē le! Qǐng bāng wǒ bāo liǎng hé ba.', answerVi: 'Mới nhấp hơi đắng nhẹ, lát sau ngọt dịu khắp miệng, ngon quá! Gói giúp tôi hai hộp nhé.',
-              distractors: ['对了，我还想顺便问一下，在广东喝茶，别人帮你倒茶时轻敲两下桌面表示感谢。', '如果时间来得及的话，我觉得周末约上老朋友去茶馆品茶聊天，比刷手机惬意多了。', '泡绿茶非常讲究水温，水太烫反而会把嫩叶烫苦。'] }
+              distractors: ['在广东喝茶，别人帮你倒茶时轻敲两下桌面表示感谢。', '没错，平时我觉得周末约上老朋友去茶馆品茶聊天，比刷手机惬意多了。', '泡绿茶非常讲究水温，水太烫反而会把嫩叶烫苦。'] }
           ] }
       ]
     },
@@ -101,16 +101,16 @@
           lines: [
             { npcZh: '您好，欢迎乘车！请问您是五号车厢的旅客吗？需要帮您把行李放到行李架上吗？', npcPy: 'Nín hǎo, huānyíng chéngchē! Qǐngwèn nín shì wǔhào chēxiāng de lǚkè ma? Xūyào bāng nín bǎ xíngli fàngdào xínglijià shang ma?', npcVi: 'Chào anh/chị, chào mừng lên tàu! Anh/chị là hành khách toa số 5 phải không ạ? Có cần em giúp đặt hành lý lên giá không ạ?',
               answerZh: '谢谢您！这是我的小背包，大箱子我已经放在车厢两端了。', answerPy: 'Xièxie nín! Zhè shì wǒ de xiǎo bēibāo, dà xiāngzi wǒ yǐjīng fàngzài chēxiāng liǎngduān le.', answerVi: 'Cảm ơn bạn nhé! Đây là ba lô nhỏ của tôi, vali lớn tôi đã để ở đầu toa rồi.',
-              distractors: ['油表快见底了，我们去前面服务区的加油站加满油吧。', '周末市中心太热闹了，转了两圈才找到一个停车位。', '取车前先绕车拍一圈视频，确认车身外观没有划痕。'] },
+              distractors: ['油表快见底了，我们去前面服务区的加油站加满油吧。', '还车时记得把油加到和取车时一样的刻度，免得多扣费。', '取车前先绕车拍一圈视频，确认车身外观没有划痕。'] },
             { npcZh: '您真细心！请问一下，咱们这节是静音车厢，您坐靠窗这个位置还舒服吗？', npcPy: 'Nín zhēn xìxīn! Qǐngwèn yíxià, zánmen zhè jié shì jìngyīn chēxiāng, nín zuò kàochuāng zhège wèizhi hái shūfu ma?', npcVi: 'Anh/chị chu đáo quá ạ! Toa này là toa yên tĩnh, anh/chị ngồi ghế sát cửa sổ này thấy thoải mái không ạ?',
               answerZh: '特别舒服，高铁开得又快又稳，桌上的杯子一点儿都不晃。', answerPy: 'Tèbié shūfu, gāotiě kāi de yòu kuài yòu wěn, zhuōshang de bēizi yìdiǎnr dōu bú huàng.', answerVi: 'Thoải mái lắm, tàu chạy vừa nhanh vừa êm, cốc nước trên bàn không hề rung lắc chút nào.',
-              distractors: ['没问题，今天正好有空，所以在高速公路上开车一定要系好安全带，保持安全车距。', '不好意思，我刚才听清楚了，连续开车两小时就该进服务区歇一歇，避免疲劳驾驶。', '自驾出门一定要遵守交通规则，千万不要超速违章。'] },
+              distractors: ['在高速公路上开车一定要系好安全带，保持安全车距。', '连续开车两小时就该进服务区歇一歇，避免疲劳驾驶。', '我也觉得，还车时记得把油加到和取车时一样的刻度，免得多扣费。'] },
             { npcZh: '太好了！对了，前方大约一小时后停靠大站，您如果需要订餐或接热水随时告诉我。', npcPy: 'Tài hǎo le! Duìle, qiánfāng dàyuē yì xiǎoshí hòu tíngkào dàzhàn, nín rúguǒ xūyào dìngcān huò jiē rèshuǐ suíshí gàosu wǒ.', npcVi: 'Tuyệt quá ạ! À khoảng một tiếng nữa tàu dừng ở ga lớn, anh/chị cần đặt bữa ăn hay lấy nước nóng cứ báo em bất cứ lúc nào nhé.',
               answerZh: '请问手机上订的高铁外卖，下一站真的会直接送到座位吗？', answerPy: 'Qǐngwèn shǒujī shang dìng de gāotiě wàimài, xià yí zhàn zhēnde huì zhíjiē sòngdào zuòwèi ma?', answerVi: 'Cho hỏi đồ ăn đặt trên điện thoại tới ga kế có thật sự được mang tận ghế ngồi không ạ?',
-              distractors: ['不好意思，我刚才听清楚了，地下车库扫码就能缴停车费，出场时自动抬杆特别快。', '其实我平时一直都很注意，还车时记得把油加到和取车时一样的刻度，免得多扣费。', '几个朋友一起自驾游，在当地租车平摊费用特别划算。'] },
+              distractors: ['地下车库扫码就能缴停车费，出场时自动抬杆特别快。', '说真的，还车时记得把油加到和取车时一样的刻度，免得多扣费。', '几个朋友一起自驾游，在当地租车平摊费用特别划算。'] },
             { npcZh: '是的，只要填对车次和座位号就会准时送来！如果返程时间有变动，开车前也能在手机上改签哦。', npcPy: 'Shì de, zhǐyào tiánduì chēcì hé zuòwèihào jiù huì zhǔnshí sònglái! Rúguǒ fǎnchéng shíjiān yǒu biàndòng, kāichē qián yě néng zài shǒujī shang gǎiqiān o.', npcVi: 'Dạ đúng ạ, chỉ cần điền đúng số hiệu tàu và số ghế là sẽ giao đúng giờ! Nếu chiều về đổi giờ thì trước lúc tàu chạy cũng đổi vé trên điện thoại được ạ.',
               answerZh: '太方便了！谢谢小周的贴心介绍，这趟高铁体验真是满分！', answerPy: 'Tài fāngbiàn le! Xièxie Xiǎo Zhōu de tiēxīn jièshào, zhè tàng gāotiě tǐyàn zhēnshì mǎnfēn!', answerVi: 'Tiện quá đi! Cảm ơn Tiểu Chu đã hướng dẫn tận tình, trải nghiệm chuyến tàu cao tốc này đúng là 10 điểm!',
-              distractors: ['其实我平时一直都很注意，高铁发车前十五分钟开始检票，刷护照就能直接进站。', '谢谢您的热心提醒和帮助，过完安检以后看一眼大屏幕，确认好自己的检票口。', '候车室里既有免费热水，也有充电插座，等车很方便。'] }
+              distractors: ['高铁发车前十五分钟开始检票，刷护照就能直接进站。', '还车时记得把油加到和取车时一样的刻度，免得多扣费。', '候车室里既有免费热水，也有充电插座，等车很方便。'] }
           ] }
       ]
     },
@@ -157,13 +157,13 @@
           lines: [
             { npcZh: '您好，您的外卖到了！外面下着雨，我在楼下大堂，方便下来拿还是放外卖架呀？', npcPy: 'Nín hǎo, nín de wàimài dào le! Wàimiàn xiàzhe yǔ, wǒ zài lóuxià dàtáng, fāngbiàn xiàlái ná háishi fàng wàimàijià ya?', npcVi: 'Chào anh/chị, đồ ăn tới rồi ạ! Ngoài trời đang mưa, em đang ở sảnh tầng trệt, anh/chị tiện xuống lấy hay để kệ giao hàng ạ?',
               answerZh: '辛苦你雨天配送了！我现在正好下楼，一分钟就到大堂签收。', answerPy: 'Xīnkǔ nǐ yǔtiān pèisòng le! Wǒ xiànzài zhènghǎo xiàlóu, yì fēnzhōng jiù dào dàtáng qiānshōu.', answerVi: 'Vất vả cho bạn giao hàng trời mưa quá! Tôi đang xuống đây, một phút nữa tới sảnh nhận ngay.',
-              distractors: ['物流信息显示包裹今天上午已经到达本市分拣中心了。', '在手机上预约快递员上门取件，不用自己抱着重箱子跑。', '拆完快递以后把纸箱折平回收，既整洁又利于环保。'] },
+              distractors: ['物流信息显示包裹今天上午已经到达本市分拣中心了。', '在手机上预约快递员上门取件，不用自己抱着重箱子跑。', '雨天路滑，我给外卖骑手留言说慢点儿骑，晚几分钟没关系。'] },
             { npcZh: '不辛苦！汤和面店家已经分开包装好了，我一直放在保温箱里，拿的时候小心有点儿烫哦。', npcPy: 'Bù xīnkǔ! Tāng hé miàn diànjiā yǐjīng fēnkāi bāozhuāng hǎo le, wǒ yìzhí fàngzài bǎowēnxiāng lǐ, ná de shíhou xiǎoxīn yǒudiǎnr tàng o.', npcVi: 'Không có gì ạ! Canh và mì quán đã đóng gói riêng rồi, em để trong thùng giữ nhiệt suốt, anh/chị cầm cẩn thận hơi nóng nhé.',
               answerZh: '包装真仔细，一点儿也没洒！而且按我备注没放一次性餐具。', answerPy: 'Bāozhuāng zhēn zǐxì, yìdiǎnr yě méi sǎ! Érqiě àn wǒ bèizhù méi fàng yícìxìng cānjù.', answerVi: 'Đóng gói kỹ thật, không đổ chút nào! Lại còn đúng ghi chú không bỏ đũa thìa dùng một lần nữa.',
-              distractors: ['对了，我还想顺便问一下，寄易碎品的时候请多包两层气泡膜，并贴上易碎标签。', '如果时间来得及的话，我觉得跨国寄特产给家人前，先确认哪些食品符合海关规定。', '下班路过快递柜，输入短信里的取件码就能把包裹取走。'] },
+              distractors: ['寄易碎品的时候请多包两层气泡膜，并贴上易碎标签。', '我觉得跨国寄特产给家人前，先确认哪些食品符合海关规定。', '下班路过快递柜，输入短信里的取件码就能把包裹取走。'] },
             { npcZh: '对，现在大家都挺支持环保的！对了，您刚才下单用了满减券，我帮您核对一下饮品也在袋子里。', npcPy: 'Duì, xiànzài dàjiā dōu tǐng zhīchí huánbǎo de! Duìle, nín gāngcái xiàdān yòngle mǎnjiǎnquàn, wǒ bāng nín héduì yíxià yǐnpǐn yě zài dàizi lǐ.', npcVi: 'Dạ đúng, giờ mọi người đều rất ủng hộ sống xanh! À đơn vừa rồi anh/chị áp mã giảm giá, em kiểm giúp là đồ uống cũng có đủ trong túi rồi ạ.',
               answerZh: '都在这里，一样没少！雨天路滑，你下一单千万慢点儿骑啊。', answerPy: 'Dōu zài zhèlǐ, yíyàng méi shǎo! Yǔtiān lùhuá, nǐ xià yì dān qiānwàn màndiǎnr qí a.', answerVi: 'Đủ cả ở đây rồi, không thiếu món nào! Trời mưa đường trơn, đơn sau bạn nhớ chạy thật chậm nhé.',
-              distractors: ['如果时间来得及的话，我觉得贵重物品最好当面拆开检查完好无损，确认后再签收。', '没问题，今天正好有空，所以我白天上班不在家，麻烦把快递放在小区门口的驿站吧。', '如果收到的外卖漏送了饮料，可以拍照申请部分退款。'] },
+              distractors: ['我觉得贵重物品最好当面拆开检查完好无损，确认后再签收。', '我白天上班不在家，麻烦把快递放在小区门口的驿站吧。', '如果收到的外卖漏送了饮料，可以拍照申请部分退款。'] },
             { npcZh: '谢谢您的关心，心里暖暖的！祝您用餐愉快，有需要下次再点哦！', npcPy: 'Xièxie nín de guānxīn, xīnlǐ nuǎnnuǎn de! Zhù nín yòngcān yúkuài, yǒu xūyào xiàcì zài diǎn o!', npcVi: 'Em cảm ơn sự quan tâm của anh/chị, nghe ấm lòng quá! Chúc anh/chị ăn ngon miệng, lần sau cần lại đặt tiếp nhé!',
               answerZh: '我这就给你点个五星好评！路上注意安全，辛苦啦！', answerPy: 'Wǒ zhè jiù gěi nǐ diǎn ge wǔxīng hǎopíng! Lùshang zhùyì ānquán, xīnkǔ la!', answerVi: 'Tôi bấm ngay đánh giá 5 sao cho bạn đây! Đi đường chú ý an toàn, vất vả cho bạn rồi!',
               distractors: ['已经超过预计时间二十分钟了，先礼貌地联系客服催单问问。', '这家生鲜超市半小时就能配送上门，买菜特别省心。', '便捷的外卖和快递服务，让忙碌的都市生活轻松了不少。'] }
@@ -213,16 +213,16 @@
           lines: [
             { npcZh: '同学你好！今天是来归还旧书，还是想借阅几本新书回去看呀？', npcPy: 'Tóngxué nǐ hǎo! Jīntiān shì lái guīhuán jiùshū, háishi xiǎng jièyuè jǐ běn xīnshū huíqù kàn ya?', npcVi: 'Chào cháu! Hôm nay cháu tới trả sách cũ hay muốn mượn vài cuốn sách mới về đọc thế?',
               answerZh: '陈阿姨好！我先把上次的散文集归还了，再想找一本畅销书。', answerPy: 'Chén āyí hǎo! Wǒ xiān bǎ shàngcì de sǎnwénjí guīhuán le, zài xiǎng zhǎo yì běn chàngxiāoshū.', answerVi: 'Cháu chào cô Trần ạ! Cháu trả tập tản văn lần trước trước đã, rồi muốn tìm thêm một cuốn sách bán chạy ạ.',
-              distractors: ['不要把饮料和零食带进书库，以免不小心弄脏图书。', '用完书桌离开时记得带走垃圾，把椅子轻轻推回原位。', '听有声书也是好办法，通勤路上顺便磨一磨中文耳朵。'] },
+              distractors: ['在电脑检索系统里输入书名，就能查到它在几楼哪一排书架。', '用完书桌离开时记得带走垃圾，把椅子轻轻推回原位。', '听有声书也是好办法，通勤路上顺便磨一磨中文耳朵。'] },
             { npcZh: '没问题，已经在电脑上帮你登记归还啦！你找的那本畅销书今天刚被借走，要帮你预约吗？', npcPy: 'Méi wèntí, yǐjīng zài diànnǎo shang bāng nǐ dēngjì guīhuán la! Nǐ zhǎo de nà běn chàngxiāoshū jīntiān gāng bèi jièzǒu, yào bāng nǐ yùyuē ma?', npcVi: 'Không vấn đề gì, cô đã nhập trả trên máy giúp cháu rồi! Cuốn sách bán chạy cháu tìm hôm nay vừa có người mượn mất, cô đặt trước giúp cháu nhé?',
               answerZh: '太好了，麻烦阿姨帮我预约一下！另外能推荐几本中文传记吗？', answerPy: 'Tài hǎo le, máfan āyí bāng wǒ yùyuē yíxià! Lìngwài néng tuījiàn jǐ běn Zhōngwén zhuànjì ma?', answerVi: 'Hay quá, cháu nhờ cô đặt trước giúp nhé! Ngoài ra cô có thể giới thiệu vài cuốn tiểu sử tiếng Trung không ạ?',
-              distractors: ['其实我平时一直都很注意，阅览室里大家都在专心自习，走路和翻书请尽量放轻声音。', '谢谢您的热心提醒和帮助，千万不要折书页，夹一张漂亮的书签既保护书又雅致。', '每读完一章花三分钟写几句总结，记忆效果翻倍！'] },
+              distractors: ['阅览室里大家都在专心自习，走路和翻书请尽量放轻声音。', '千万不要折书页，夹一张漂亮的书签既保护书又雅致。', '确实如此，在电脑检索系统里输入书名，就能查到它在几楼哪一排书架。'] },
             { npcZh: '三楼 B 区有一整排人物传记，语言很生动，特别适合中级汉语读者！记得借期是一个月哦。', npcPy: 'Sānlóu B qū yǒu yì zhěng pái rénwù zhuànjì, yǔyán hěn shēngdòng, tèbié shìhé zhōngjí Hànyǔ dúzhě! Jìde jièqī shì yí ge yuè o.', npcVi: 'Khu B tầng 3 có cả một dãy tiểu sử nhân vật, lời văn sinh động lắm, cực hợp với người đọc tiếng Trung trung cấp! Nhớ hạn mượn là một tháng nhé.',
               answerZh: '我记住了！如果一个月没读完，是不是可以在手机上续借避免逾期？', answerPy: 'Wǒ jìzhù le! Rúguǒ yí ge yuè méi dúwán, shì bu shì kěyǐ zài shǒujī shang xùjiè bìmiǎn yúqī?', answerVi: 'Cháu nhớ rồi ạ! Nếu một tháng chưa đọc hết thì có thể gia hạn trên điện thoại để tránh quá hạn phải không cô?',
-              distractors: ['谢谢您的热心提醒和帮助，遇到优美的中文句子，我会摘抄在笔记本里反复朗读。', '对了，我还想顺便问一下，同一本书在不同的年龄重读，往往会有全新的感悟。', '挑新书之前我习惯先翻一翻高分书评，看看适不适合自己。'] },
+              distractors: ['遇到优美的中文句子，我会摘抄在笔记本里反复朗读。', '对呀，其实在电脑检索系统里输入书名，就能查到它在几楼哪一排书架。', '挑新书之前我习惯先翻一翻高分书评，看看适不适合自己。'] },
             { npcZh: '对，手机上点一下就能再续借半个月！看你这么爱摘抄好句子，送你一枚图书馆纪念书签吧！', npcPy: 'Duì, shǒujī shang diǎn yíxià jiù néng zài xùjiè bàn ge yuè! Kàn nǐ zhème ài zhāichāo hǎo jùzi, sòng nǐ yì méi túshūguǎn jìniàn shūqiān ba!', npcVi: 'Đúng rồi, bấm một cái trên điện thoại là gia hạn thêm nửa tháng! Thấy cháu chăm chép câu hay quá, cô tặng cháu một chiếc bookmark kỷ niệm của thư viện nhé!',
               answerZh: '哇，书签真精致！谢谢陈阿姨，我会好好爱护图书、写完书评再还！', answerPy: 'Wa, shūqiān zhēn jīngzhì! Xièxie Chén āyí, wǒ huì hǎohǎo àihù túshū, xiěwán shūpíng zài huán!', answerVi: 'Ôi, bookmark tinh tế quá! Cháu cảm ơn cô Trần, cháu sẽ giữ gìn sách cẩn thận và viết xong cảm nhận rồi trả ạ!',
-              distractors: ['对了，我还想顺便问一下，比起在家容易分心，图书馆浓厚的学习氛围让人效率更高。', '如果时间来得及的话，我觉得坚持每天睡前阅读二十分钟，一年下来就能读完十几本书！', '在电脑检索系统里输入书名，就能查到它在几楼哪一排书架。'] }
+              distractors: ['比起在家容易分心，图书馆浓厚的学习氛围让人效率更高。', '我觉得坚持每天睡前阅读二十分钟，一年下来就能读完十几本书！', '在电脑检索系统里输入书名，就能查到它在几楼哪一排书架。'] }
           ] }
       ]
     },
@@ -269,16 +269,16 @@
           lines: [
             { npcZh: '嗨！听说你这周末打算出门旅游，先查过目的地的天气预报了吗？', npcPy: 'Hāi! Tīngshuō nǐ zhè zhōumò dǎsuàn chūmén lǚyóu, xiān cháguo mùdìdì de tiānqì yùbào le ma?', npcVi: 'Chào bạn! Nghe nói cuối tuần này bạn định đi du lịch, đã xem dự báo thời tiết nơi đến chưa?',
               answerZh: '刚查过啦，预报说周五晚上会降温，周六下午还有雷阵雨。', answerPy: 'Gāng cháguo la, yùbào shuō zhōuwǔ wǎnshang huì jiàngwēn, zhōuliù xiàwǔ hái yǒu léizhènyǔ.', answerVi: 'Mình vừa xem xong, dự báo nói tối thứ Sáu sẽ trở lạnh, chiều thứ Bảy còn có mưa rào kèm sấm nữa.',
-              distractors: ['回南天空气湿度特别高，地板和墙壁都湿漉漉的。', '越南北方四季分明，而南方主要是旱季和雨季两季。', '高温天气在户外活动要多补水，防止中暑头晕。'] },
+              distractors: ['回南天空气湿度特别高，地板和墙壁都湿漉漉的。', '越南北方四季分明，而南方主要是旱季和雨季两季。', '北方冬天室内开暖气非常干燥，放一台加湿器会舒服很多。'] },
             { npcZh: '那早晚温差肯定挺大的！你衣服和雨具都准备好没有，别着凉了哦。', npcPy: 'Nà zǎowǎn wēnchā kěndìng tǐng dà de! Nǐ yīfu hé yǔjù dōu zhǔnbèihǎo méiyǒu, bié zháoliáng le o.', npcVi: 'Vậy chênh lệch nhiệt độ sáng tối chắc lớn lắm! Bạn đã chuẩn bị đủ quần áo với đồ đi mưa chưa, đừng để bị cảm lạnh đấy nhé.',
               answerZh: '都装进箱子啦，我带了折叠伞和方便穿脱的薄外套，特别实用。', answerPy: 'Dōu zhuāngjìn xiāngzi la, wǒ dàile zhédiésǎn hé fāngbiàn chuāntuō de báo wàitào, tèbié shíyòng.', answerVi: 'Mình xếp hết vào vali rồi, mang theo ô gấp và áo khoác mỏng dễ cởi dễ mặc, tiện lắm.',
-              distractors: ['没问题，今天正好有空，所以北方冬天室内开暖气非常干燥，放一台加湿器会舒服很多。', '不好意思，我刚才听清楚了，台风登陆前记得关紧门窗，把阳台的盆栽都搬回屋里。', '收到暴雨预警信号时尽量减少外出，注意避开积水路段。'] },
+              distractors: ['嗯，一般来说，北方冬天室内开暖气非常干燥，放一台加湿器会舒服很多。', '台风登陆前记得关紧门窗，把阳台的盆栽都搬回屋里。', '收到暴雨预警信号时尽量减少外出，注意避开积水路段。'] },
             { npcZh: '太周到了！不过比起雨季，你一年四个季节里最喜欢哪个季节出门玩呀？', npcPy: 'Tài zhōudào le! Búguò bǐqǐ yǔjì, nǐ yì nián sì ge jìjié lǐ zuì xǐhuan nǎ ge jìjié chūmén wán ya?', npcVi: 'Chu đáo quá! Mà so với mùa mưa, trong bốn mùa một năm bạn thích đi chơi vào mùa nào nhất?',
               answerZh: '我最喜欢秋天去山上赏枫叶，风清气爽的，拍照怎么拍都好看！', answerPy: 'Wǒ zuì xǐhuan qiūtiān qù shānshang shǎng fēngyè, fēngqīng-qìshuǎng de, pāizhào zěnme pāi dōu hǎokàn!', answerVi: 'Mình thích nhất mùa thu lên núi ngắm lá phong, gió mát trời trong, chụp ảnh góc nào cũng đẹp!',
-              distractors: ['不好意思，我刚才听清楚了，夏天的傍晚吹着海风吃冰西瓜，所有暑气一下子全消了。', '其实我平时一直都很注意，三四月份春暖花开，最适合去郊外放风筝、拍美照。', '大叻和昆明夏天都很凉快，是大家特别喜欢的避暑胜地。'] },
+              distractors: ['夏天的傍晚吹着海风吃冰西瓜，所有暑气一下子全消了。', '没错，平时北方冬天室内开暖气非常干燥，放一台加湿器会舒服很多。', '大叻和昆明夏天都很凉快，是大家特别喜欢的避暑胜地。'] },
             { npcZh: '我也是！那等冬天北方下雪的时候，要不要一起组队去学一次滑雪呀？', npcPy: 'Wǒ yě shì! Nà děng dōngtiān běifāng xiàxuě de shíhou, yào bu yào yìqǐ zǔduì qù xué yí cì huáxuě ya?', npcVi: 'Mình cũng vậy! Thế đợi mùa đông phương Bắc có tuyết, mình rủ nhau lập nhóm đi học trượt tuyết một lần nhé?',
               answerZh: '太期待了！白天跟着教练滑雪，晚上再围在一起吃热火锅！', answerPy: 'Tài qīdài le! Báitiān gēnzhe jiàoliàn huáxuě, wǎnshang zài wéi zài yìqǐ chī rè huǒguō!', answerVi: 'Hóng quá đi! Ban ngày học trượt tuyết cùng huấn luyện viên, tối lại quây quần ăn lẩu nóng!',
-              distractors: ['其实我平时一直都很注意，春天公园里樱花和桃花盛开，周末全家一起去赏花野餐！', '今天阳光明媚、微风徐徐，正是洗被子和晾衣服的好天气！', '春夏秋冬各有各的风景，保持好心情每天都是晴天！'] }
+              distractors: ['春天公园里樱花和桃花盛开，周末全家一起去赏花野餐！', '今天阳光明媚、微风徐徐，正是洗被子和晾衣服的好天气！', '春夏秋冬各有各的风景，保持好心情每天都是晴天！'] }
           ] }
       ]
     },
@@ -325,16 +325,16 @@
           lines: [
             { npcZh: '恭喜二位喜结良缘！关于即将到来的婚礼，你们更偏向隆重的大宴会，还是温馨的小型仪式？', npcPy: 'Gōngxǐ èrwèi xǐjié-liángyuán! Guānyú jíjiāng dàolái de hūnlǐ, nǐmen gèng piānxiàng lóngzhòng de dàyànhuì, háishi wēnxīn de xiǎoxíng yíshì?', npcVi: 'Chúc mừng hai bạn nên duyên vợ chồng! Về đám cưới sắp tới, hai bạn thích tiệc lớn hoành tráng hay buổi lễ nhỏ ấm cúng ạ?',
               answerZh: '我们俩商量好了，更喜欢草坪上的温馨小型婚礼，自在又浪漫。', answerPy: 'Wǒmen liǎ shāngliang hǎo le, gèng xǐhuan cǎopíng shang de wēnxīn xiǎoxíng hūnlǐ, zìzài yòu làngmàn.', answerVi: 'Hai đứa mình bàn xong rồi, thích đám cưới nhỏ ấm cúng ngoài bãi cỏ hơn, vừa tự nhiên vừa lãng mạn.',
-              distractors: ['教爸爸妈妈用智能手机视频通话，让距离不再遥远。', '每到周末回父母家吃顿家常菜，就是最踏实的幸福。', '夫妻俩一起分担家务，你做饭我洗碗，日子越过越甜。'] },
+              distractors: ['在一起生活久了，两个人一个眼神就能明白对方，特别有默契。', '每到周末回父母家吃顿家常菜，就是最踏实的幸福。', '夫妻俩一起分担家务，你做饭我洗碗，日子越过越甜。'] },
             { npcZh: '草坪婚礼氛围特别棒！因为你们是中越跨国情侣，流程里要不要保留给双方长辈敬茶的环节？', npcPy: 'Cǎopíng hūnlǐ fēnwéi tèbié bàng! Yīnwèi nǐmen shì Zhōng-Yuè kuàguó qínglǚ, liúchéng lǐ yào bu yào bǎoliú gěi shuāngfāng zhǎngbèi jìngchá de huánjié?', npcVi: 'Đám cưới bãi cỏ không khí tuyệt lắm ạ! Vì hai bạn là cặp đôi Trung - Việt, mình có giữ nghi thức dâng trà cho người lớn hai bên không ạ?',
               answerZh: '一定要保留！早上穿传统礼服敬茶，下午再换轻便婚纱和朋友庆祝。', answerPy: 'Yídìng yào bǎoliú! Zǎoshang chuān chuántǒng lǐfú jìngchá, xiàwǔ zài huàn qīngbiàn hūnshā hé péngyou qìngzhù.', answerVi: 'Nhất định giữ chứ ạ! Sáng mặc lễ phục truyền thống dâng trà, chiều đổi váy cưới gọn nhẹ chung vui cùng bạn bè.',
-              distractors: ['对了，我还想顺便问一下，第一次去对方家里见长辈，带份实用得体的礼物最加分。', '如果时间来得及的话，我觉得孝顺父母不只是给钱，更在于平时多抽空陪他们说说话。', '有了孩子以后更要学会耐心陪伴，给孩子温暖的成长环境。'] },
+              distractors: ['第一次去对方家里见长辈，带份实用得体的礼物最加分。', '我觉得孝顺父母不只是给钱，更在于平时多抽空陪他们说说话。', '有了孩子以后更要学会耐心陪伴，给孩子温暖的成长环境。'] },
             { npcZh: '这个安排既孝顺长辈又轻松好玩！宾客人数大概确定了吗？电子请柬我明天就能出初稿。', npcPy: 'Zhège ānpái jì xiàoshùn zhǎngbèi yòu qīngsōng hǎowán! Bīnkè rénshù dàgài quèdìng le ma? Diànzǐ qǐngjiǎn wǒ míngtiān jiù néng chū chūgǎo.', npcVi: 'Cách sắp xếp này vừa hiếu kính bề trên vừa vui vẻ thoải mái! Số lượng khách mời hai bạn chốt sơ bộ chưa ạ? Thiệp điện tử mai em gửi bản nháp ngay.',
               answerZh: '大概八十位亲朋好友，中越双语请柬麻烦提前一个月帮我们做好。', answerPy: 'Dàgài bāshí wèi qīnpéng-hǎoyǒu, Zhōng-Yuè shuāngyǔ qǐngjiǎn máfan tíqián yí ge yuè bāng wǒmen zuòhǎo.', answerVi: 'Khoảng 80 người thân và bạn bè, thiệp mời song ngữ Trung - Việt nhờ bạn làm giúp trước một tháng nhé.',
-              distractors: ['如果时间来得及的话，我觉得好闺蜜邀请我当她的伴娘，我比自己结婚还要激动！', '没问题，今天正好有空，所以参加朋友婚礼时，红包金额通常会选带六或带八的吉利数字。', '在一起生活久了，两个人一个眼神就能明白对方，特别有默契。'] },
+              distractors: ['我觉得好闺蜜邀请我当她的伴娘，我比自己结婚还要激动！', '参加朋友婚礼时，红包金额通常会选带六或带八的吉利数字。', '我也觉得，在一起生活久了，两个人一个眼神就能明白对方，特别有默契。'] },
             { npcZh: '包在我身上！对了，婚礼结束后你们是不是马上出发去海岛度蜜月呀？提前祝你们百年好合！', npcPy: 'Bāo zài wǒ shēnshang! Duìle, hūnlǐ jiéshù hòu nǐmen shì bu shì mǎshàng chūfā qù hǎidǎo dù mìyuè ya? Tíqián zhù nǐmen bǎinián-hǎohé!', npcVi: 'Cứ để em lo ạ! À tiệc cưới xong là hai bạn bay ra đảo hưởng tuần trăng mật luôn đúng không ạ? Chúc trước hai bạn trăm năm hạnh phúc nhé!',
               answerZh: '谢谢小欣的祝福！筹备过程多亏你帮忙，让我们省心又安心！', answerPy: 'Xièxie Xiǎo Xīn de zhùfú! Chóubèi guòchéng duōkuī nǐ bāngmáng, ràng wǒmen shěngxīn yòu ānxīn!', answerVi: 'Cảm ơn lời chúc của Tiểu Hân nhé! Quá trình chuẩn bị nhờ có bạn giúp mà tụi mình nhàn và yên tâm hẳn!',
-              distractors: ['没问题，今天正好有空，所以好的婚姻是彼此成就，在柴米油盐里依然保持温柔和热爱！', '不好意思，我刚才听清楚了，一家人平平安安、和和睦睦，比什么财富都珍贵。', '他在海边落日下向相恋五年的女朋友深情求婚，浪漫极了！'] }
+              distractors: ['好的婚姻是彼此成就，在柴米油盐里依然保持温柔和热爱！', '在一起生活久了，两个人一个眼神就能明白对方，特别有默契。', '他在海边落日下向相恋五年的女朋友深情求婚，浪漫极了！'] }
           ] }
       ]
     },
@@ -343,7 +343,7 @@
       levels: [
         { id: 'm27v', zh: '高频词语跟读', vi: '10 từ & cụm từ cốt lõi', type: 'vocab', words: [
           { zh: '创业', py: 'chuàngyè', hv: 'sáng nghiệp', vi: 'Khởi nghiệp', exZh: '在决定辞职创业之前，必须做好充分的市场调研和资金准备。', exPy: 'Zài juédìng cízhí chuàngyè zhīqián, bìxū zuòhǎo chōngfèn de shìchǎng diàoyán hé zījīn zhǔnbèi.', exVi: 'Trước khi quyết định nghỉ việc khởi nghiệp, nhất định phải khảo sát thị trường và chuẩn bị vốn kỹ lưỡng.', tip: 'chuàng (ch- cong lưỡi bật hơi, 4) + yè (thanh 4)' },
-          { zh: '供应链', py: 'gōngyìngliàn', hv: 'cung ứng liên', vi: 'Chuỗi cung ứng', exZh: '做跨境电商最核心的竞争力之一，就是稳定高效的供应链。', exPy: 'Zuò kuàjìng diànshāng zuì héxīn de jìngzhēnglì zhī yī, jiùshì wěndìng gāoxiào de gōngyìngliàn.', exVi: 'Một trong những năng lực cạnh tranh cốt lõi nhất của TMĐT xuyên biên giới là chuỗi cung ứng ổn định hiệu quả.', tip: 'gōng (1) + yìng (4) + liàn (4)' },
+          { zh: '供应链', py: 'gōngyìngliàn', hv: 'cung ứng liện', vi: 'Chuỗi cung ứng', exZh: '做跨境电商最核心的竞争力之一，就是稳定高效的供应链。', exPy: 'Zuò kuàjìng diànshāng zuì héxīn de jìngzhēnglì zhī yī, jiùshì wěndìng gāoxiào de gōngyìngliàn.', exVi: 'Một trong những năng lực cạnh tranh cốt lõi nhất của TMĐT xuyên biên giới là chuỗi cung ứng ổn định hiệu quả.', tip: 'gōng (1) + yìng (4) + liàn (4)' },
           { zh: '直播', py: 'zhíbō', hv: 'trực bá', vi: 'Phát trực tiếp (livestream)', exZh: '每晚八点我们的主播都会准时开直播，和粉丝互动介绍新品。', exPy: 'Měiwǎn bādiǎn wǒmen de zhǔbō dōu huì zhǔnshí kāi zhíbō, hé fěnsī hùdòng jièshào xīnpǐn.', exVi: '8 giờ tối mỗi ngày host của tụi mình đều lên sóng livestream đúng giờ, tương tác giới thiệu sản phẩm mới.', tip: 'zhí (zh- cong lưỡi, 2) + bō (thanh 1 ngang cao)' },
           { zh: '带货', py: 'dàihuò', hv: 'đới hóa', vi: 'Bán hàng qua livestream/video', exZh: '把产品真实优点讲清楚，比一味大喊大叫更容易成功带货。', exPy: 'Bǎ chǎnpǐn zhēnshí yōudiǎn jiǎng qīngchu, bǐ yíwèi dàhǎn-dàjiào gèng róngyì chénggōng dàihuò.', exVi: 'Trình bày rõ ưu điểm thật của sản phẩm dễ chốt đơn hơn nhiều so với chỉ hô hào ầm ĩ.', tip: 'dài (thanh 4) + huò (thanh 4 dứt khoát)' },
           { zh: '流量', py: 'liúliàng', hv: 'lưu lượng', vi: 'Lượt tiếp cận, lưu lượng truy cập (traffic)', exZh: '优质短视频内容能带来自然流量，帮品牌省下不少广告费。', exPy: 'Yōuzhì duǎnshìpín nèiróng néng dàilái zìrán liúliàng, bāng pǐnpái shěngxià bùshǎo guǎnggàofèi.', exVi: 'Nội dung video ngắn chất lượng mang lại lưu lượng tự nhiên, giúp thương hiệu tiết kiệm khối tiền quảng cáo.', tip: 'liú (thanh 2) + liàng (thanh 4)' },
@@ -381,16 +381,16 @@
           lines: [
             { npcZh: '你好！上次看过你们在越南做的直播带货数据，转化率真亮眼！今天想聊聊品牌出海合作。', npcPy: 'Nǐ hǎo! Shàngcì kànguo nǐmen zài Yuènán zuò de zhíbō dàihuò shùjù, zhuǎnhuàlǜ zhēn liàngyǎn! Jīntiān xiǎng liáoliao pǐnpái chūhǎi hézuò.', npcVi: 'Chào bạn! Lần trước mình xem số liệu livestream bán hàng của bên bạn ở Việt Nam, tỷ lệ chuyển đổi ấn tượng thật! Hôm nay mình bàn chuyện hợp tác đưa thương hiệu ra nước ngoài nhé.',
               answerZh: '林总过奖了！我们熟悉本地流量玩法，正好缺您这样稳定的供应链。', answerPy: 'Lín zǒng guòjiǎng le! Wǒmen shúxī běndì liúliàng wánfǎ, zhènghǎo quē nín zhèyàng wěndìng de gōngyìngliàn.', answerVi: 'Anh Lâm quá khen rồi! Bên em rành cách kéo lưu lượng bản địa, đúng lúc đang cần chuỗi cung ứng ổn định như bên anh.',
-              distractors: ['创业团队里每个人各司其职、坦诚沟通，才能走得更远。', '直播结束后团队会立刻复盘数据，看看哪个时段转化率最高。', '在决定辞职创业之前，必须做好充分的市场调研和资金准备。'] },
+              distractors: ['说真的，越南特色咖啡和腰果在直播间里特别受欢迎，经常一上架就秒空！', '直播结束后团队会立刻复盘数据，看看哪个时段转化率最高。', '在决定辞职创业之前，必须做好充分的市场调研和资金准备。'] },
             { npcZh: '那真是强强联合！我们工厂支持小批量柔性供货，不过大促前库存和品控您这边最看重哪一点？', npcPy: 'Nà zhēnshì qiángqiáng liánhé! Wǒmen gōngchǎng zhīchí xiǎopīliàng róuxìng gōnghuò, búguò dàcù qián kùcún hé pǐnkòng nín zhèbiān zuì kànzhòng nǎ yìdiǎn?', npcVi: 'Đúng là kết hợp hoàn hảo! Xưởng mình hỗ trợ cấp hàng linh hoạt lô nhỏ, nhưng trước đợt sale lớn bên bạn coi trọng nhất điểm nào ở tồn kho và kiểm soát chất lượng?',
               answerZh: '我们最看重品控稳定和交期守信，先打样测单再备足大促库存。', answerPy: 'Wǒmen zuì kànzhòng pǐnkòng wěndìng hé jiāoqī shǒuxìn, xiān dǎyàng cèdān zài bèizú dàcù kùcún.', answerVi: 'Bên em coi trọng nhất chất lượng ổn định và giao đúng hẹn, làm mẫu test đơn trước rồi mới nhập đủ kho cho đợt sale.',
-              distractors: ['其实我平时一直都很注意，优质短视频内容能带来自然流量，帮品牌省下不少广告费。', '谢谢您的热心提醒和帮助，每晚八点我们的主播都会准时开直播，和粉丝互动介绍新品。', '把产品真实优点讲清楚，比一味大喊大叫更容易成功带货。'] },
+              distractors: ['越南特色咖啡和腰果在直播间里特别受欢迎，经常一上架就秒空！', '每晚八点我们的主播都会准时开直播，和粉丝互动介绍新品。', '把产品真实优点讲清楚，比一味大喊大叫更容易成功带货。'] },
             { npcZh: '非常专业！至于售后和利润分成，我们愿意承担质保退换成本，让你们放心做推广。', npcPy: 'Fēicháng zhuānyè! Zhìyú shòuhòu hé lìrùn fēnchéng, wǒmen yuànyì chéngdān zhìbǎo tuìhuàn chéngběn, ràng nǐmen fàngxīn zuò tuīguǎng.', npcVi: 'Rất chuyên nghiệp! Về hậu mãi và chia lợi nhuận, bên mình sẵn sàng chịu chi phí bảo hành đổi trả để bên bạn yên tâm chạy quảng cáo.',
               answerZh: '有您这句话太踏实了！我们算清物流和推广成本后，立刻发分成方案。', answerPy: 'Yǒu nín zhè jù huà tài tāshi le! Wǒmen suànqīng wùliú hé tuīguǎng chéngběn hòu, lìkè fā fēnchéng fāng\'àn.', answerVi: 'Nghe anh nói vậy yên tâm quá! Bên em tính rõ chi phí vận chuyển và quảng cáo xong sẽ gửi ngay phương án chia lợi nhuận.',
-              distractors: ['谢谢您的热心提醒和帮助，短期靠低价，长期还得靠口碑和过硬的质量来打造品牌。', '对了，我还想顺便问一下，越南特色咖啡和腰果在直播间里特别受欢迎，经常一上架就秒空！', '懂中文又懂越南市场的双语人才，在跨境贸易里特别抢手！'] },
+              distractors: ['短期靠低价，长期还得靠口碑和过硬的质量来打造品牌。', '越南特色咖啡和腰果在直播间里特别受欢迎，经常一上架就秒空！', '懂中文又懂越南市场的双语人才，在跨境贸易里特别抢手！'] },
             { npcZh: '没问题！如果方案双方都满意，我们下周三安排正式签约，祝我们合作顺利、互利共赢！', npcPy: 'Méi wèntí! Rúguǒ fāng\'àn shuāngfāng dōu mǎnyì, wǒmen xiàzhōusān ānpái zhèngshì qiānyuē, zhù wǒmen hézuò shùnlì, hùlì-gòngyíng!', npcVi: 'Nhất trí! Nếu hai bên đều ưng phương án thì thứ Tư tuần sau mình chính thức ký hợp đồng nhé, chúc hợp tác thuận lợi đôi bên cùng thắng!',
               answerZh: '太好了，合作愉快！下周三见，期待我们的品牌越做越大！', answerPy: 'Tài hǎo le, hézuò yúkuài! Xiàzhōusān jiàn, qīdài wǒmen de pǐnpái yuèzuò yuèdà!', answerVi: 'Tuyệt quá, hợp tác vui vẻ ạ! Hẹn anh thứ Tư tuần sau, mong thương hiệu của tụi mình ngày càng lớn mạnh!',
-              distractors: ['合作协议里的违约条款和结算方式，签字前一定要逐条核对。', '如果时间来得及的话，我觉得先从小成本试水开始验证需求，比盲目砸大钱稳妥得多。', '及时耐心地处理售后问题，反而能把普通买家变成回头客。'] }
+              distractors: ['合作协议里的违约条款和结算方式，签字前一定要逐条核对。', '我觉得先从小成本试水开始验证需求，比盲目砸大钱稳妥得多。', '及时耐心地处理售后问题，反而能把普通买家变成回头客。'] }
           ] }
       ]
     },
@@ -404,7 +404,7 @@
           { zh: '拔罐', py: 'báguàn', hv: 'bạt quán', vi: 'Giác hơi', exZh: '湿气重的时候去拔罐放松一下，背上会留下圆圆的红印。', exPy: 'Shīqì zhòng de shíhou qù báguàn fàngsōng yíxià, bèishang huì liúxià yuányuán de hóngyìn.', exVi: 'Lúc cơ thể nặng nề do ẩm thấp đi giác hơi thư giãn, trên lưng sẽ để lại mấy vết tròn đỏ.', tip: 'bá (thanh 2) + guàn (thanh 4 dứt khoát)' },
           { zh: '推拿', py: 'tuīná', hv: 'thôi nã', vi: 'Xoa bóp bấm huyệt', exZh: '周末去做一次肩颈推拿，整个人感觉轻松得像卸下重担。', exPy: 'Zhōumò qù zuò yí cì jiānjǐng tuīná, zhěnggè rén gǎnjué qīngsōng de xiàng xièxià zhòngdàn.', exVi: 'Cuối tuần đi xoa bóp bấm huyệt vai gáy một buổi, cả người nhẹ nhõm như trút được gánh nặng.', tip: 'tuī (t- bật hơi, 1) + ná (thanh 2 đi lên)' },
           { zh: '上火', py: 'shànghuǒ', hv: 'thượng hỏa', vi: 'Nóng trong người (nhiệt miệng/mụn)', exZh: '最近熬夜又吃了太多油炸食品，喉咙痛得厉害，有点儿上火了。', exPy: 'Zuìjìn áoyè yòu chīle tài duō yóuzhá shípǐn, hóulóng tòng de lìhai, yǒudiǎnr shànghuǒ le.', exVi: 'Dạo này thức khuya lại ăn nhiều đồ chiên rán nên đau họng quá, hơi bị nóng trong rồi.', tip: 'shàng (sh- cong lưỡi, 4) + huǒ (thanh 3 trầm)' },
-          { zh: '泡脚', py: 'pàojiǎo', hv: 'phào cước', vi: 'Ngâm chân (nước ấm)', exZh: '晚上睡前用温水泡脚十五分钟，手脚暖和了入睡也特别快。', exPy: 'Wǎnshang shuìqián yòng wēnshuǐ pàojiǎo shíwǔ fēnzhōng, shǒujiǎo nuǎnhuo le rùshuì yě tèbié kuài.', exVi: 'Tối trước khi ngủ ngâm chân nước ấm 15 phút, chân tay ấm lên là ngủ rất nhanh.', tip: 'pào (p- bật hơi, 4) + jiǎo (j- âm mặt lưỡi, thanh 3)' },
+          { zh: '泡脚', py: 'pàojiǎo', hv: 'pháo cước', vi: 'Ngâm chân (nước ấm)', exZh: '晚上睡前用温水泡脚十五分钟，手脚暖和了入睡也特别快。', exPy: 'Wǎnshang shuìqián yòng wēnshuǐ pàojiǎo shíwǔ fēnzhōng, shǒujiǎo nuǎnhuo le rùshuì yě tèbié kuài.', exVi: 'Tối trước khi ngủ ngâm chân nước ấm 15 phút, chân tay ấm lên là ngủ rất nhanh.', tip: 'pào (p- bật hơi, 4) + jiǎo (j- âm mặt lưỡi, thanh 3)' },
           { zh: '枸杞', py: 'gǒuqǐ', hv: 'câu kỷ (tử)', vi: 'Kỷ tử', exZh: '保温杯里泡上几颗红枣和枸杞，成了年轻人最新的养生潮流！', exPy: 'Bǎowēnbēi lǐ pàoshang jǐ kē hóngzǎo hé gǒuqǐ, chéngle niánqīngrén zuìxīn de yǎngshēng cháoliú!', exVi: 'Pha vài quả táo đỏ với kỷ tử trong bình giữ nhiệt trở thành trào lưu dưỡng sinh mới nhất của giới trẻ!', tip: '2 thanh 3 đi liền → đọc thành góuqǐ (q- âm mặt lưỡi bật hơi)' },
           { zh: '作息', py: 'zuòxī', hv: 'tác tức', vi: 'Lịch sinh hoạt (ngủ nghỉ)', exZh: '再贵的补品也比不上规律作息、早睡早起对身体好。', exPy: 'Zài guì de bǔpǐn yě bǐ bu shàng guīlǜ zuòxī, zǎoshuì-zǎoqǐ duì shēntǐ hǎo.', exVi: 'Thuốc bổ đắt đến mấy cũng chẳng bằng sinh hoạt điều độ, ngủ sớm dậy sớm tốt cho sức khỏe.', tip: 'zuò (z- đầu lưỡi thẳng, 4) + xī (x- âm mặt lưỡi, 1)' },
           { zh: '调理', py: 'tiáolǐ', hv: 'điều lý', vi: 'Điều dưỡng, điều hòa cơ thể', exZh: '医生建议我这段时间饮食清淡，配合中药慢慢调理脾胃。', exPy: 'Yīshēng jiànyì wǒ zhè duàn shíjiān yǐnshí qīngdàn, pèihé Zhōngyào mànmàn tiáolǐ píwèi.', exVi: 'Bác sĩ khuyên dạo này tôi ăn uống thanh đạm, kết hợp thuốc Đông y từ từ điều dưỡng dạ dày.', tip: 'tiáo (t- bật hơi, 2) + lǐ (thanh 3 trầm)' }
@@ -437,16 +437,16 @@
           lines: [
             { npcZh: '请坐请坐！先把手放上来我给你把把脉。最近感觉哪里不舒服，睡眠和胃口怎么样？', npcPy: 'Qǐngzuò qǐngzuò! Xiān bǎ shǒu fàngshànglái wǒ gěi nǐ bǎba mài. Zuìjìn gǎnjué nǎlǐ bù shūfu, shuìmián hé wèikǒu zěnmeyàng?', npcVi: 'Mời cháu ngồi! Đặt tay lên đây bác bắt mạch trước nhé. Dạo này thấy trong người khó chịu chỗ nào, ngủ nghỉ và ăn uống ra sao?',
               answerZh: '吴大夫好，我最近总熬夜，喉咙有点儿上火，肩膀也特别僵硬。', answerPy: 'Wú dàifu hǎo, wǒ zuìjìn zǒng áoyè, hóulóng yǒudiǎnr shànghuǒ, jiānbǎng yě tèbié jiāngyìng.', answerVi: 'Cháu chào bác sĩ Ngô, dạo này cháu hay thức khuya nên hơi nóng trong đau họng, vai cũng cứng lắm ạ.',
-              distractors: ['每天早上打二十分钟太极或者八段锦，气色会越来越红润。', '越南的传统东医和中国中医渊源很深，很多草药名字都相通。', '顺应季节吃当季的新鲜蔬果，就是最简单靠谱的食疗方式。'] },
+              distractors: ['最近熬夜又吃了太多油炸食品，喉咙痛得厉害，有点儿上火了。', '越南的传统东医和中国中医渊源很深，很多草药名字都相通。', '顺应季节吃当季的新鲜蔬果，就是最简单靠谱的食疗方式。'] },
             { npcZh: '脉象偏快，舌苔也有点儿厚，这是典型的熬夜上火加久坐劳损！平时是不是还爱喝冰饮？', npcPy: 'Màixiàng piānkuài, shétāi yě yǒudiǎnr hòu, zhè shì diǎnxíng de áoyè shànghuǒ jiā jiǔzuò láosǔn! Píngshí shì bu shì hái ài hē bīngyǐn?', npcVi: 'Mạch hơi nhanh, rêu lưỡi cũng hơi dày, đúng kiểu thức khuya nóng trong kèm ngồi lâu mỏi cơ! Bình thường cháu có hay uống đồ lạnh không?',
               answerZh: '被您说中了！那我适合先做一次肩颈推拿，还是搭配针灸调理呀？', answerPy: 'Bèi nín shuōzhòng le! Nà wǒ shìhé xiān zuò yí cì jiānjǐng tuīná, háishi dāpèi zhēnjiǔ tiáolǐ ya?', answerVi: 'Bác nói trúng phóc ạ! Vậy cháu nên xoa bóp bấm huyệt vai gáy trước hay kết hợp châm cứu điều dưỡng luôn ạ?',
-              distractors: ['没问题，今天正好有空，所以拔罐以后几个小时内不要立刻冲凉水澡，注意保暖防受风。', '不好意思，我刚才听清楚了，情绪顺畅也是最好的良药，少生闷气才能身心健康。', '保温杯里泡上几颗红枣和枸杞，成了年轻人最新的养生潮流！'] },
+              distractors: ['拔罐以后几个小时内不要立刻冲凉水澡，注意保暖防受风。', '确实如此，最近熬夜又吃了太多油炸食品，喉咙痛得厉害，有点儿上火了。', '保温杯里泡上几颗红枣和枸杞，成了年轻人最新的养生潮流！'] },
             { npcZh: '先做推拿放松肌肉，再配两天清热的菊花茶就足够啦，不用太紧张！回家后晚上记得温水泡脚。', npcPy: 'Xiān zuò tuīná fàngsōng jīròu, zài pèi liǎng tiān qīngrè de júhuāchá jiù zúgòu la, bú yòng tài jǐnzhāng! Huíjiā hòu wǎnshang jìde wēnshuǐ pàojiǎo.', npcVi: 'Làm xoa bóp giãn cơ trước, uống thêm hai hôm trà hoa cúc thanh nhiệt là ổn rồi, đừng lo quá! Về nhà buổi tối nhớ ngâm chân nước ấm nhé.',
               answerZh: '太好了，听您这么说我就放心了！泡脚大概要泡多少分钟最合适？', answerPy: 'Tài hǎo le, tīng nín zhème shuō wǒ jiù fàngxīn le! Pàojiǎo dàgài yào pào duōshao fēnzhōng zuì héshì?', answerVi: 'Hay quá, nghe bác nói vậy cháu yên tâm rồi! Ngâm chân khoảng bao nhiêu phút là hợp lý nhất ạ?',
-              distractors: ['不好意思，我刚才听清楚了，中药虽然喝起来有点儿苦，但坚持按疗程喝完效果挺温和的。', '其实我平时一直都很注意，工作每隔一小时站起来活动一下颈椎，比事后治疗更省事。', '学会倾听身体的信号，劳逸结合才能拥有长久的活力！'] },
+              distractors: ['中药虽然喝起来有点儿苦，但坚持按疗程喝完效果挺温和的。', '工作每隔一小时站起来活动一下颈椎，比事后治疗更省事。', '对呀，其实最近熬夜又吃了太多油炸食品，喉咙痛得厉害，有点儿上火了。'] },
             { npcZh: '十五分钟微微出汗就行！最重要的还是规律作息、少熬夜，中医最讲究防微杜渐嘛！', npcPy: 'Shíwǔ fēnzhōng wēiwēi chūhàn jiù xíng! Zuì zhòngyào de háishi guīlǜ zuòxī, shǎo áoyè, Zhōngyī zuì jiǎngjiu fángwēi-dùjiàn ma!', npcVi: '15 phút thấy râm ran mồ hôi là được! Quan trọng nhất vẫn là sinh hoạt điều độ, bớt thức khuya, Đông y coi trọng phòng bệnh từ sớm mà!',
               answerZh: '我一定照做，早睡早起多喝温水，谢谢吴大夫的耐心指点！', answerPy: 'Wǒ yídìng zhàozuò, zǎoshuì-zǎoqǐ duō hē wēnshuǐ, xièxie Wú dàifu de nàixīn zhǐdiǎn!', answerVi: 'Cháu nhất định làm theo, ngủ sớm dậy sớm uống nhiều nước ấm, cảm ơn bác sĩ Ngô đã tận tình chỉ bảo ạ!',
-              distractors: ['其实我平时一直都很注意，平时少喝冰镇饮料，多喝温开水对肠胃更友好。', '谢谢您的热心提醒和帮助，再贵的补品也比不上规律作息、早睡早起对身体好。', '中医讲究“治未病”，意思是平时就要注意保养别等生病。'] }
+              distractors: ['平时少喝冰镇饮料，多喝温开水对肠胃更友好。', '再贵的补品也比不上规律作息、早睡早起对身体好。', '中医讲究“治未病”，意思是平时就要注意保养别等生病。'] }
           ] }
       ]
     },
@@ -493,16 +493,16 @@
           lines: [
             { npcZh: '嗨！今天下午四点阳光特别柔和，你准备好了吗？想拍什么风格的照片呀？', npcPy: 'Hāi! Jīntiān xiàwǔ sìdiǎn yángguāng tèbié róuhé, nǐ zhǔnbèihǎo le ma? Xiǎng pāi shénme fēnggé de zhàopiàn ya?', npcVi: 'Chào bạn! 4 giờ chiều nay nắng dịu đẹp lắm, bạn sẵn sàng chưa? Bạn muốn chụp bộ ảnh phong cách nào nhỉ?',
               answerZh: '准备好啦！我不太会摆姿势，想多抓拍一些自然清新的生活感。', answerPy: 'Zhǔnbèihǎo la! Wǒ bú tài huì bǎi zīshì, xiǎng duō zhuāpāi yìxiē zìrán qīngxīn de shēnghuógǎn.', answerVi: 'Sẵn sàng rồi! Mình không rành tạo dáng lắm, muốn chụp bắt khoảnh khắc tự nhiên đời thường trong trẻo một chút.',
-              distractors: ['跑步的时候听节奏轻快的歌，不知不觉就能多跑两公里。', '听中文歌时跟着看歌词学唱，既能练语感又能记好多新词！', '我每天下班练半小时钢琴，虽然刚起步但越弹越上瘾。'] },
+              distractors: ['跑步的时候听节奏轻快的歌，不知不觉就能多跑两公里。', '听中文歌时跟着看歌词学唱，既能练语感又能记好多新词！', '我简单调了一下光线和色调，没有过度修图，保留了自然感。'] },
             { npcZh: '没问题，自然抓拍最出片！那你沿着树荫慢慢往前走，回头笑一下，我用定焦镜头给你拍！', npcPy: 'Méi wèntí, zìrán zhuāpāi zuì chūpiàn! Nà nǐ yánzhe shùyīn mànmàn wǎngqián zǒu, huítóu xiào yíxià, wǒ yòng dìngjiāo jìngtóu gěi nǐ pāi!', npcVi: 'Ok luôn, chụp bắt khoảnh khắc tự nhiên ra ảnh đẹp nhất! Vậy bạn cứ thong thả đi dưới tán cây, ngoảnh lại cười nhẹ nhé, mình dùng ống fix chụp cho!',
               answerZh: '哇，逆光拍出来的光线好温柔！构图也把后面的老建筑拍进去了。', answerPy: 'Wa, nìguāng pāichūlái de guāngxiàn hǎo wēnróu! Gòutú yě bǎ hòumiàn de lǎo jiànzhù pāijìnqù le.', answerVi: 'Ồ, chụp ngược sáng ánh nắng dịu mắt quá! Bố cục còn lấy trọn cả tòa nhà cổ phía sau nữa.',
-              distractors: ['对了，我还想顺便问一下，很多越南流行歌曲和中文歌互相翻唱，旋律特别耳熟能详！', '如果时间来得及的话，我觉得周末草坪上有人抱着吉他弹唱民谣，路过的人都停下来听。', '这支独立乐队的现场氛围特别燃，每一首歌都充满生命力！'] },
+              distractors: ['很多越南流行歌曲和中文歌互相翻唱，旋律特别耳熟能详！', '我觉得周末草坪上有人抱着吉他弹唱民谣，路过的人都停下来听。', '这支独立乐队的现场氛围特别燃，每一首歌都充满生命力！'] },
             { npcZh: '你表现力超棒！你看这一张，晚霞刚出来，颜色美得根本不用加滤镜！等下后期你想怎么调色？', npcPy: 'Nǐ biǎoxiànlì chāobàng! Nǐ kàn zhè yì zhāng, wǎnxiá gāng chūlái, yánsè měi de gēnběn bú yòng jiā lǜjìng! Děngxià hòuqī nǐ xiǎng zěnme tiáosè?', npcVi: 'Bạn diễn tự nhiên đỉnh quá! Xem tấm này nè, hoàng hôn vừa lên màu đẹp tới mức khỏi cần filter luôn! Lát hậu kỳ bạn muốn chỉnh màu thế nào?',
               answerZh: '稍微调亮一点儿光线就行，别过度修图，麻烦顺便把原图也发我。', answerPy: 'Shāowēi tiáoliàng yìdiǎnr guāngxiàn jiù xíng, bié guòdù xiūtú, máfan shùnbiàn bǎ yuántú yě fā wǒ.', answerVi: 'Chỉnh sáng nhẹ một chút là đẹp rồi, đừng sửa ảnh quá tay, phiền bạn gửi luôn ảnh gốc cho mình nhé.',
-              distractors: ['如果时间来得及的话，我觉得把拍好的旅行短片配上喜欢的背景音乐，剪出来特别治愈。', '没问题，今天正好有空，所以好音乐没有国界，哪怕语言不同也能瞬间打动人心。', '多去街头走走观察生活，常常会收获意想不到的创作灵感。'] },
+              distractors: ['我觉得把拍好的旅行短片配上喜欢的背景音乐，剪出来特别治愈。', '好音乐没有国界，哪怕语言不同也能瞬间打动人心。', '多去街头走走观察生活，常常会收获意想不到的创作灵感。'] },
             { npcZh: '收到！今天拍摄太愉快了，给了我好多新灵感！对了，周末草坪还有民谣乐队演出，要不要一起去拍？', npcPy: 'Shōudào! Jīntiān pāishè tài yúkuài le, gěile wǒ hǎo duō xīn línggǎn! Duìle, zhōumò cǎopíng hái yǒu mínyáo yuèduì yǎnchū, yào bu yào yìqǐ qù pāi?', npcVi: 'Rõ luôn! Hôm nay chụp vui quá, cho mình bao nhiêu cảm hứng mới! À cuối tuần bãi cỏ có ban nhạc acoustic diễn, cùng đi chụp không?',
               answerZh: '太赞了！一边听吉他弹唱一边练习摄影构图，周末就这么定啦！', answerPy: 'Tài zàn le! Yìbiān tīng jítā tánchàng yìbiān liànxí shèyǐng gòutú, zhōumò jiù zhème dìng la!', answerVi: 'Tuyệt vời! Vừa nghe đàn ghi-ta hát vừa tập bố cục chụp ảnh, cuối tuần chốt kèo vậy nhé!',
-              distractors: ['没问题，今天正好有空，所以把旅行拍的照片做成一本电子相册，以后翻看全是回忆。', '不好意思，我刚才听清楚了，用镜头记录平凡日子里的小确幸，生活就会变得闪闪发光。', '培养一项热爱的小爱好，能给平淡的日常增添无限色彩！'] }
+              distractors: ['嗯，一般来说，我简单调了一下光线和色调，没有过度修图，保留了自然感。', '用镜头记录平凡日子里的小确幸，生活就会变得闪闪发光。', '培养一项热爱的小爱好，能给平淡的日常增添无限色彩！'] }
           ] }
       ]
     },
@@ -549,16 +549,16 @@
           lines: [
             { npcZh: '欢迎来到第三十张终极地图！听说你从餐厅街一路闯关到这里，平时也常和外国朋友交流吗？', npcPy: 'Huānyíng láidào dì-sānshí zhāng zhōngjí dìtú! Tīngshuō nǐ cóng cāntīngjiē yílù chuǎngguān dào zhèlǐ, píngshí yě cháng hé wàiguó péngyou jiāoliú ma?', npcVi: 'Chào mừng bạn tới bản đồ cuối cùng thứ 30! Nghe nói bạn vượt ải từ phố nhà hàng tới tận đây, bình thường bạn cũng hay giao lưu với bạn nước ngoài lắm đúng không?',
               answerZh: '是的！会用中文跨文化交流以后，我结交了好多热情友好的朋友！', answerPy: 'Shì de! Huì yòng Zhōngwén kuàwénhuà jiāoliú yǐhòu, wǒ jiéjiāo le hǎo duō rèqíng yǒuhǎo de péngyou!', answerVi: 'Đúng vậy! Biết dùng tiếng Trung giao lưu đa văn hóa xong, mình kết thêm được bao nhiêu người bạn nhiệt tình thân thiện!',
-              distractors: ['把护照照片和机票行程单都存一份在云端，以防万一更安心。', '跨洲旅行刚落地可能会有点儿倒时差，白天多晒晒太阳恢复快。', '出国自由行前记得提前查好签证政策，把材料准备齐全。'] },
+              distractors: ['把护照照片和机票行程单都存一份在云端，以防万一更安心。', '没错，平时跨洲旅行刚落地可能会有点儿倒时差，白天多晒晒太阳恢复快。', '出国自由行前记得提前查好签证政策，把材料准备齐全。'] },
             { npcZh: '太棒了！很多中国朋友来越南旅游时都好奇两国的风俗差异，你最常给他们推荐什么？', npcPy: 'Tài bàng le! Hěn duō Zhōngguó péngyou lái Yuènán lǚyóu shí dōu hàoqí liǎngguó de fēngsú chāyì, nǐ zuì cháng gěi tāmen tuījiàn shénme?', npcVi: 'Tuyệt vời! Nhiều bạn Trung Quốc sang Việt Nam du lịch rất tò mò về phong tục hai nước, bạn hay giới thiệu gì nhất cho họ?',
               answerZh: '我常带他们逛本地菜市场、尝河内牛肉粉，再去会安古镇体验风情！', answerPy: 'Wǒ cháng dài tāmen guàng běndì càishìchǎng, cháng Hénèi niúròufěn, zài qù Huì\'ān gǔzhèn tǐyàn fēngqíng!', answerVi: 'Mình hay dẫn họ đi chợ địa phương, ăn phở bò Hà Nội rồi ghé phố cổ Hội An cảm nhận nét đẹp bản địa!',
-              distractors: ['其实我平时一直都很注意，古老的丝绸之路连接着东西方文明，见证了千年的商贸往来。', '谢谢您的热心提醒和帮助，越南和中国只有一个小时的时差，几乎不用特意倒时差！', '去不同国家前提前了解当地礼仪和风俗，避免无意间冒犯。'] },
+              distractors: ['古老的丝绸之路连接着东西方文明，见证了千年的商贸往来。', '向中国朋友介绍河内牛肉粉和会安古镇时，他们听得津津有味。', '去不同国家前提前了解当地礼仪和风俗，避免无意间冒犯。'] },
             { npcZh: '听得我都馋了！那你自己接下来最想去中国或世界的哪座城市走走，开阔一下视野呢？', npcPy: 'Tīng de wǒ dōu chán le! Nà nǐ zìjǐ jiēxiàlái zuì xiǎng qù Zhōngguó huò shìjiè de nǎ zuò chéngshì zǒuzou, kāikuò yíxià shìyě ne?', npcVi: 'Nghe mà thèm quá đi! Thế sắp tới chính bạn muốn ghé thăm thành phố nào ở Trung Quốc hay thế giới để mở mang tầm nhìn nhất?',
               answerZh: '办好签证后我想沿着丝绸之路去西部旅行，顺便当一次兼职翻译！', answerPy: 'Bànhǎo qiānzhèng hòu wǒ xiǎng yánzhe Sīchóu zhī Lù qù xībù lǚxíng, shùnbiàn dāng yí cì jiānzhí fānyì!', answerVi: 'Làm xong visa mình muốn du lịch dọc Con đường Tơ lụa về miền Tây, tiện thể thử làm phiên dịch bán thời gian một chuyến!',
-              distractors: ['谢谢您的热心提醒和帮助，因为有很多相通的汉越词，越南朋友学中文进阶词很有优势！', '对了，我还想顺便问一下，学会尊重差异、换位思考，是跨文化交流中最宝贵的品质。', '会用中文和英文双重沟通，走遍世界大部分热门城市都不慌！'] },
+              distractors: ['因为有很多相通的汉越词，越南朋友学中文进阶词很有优势！', '我也觉得，向中国朋友介绍河内牛肉粉和会安古镇时，他们听得津津有味。', '会用中文和英文双重沟通，走遍世界大部分热门城市都不慌！'] },
             { npcZh: '梦想真闪亮！恭喜你即将圆满通关全部三十张地图，祝你一路平安，友谊长存！', npcPy: 'Mèngxiǎng zhēn shǎnliàng! Gōngxǐ nǐ jíjiāng yuánmǎn tōngguān quánbù sānshí zhāng dìtú, zhù nǐ yílù píng\'ān, yǒuyì chángcún!', npcVi: 'Ước mơ rực rỡ quá! Chúc mừng bạn sắp hoàn thành trọn vẹn cả 30 bản đồ, chúc bạn luôn bình an và tình hữu nghị mãi bền lâu!',
               answerZh: '谢谢小越！语言是最美的桥梁，我会带着这份热爱继续走向世界！', answerPy: 'Xièxie Xiǎo Yuè! Yǔyán shì zuìměi de qiáoliáng, wǒ huì dàizhe zhè fèn rè\'ài jìxù zǒuxiàng shìjiè!', answerVi: 'Cảm ơn Tiểu Việt nhé! Ngôn ngữ là nhịp cầu đẹp nhất, mình sẽ mang niềm đam mê này tiếp tục vươn ra thế giới!',
-              distractors: ['对了，我还想顺便问一下，读万卷书行万里路，走出舒适圈看世界能大大开阔视野。', '如果时间来得及的话，我觉得中越两国青年经常通过音乐、美食和留学项目深入交流。', '掌握了三百个核心高频词和六百句实战表达，你已经非常优秀！'] }
+              distractors: ['读万卷书行万里路，走出舒适圈看世界能大大开阔视野。', '说真的，我觉得中越两国青年经常通过音乐、美食和留学项目深入交流。', '掌握了三百个核心高频词和六百句实战表达，你已经非常优秀！'] }
           ] }
       ]
     }

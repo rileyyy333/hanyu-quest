@@ -14,20 +14,33 @@
     } catch (e) { return null; }
   }
 
-  // iOS Safari 首次交互全局解锁 AudioContext，避免倒计时等非手势音效挂起爆音
+  // iOS Safari 首次交互全局解锁 AudioContext，并处理切后台回来后的 interrupted 状态
   if (typeof document !== 'undefined') {
     const unlock = function () {
       const c = ensure();
-      if (c && c.state === 'suspended' && typeof c.resume === 'function') {
-        c.resume().catch(function () {});
+      if (!c) return;
+      if (c.state !== 'running' && typeof c.resume === 'function') {
+        c.resume().then(function () {
+          if (c.state === 'running') {
+            document.removeEventListener('pointerdown', unlock);
+            document.removeEventListener('touchend', unlock);
+            document.removeEventListener('keydown', unlock);
+          }
+        }).catch(function () {});
+      } else if (c.state === 'running') {
+        document.removeEventListener('pointerdown', unlock);
+        document.removeEventListener('touchend', unlock);
+        document.removeEventListener('keydown', unlock);
       }
-      document.removeEventListener('pointerdown', unlock);
-      document.removeEventListener('touchstart', unlock);
-      document.removeEventListener('keydown', unlock);
     };
     document.addEventListener('pointerdown', unlock, { passive: true });
-    document.addEventListener('touchstart', unlock, { passive: true });
+    document.addEventListener('touchend', unlock, { passive: true });
     document.addEventListener('keydown', unlock);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && ctx && !muted && ctx.state !== 'running' && typeof ctx.resume === 'function') {
+        ctx.resume().catch(function () {});
+      }
+    });
   }
 
   function playTone(c, freq, start, dur, type, vol) {
@@ -49,7 +62,7 @@
     const c = ensure(); if (!c) return;
     if (c.state === 'running') {
       playTone(c, freq, start, dur, type, vol);
-    } else if (c.state === 'suspended' && typeof c.resume === 'function') {
+    } else if ((c.state === 'suspended' || c.state === 'interrupted') && typeof c.resume === 'function') {
       c.resume().then(function () {
         if (c.state === 'running') playTone(c, freq, start, dur, type, vol);
       }).catch(function () {});

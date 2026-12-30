@@ -132,6 +132,7 @@
     c180: { type: 'cert', zh: '半年证书', vi: 'Chứng nhận 6 tháng', days: 180, unlock: 'Điểm danh 6 tháng · 连续打卡6个月' },
     c365: { type: 'cert', zh: '一年金色证书', vi: 'Chứng nhận vàng 1 năm', days: 365, unlock: 'Điểm danh 1 năm · 连续打卡1年' },
     // 金币小店 — 小如专属比心粒子皮肤 & 环绕光环（解决金币溢出 + 让小如玩家也有丰富收集！）
+    fx_spark: { type: 'fx', zh: '星愿微光', vi: 'Ánh sao nhỏ', price: 30, skin: 'spark', unlock: 'Cửa hàng xu (30 xu) · 金币小店入门兑换' },
     fx_sakura: { type: 'fx', zh: '樱花花雨', vi: 'Mưa hoa anh đào', price: 60, skin: 'sakura', unlock: 'Cửa hàng xu (60 xu) · 金币小店兑换' },
     fx_gold: { type: 'fx', zh: '流光星河', vi: 'Sao vàng lấp lánh', price: 80, skin: 'gold', unlock: 'Cửa hàng xu (80 xu) · 金币小店兑换' },
     fx_rainbow: { type: 'fx', zh: '彩虹糖心', vi: 'Trái tim cầu vồng', price: 100, skin: 'rainbow', unlock: 'Cửa hàng xu (100 xu) · 金币小店兑换' },
@@ -394,12 +395,14 @@
     return { passed: true, coins: coins, xp: xp, isReplay: isReplay, perfectItem: perfectItem, checkin: ci };
   }
 
-  // 定级与模拟考解锁适配 50 张地图：3/5 解锁地图2，4/5 解锁地图1-3，5/5 (HSK 4 达标) 解锁全部 50 张地图
+  // 定级与模拟考解锁适配 50 张地图：3/5 解锁地图2，4/5 (HSK 3 达标) 解锁前 10 张核心地图，5/5 (HSK 4 达标) 解锁全部 50 张地图
   function applyPlacement(s, correctCount) {
     if (!Array.isArray(s.unlockedMaps)) s.unlockedMaps = [0];
     const unlock = function (idx) { if (s.unlockedMaps.indexOf(idx) < 0) s.unlockedMaps.push(idx); };
     if (correctCount >= 3) unlock(1);
-    if (correctCount >= 4) unlock(2);
+    if (correctCount >= 4) {
+      for (let i = 1; i < 10; i++) unlock(i);
+    }
     if (correctCount >= 5) {
       for (let i = 1; i < 50; i++) unlock(i);
     }
@@ -456,7 +459,12 @@
       });
     }
     st.passLog = cleanPassLog;
-    st.days = Array.isArray(r.days) ? r.days.filter(function (d) { return typeof d === 'string' && DATE_RE.test(d); }).slice(-1000) : [];
+    const dedup = function (arr) {
+      const out = [];
+      for (let i = 0; i < arr.length; i++) if (out.indexOf(arr[i]) < 0) out.push(arr[i]);
+      return out;
+    };
+    st.days = Array.isArray(r.days) ? dedup(r.days.filter(function (d) { return typeof d === 'string' && DATE_RE.test(d); })).slice(-1000) : [];
     const cleanOwned = [];
     (Array.isArray(r.owned) ? r.owned : []).forEach(function (id) {
       if (hasItem(id) && cleanOwned.indexOf(id) < 0) cleanOwned.push(id);
@@ -466,17 +474,18 @@
     });
     st.owned = cleanOwned;
     st.char = (hasItem(r.char) && ITEMS[r.char].type === 'char' && st.owned.indexOf(r.char) >= 0) ? r.char : 'char_nhu';
-    st.title = (hasItem(r.title) && ITEMS[r.title].type === 'title') ? r.title : null;
+    st.title = (hasItem(r.title) && ITEMS[r.title].type === 'title' && st.owned.indexOf(r.title) >= 0) ? r.title : null;
     st.equip = {
-      hat: (isObj(r.equip) && hasItem(r.equip.hat) && ITEMS[r.equip.hat].type === 'hat') ? r.equip.hat : null,
-      top: (isObj(r.equip) && hasItem(r.equip.top) && ITEMS[r.equip.top].type === 'top') ? r.equip.top : null
+      hat: (isObj(r.equip) && hasItem(r.equip.hat) && ITEMS[r.equip.hat].type === 'hat' && st.owned.indexOf(r.equip.hat) >= 0) ? r.equip.hat : null,
+      top: (isObj(r.equip) && hasItem(r.equip.top) && ITEMS[r.equip.top].type === 'top' && st.owned.indexOf(r.equip.top) >= 0) ? r.equip.top : null
     };
-    st.claimed = Array.isArray(r.claimed) ? r.claimed.filter(function (m) { return MILESTONES.indexOf(m) >= 0; }) : [];
-    st.unlockedMaps = Array.isArray(r.unlockedMaps) ? r.unlockedMaps.filter(function (i) { return typeof i === 'number' && Number.isFinite(i) && i >= 0 && i < 60; }) : [0];
+    st.claimed = Array.isArray(r.claimed) ? dedup(r.claimed.filter(function (m) { return MILESTONES.indexOf(m) >= 0; })) : [];
+    st.unlockedMaps = Array.isArray(r.unlockedMaps) ? dedup(r.unlockedMaps.filter(function (i) { return typeof i === 'number' && Number.isFinite(i) && i >= 0 && i < 60; })).slice(0, 60) : [0];
     if (st.unlockedMaps.indexOf(0) < 0) st.unlockedMaps.unshift(0);
-    st.perfectLevels = Array.isArray(r.perfectLevels) ? r.perfectLevels.filter(function (id) { return typeof id === 'string' && LEVEL_ID_RE.test(id); }).slice(0, 300) : [];
-    const validSkins = ['default', 'sakura', 'gold', 'rainbow', 'cafe'];
-    st.nhuFx = (typeof r.nhuFx === 'string' && validSkins.indexOf(r.nhuFx) >= 0) ? r.nhuFx : 'default';
+    st.perfectLevels = Array.isArray(r.perfectLevels) ? dedup(r.perfectLevels.filter(function (id) { return typeof id === 'string' && LEVEL_ID_RE.test(id); })).slice(0, 300) : [];
+    const validSkins = ['default', 'spark', 'sakura', 'gold', 'rainbow', 'cafe'];
+    const wantFx = (typeof r.nhuFx === 'string' && validSkins.indexOf(r.nhuFx) >= 0) ? r.nhuFx : 'default';
+    st.nhuFx = (wantFx === 'default' || st.owned.indexOf('fx_' + wantFx) >= 0) ? wantFx : 'default';
     st.mistakes = Array.isArray(r.mistakes)
       ? r.mistakes.filter(function (m) { return isObj(m) && typeof m.zh === 'string' && m.zh.length > 0; }).slice(0, 40).map(function (m) {
         return {
@@ -547,7 +556,7 @@
     importCode: function (code) {
       try {
         let raw = String(code || '').trim();
-        if (!raw || raw.length > 32768) return null;
+        if (!raw || raw.length > 131072) return null;
         if (raw.indexOf('HQ1:') === 0) raw = b64ToUtf8(raw.slice(4));
         const parsed = JSON.parse(raw);
         if (!isObj(parsed)) return null;

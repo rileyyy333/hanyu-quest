@@ -219,28 +219,35 @@
 
     let head = '';
     const hasHat = !!hatId;
+    const enclosesSides = hatId === 'hat_astro' || hatId === 'hat_towel' || hatId === 'hat_gamer' || hatId === 'hat_headphones';
     if (isBoy) {
       head = '<circle cx="50" cy="54" r="25" fill="#FFE6D4" stroke="#3E2D28" stroke-width="2.6"/>' +
         '<path d="M25 50 C25 27, 75 27, 75 50 C68 41, 58 39, 50 42 C42 39, 32 41, 25 50 Z" fill="#4A352F" stroke="#3E2D28" stroke-width="2.4" stroke-linejoin="round"/>';
     } else if (isGirl) {
-      // 戴帽时把丸子头略微下移，避开帽檐与耳机
+      // 戴宇航盔/毛巾帽/电竞耳机时自动收起外侧丸子头，彻底避免穿模
       const bunY = hasHat ? 45 : 40;
-      head = '<circle cx="22" cy="' + bunY + '" r="8.5" fill="#4A352F" stroke="#3E2D28" stroke-width="2.4"/><circle cx="78" cy="' + bunY + '" r="8.5" fill="#4A352F" stroke="#3E2D28" stroke-width="2.4"/>' +
-        '<circle cx="23" cy="' + (bunY + 3) + '" r="2.8" fill="#FF8FA3"/><circle cx="77" cy="' + (bunY + 3) + '" r="2.8" fill="#FF8FA3"/>' +
+      const buns = enclosesSides ? '' :
+        '<circle cx="22" cy="' + bunY + '" r="8.5" fill="#4A352F" stroke="#3E2D28" stroke-width="2.4"/><circle cx="78" cy="' + bunY + '" r="8.5" fill="#4A352F" stroke="#3E2D28" stroke-width="2.4"/>' +
+        '<circle cx="23" cy="' + (bunY + 3) + '" r="2.8" fill="#FF8FA3"/><circle cx="77" cy="' + (bunY + 3) + '" r="2.8" fill="#FF8FA3"/>';
+      head = buns +
         '<circle cx="50" cy="54" r="25" fill="#FFE6D4" stroke="#3E2D28" stroke-width="2.6"/>' +
         '<path d="M26 49 C28 28, 72 28, 74 49 C64 40, 36 40, 26 49 Z" fill="#4A352F" stroke="#3E2D28" stroke-width="2.4"/>';
     } else if (isDragon) {
-      // 戴帽时小龙角向外微微展开，避免被帽子横切穿模
-      const horns = hasHat
-        ? '<path d="M26 40 L17 29 L33 34 Z" fill="#FFD166" stroke="#3E2D28" stroke-width="2.2" stroke-linejoin="round"/><path d="M74 40 L83 29 L67 34 Z" fill="#FFD166" stroke="#3E2D28" stroke-width="2.2" stroke-linejoin="round"/>'
-        : '<path d="M31 35 L25 22 L39 30 Z" fill="#FFD166" stroke="#3E2D28" stroke-width="2.2" stroke-linejoin="round"/><path d="M69 35 L75 22 L61 30 Z" fill="#FFD166" stroke="#3E2D28" stroke-width="2.2" stroke-linejoin="round"/>';
+      // 戴宇航盔/毛巾帽时小龙角收入头盔内或避让，避免穿透帽檐
+      const horns = (hatId === 'hat_astro' || hatId === 'hat_towel')
+        ? '<path d="M35 34 L31 27 L41 31 Z" fill="#FFD166" stroke="#3E2D28" stroke-width="2" stroke-linejoin="round"/><path d="M65 34 L69 27 L59 31 Z" fill="#FFD166" stroke="#3E2D28" stroke-width="2" stroke-linejoin="round"/>'
+        : hasHat
+          ? '<path d="M26 40 L17 29 L33 34 Z" fill="#FFD166" stroke="#3E2D28" stroke-width="2.2" stroke-linejoin="round"/><path d="M74 40 L83 29 L67 34 Z" fill="#FFD166" stroke="#3E2D28" stroke-width="2.2" stroke-linejoin="round"/>'
+          : '<path d="M31 35 L25 22 L39 30 Z" fill="#FFD166" stroke="#3E2D28" stroke-width="2.2" stroke-linejoin="round"/><path d="M69 35 L75 22 L61 30 Z" fill="#FFD166" stroke="#3E2D28" stroke-width="2.2" stroke-linejoin="round"/>';
       head = horns +
         '<circle cx="50" cy="54" r="25" fill="#9AE6B4" stroke="#3E2D28" stroke-width="2.6"/>' +
         '<ellipse cx="50" cy="64" rx="14" ry="8" fill="#FFF7D6" opacity=".85"/>';
     } else {
-      // 戴帽时熊猫圆耳略微外移，自然露出在帽子两侧
-      const ex = hasHat ? 24 : 28, ey = hasHat ? 38 : 34;
-      head = '<circle cx="' + ex + '" cy="' + ey + '" r="8.5" fill="#3E2D28"/><circle cx="' + (100 - ex) + '" cy="' + ey + '" r="8.5" fill="#3E2D28"/>' +
+      // 戴宇航盔/毛巾帽时熊猫圆耳略微内收，完整置于头盔内不穿模
+      const ex = (hatId === 'hat_astro' || hatId === 'hat_towel') ? 32 : (hasHat ? 24 : 28);
+      const ey = (hatId === 'hat_astro' || hatId === 'hat_towel') ? 34 : (hasHat ? 38 : 34);
+      const er = (hatId === 'hat_astro' || hatId === 'hat_towel') ? 6.5 : 8.5;
+      head = '<circle cx="' + ex + '" cy="' + ey + '" r="' + er + '" fill="#3E2D28"/><circle cx="' + (100 - ex) + '" cy="' + ey + '" r="' + er + '" fill="#3E2D28"/>' +
         '<circle cx="50" cy="54" r="25" fill="#FFFDF8" stroke="#3E2D28" stroke-width="2.6"/>' +
         '<ellipse cx="39" cy="54" rx="6.5" ry="5.5" transform="rotate(-14 39 54)" fill="#3E2D28"/>' +
         '<ellipse cx="61" cy="54" rx="6.5" ry="5.5" transform="rotate(14 61 54)" fill="#3E2D28"/>';
@@ -488,7 +495,7 @@
       '<path d="M24 39 L30 25 H70 L76 39 Q50 35 24 39 Z" fill="#52B788" stroke="#3E2D28" stroke-width="2.2"/>',
       '<path d="M26 39 C28 23, 72 23, 74 39 Z" fill="#2A9D8F" stroke="#3E2D28" stroke-width="2.2"/><path d="M23 39 Q50 34 79 41" stroke="#3E2D28" stroke-width="3" fill="none"/>',
       '<path d="M26 52 C26 26, 74 26, 74 52 C64 41, 36 41, 26 52 Z" fill="#4A352F" stroke="#3E2D28" stroke-width="2.2"/><circle cx="50" cy="22" r="6" fill="none" stroke="#FFD166" stroke-width="2.8"/>',
-      '<path d="M24 50 C24 24, 76 24, 76 50" fill="none" stroke="#4C1D95" stroke-width="3.6"/><rect x="18" y="45" width="8" height="14" rx="4" fill="#38BDF8" stroke="#3E2D28" stroke-width="2"/><rect x="74" y="45" width="8" height="14" rx="4" fill="#38BDF8" stroke="#3E2D28" stroke-width="2"/>',
+      '<path d="M26 50 C26 28, 74 28, 74 50 C64 41, 36 41, 26 50 Z" fill="#3E2D28" stroke="#3E2D28" stroke-width="2.2"/><path d="M24 50 C24 24, 76 24, 76 50" fill="none" stroke="#4C1D95" stroke-width="3.6"/><rect x="18" y="45" width="8" height="14" rx="4" fill="#38BDF8" stroke="#3E2D28" stroke-width="2"/><rect x="74" y="45" width="8" height="14" rx="4" fill="#38BDF8" stroke="#3E2D28" stroke-width="2"/>',
       '<ellipse cx="50" cy="36" rx="27" ry="5.5" fill="#FDE047" stroke="#3E2D28" stroke-width="2.2"/><path d="M32 35 C34 22, 66 22, 68 35 Z" fill="#F59E0B" stroke="#3E2D28" stroke-width="2.2"/>',
       '<path d="M23 33 L50 22 L77 33 L50 42 Z" fill="#1D4ED8" stroke="#3E2D28" stroke-width="2.2"/><path d="M71 35 V44" stroke="#FFD166" stroke-width="2.4"/>',
       '<ellipse cx="50" cy="30" rx="24" ry="9" transform="rotate(-7 50 30)" fill="#F59E0B" stroke="#3E2D28" stroke-width="2.2"/>',
@@ -497,7 +504,7 @@
       '<path d="M27 38 L31 24 H69 L73 38 Z" fill="#1E3A5F" stroke="#3E2D28" stroke-width="2.2"/><circle cx="50" cy="30" r="3.5" fill="#FFD166"/>',
       '<path d="M26 50 C26 27, 74 27, 74 50 C64 40, 36 40, 26 50 Z" fill="#334155" stroke="#3E2D28" stroke-width="2.2"/><path d="M43 28 H57 M50 24 V32" stroke="#FFD166" stroke-width="2.4"/>',
       '<path d="M28 38 C30 22, 70 22, 72 38 Z" fill="#E07A5F" stroke="#3E2D28" stroke-width="2.2"/><path d="M30 35 Q50 31 70 35" stroke="#FFD166" stroke-width="3" fill="none"/>',
-      '<circle cx="50" cy="54" r="29" fill="rgba(186,230,253,0.22)" stroke="#38BDF8" stroke-width="2.6"/>',
+      '<path d="M27 50 C28 30, 72 30, 73 50 C63 42, 37 42, 27 50 Z" fill="#4A352F" stroke="#3E2D28" stroke-width="2.1"/><circle cx="50" cy="54" r="29" fill="rgba(186,230,253,0.22)" stroke="#38BDF8" stroke-width="2.6"/>',
       '<path d="M30 38 L34 22 H66 L70 38 Z" fill="#0F766E" stroke="#3E2D28" stroke-width="2.2"/><circle cx="50" cy="30" r="4.5" fill="#FEF3C7" stroke="#3E2D28" stroke-width="1.6"/>',
       '<path d="M30 36 L27 20 L40 28 L50 14 L60 28 L73 20 L70 36 Z" fill="#FFD166" stroke="#3E2D28" stroke-width="2.2" stroke-linejoin="round"/><circle cx="50" cy="27" r="3" fill="#EC4899"/>'
     ];
@@ -509,7 +516,7 @@
       '<path d="M45 63 Q50 68 55 63" fill="none" stroke="#3E2D28" stroke-width="2.2" stroke-linecap="round"/></svg>';
   }
 
-  // 地图主题插画徽标（20 张地图：锁定态也展示剪影预览 + 角标锁）
+  // 地图主题插画徽标（50 张地图：锁定态也展示剪影预览 + 角标锁）
   function mapArt(mapIdx, locked) {
     const svgs = [
       '<svg class="art-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#FFE8EE"/><path d="M16 32h32c0 10-7 16-16 16s-16-6-16-16z" fill="#F2799B" stroke="#3E2D28" stroke-width="2.4"/><path d="M22 26c0-4 3-5 3-8M32 25c0-4 3-5 3-8M42 26c0-4 3-5 3-8" fill="none" stroke="#D44D73" stroke-width="2.2" stroke-linecap="round"/><path d="M24 48h16" stroke="#3E2D28" stroke-width="2.6" stroke-linecap="round"/></svg>',
@@ -620,6 +627,7 @@
     }
     if (id.indexOf('fx_') === 0) {
       const pal = {
+        fx_spark: ['#FFF7DC', '#FFD166', '#FF8FAB'],
         fx_sakura: ['#FFE4EC', '#FF85A1', '#F472B6'],
         fx_gold: ['#FFF6DD', '#F59E0B', '#FFD166'],
         fx_rainbow: ['#F3E8FF', '#EC4899', '#3B82F6'],

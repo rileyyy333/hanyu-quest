@@ -9,7 +9,13 @@
     '錢': '钱', '點': '点', '飯': '饭', '麵': '面', '館': '馆', '醫': '医', '藥': '药', '機': '机',
     '場': '场', '網': '网', '備': '备', '號': '号', '碼': '码', '練': '练', '試': '试', '銀': '银',
     '運': '运', '動': '动', '髮': '发', '護': '护', '養': '养', '貓': '猫', '節': '节', '圓': '圆',
-    '夢': '梦', '戰': '战', '穫': '获', '獨': '独', '態': '态', '規': '规', '劃': '划', '〇': '零'
+    '夢': '梦', '戰': '战', '穫': '获', '獨': '独', '態': '态', '規': '规', '劃': '划', '〇': '零',
+    '書': '书', '開': '开', '門': '门', '給': '给', '過': '过', '來': '来', '會': '会', '經': '经',
+    '認': '认', '識': '识', '幫': '帮', '讓': '让', '從': '从', '進': '进', '種': '种', '張': '张',
+    '塊': '块', '樂': '乐', '準': '准', '預': '预', '約': '约', '週': '周', '環': '环', '境': '境',
+    '廳': '厅', '腦': '脑', '選': '选', '擇': '择', '決': '决', '驗': '验', '視': '视', '慣': '惯',
+    '聯': '联', '繫': '系', '難': '难', '價': '价', '質': '质', '遊': '游', '長': '长', '東': '东',
+    '見': '见', '愛': '爱', '親': '亲', '實': '实', '際': '际', '體': '体', '圖': '图', '辦': '办'
   };
 
   function numToZh(n) {
@@ -25,6 +31,13 @@
       if (rem < 10) return DIG[h] + '百零' + DIG[rem];
       return DIG[h] + '百' + (rem < 20 ? '一' : '') + numToZh(rem);
     }
+    // 年份 1900-2099 按逐位读（如 2026 -> 二零二六），其余千位金额/数量按中文千位读（如 1500 -> 一千五百）
+    if (n < 10000 && !(n >= 1900 && n <= 2099)) {
+      const th = Math.floor(n / 1000), rem = n % 1000;
+      if (!rem) return DIG[th] + '千';
+      if (rem < 100) return DIG[th] + '千零' + (rem >= 10 && rem < 20 ? '一' : '') + numToZh(rem);
+      return DIG[th] + '千' + numToZh(rem);
+    }
     return String(n).replace(/[0-9]/g, function (d) { return DIG[+d]; });
   }
 
@@ -35,9 +48,11 @@
       .replace(/两/g, '二')
       .replace(/[地得]/g, '的')
       .replace(/[她它]/g, '他')
+      .replace(/[呀哇]/g, '啊')
       .replace(/嘛/g, '吗')
       .replace(/呐/g, '呢')
       .replace(/哩/g, '里')
+      .replace(/([\u4e00-\u9fff])儿(?![童女孙子科])/g, '$1')
       .replace(/[\s,.!?;:'"，。！？、；：“”‘’…\-（）()《》「」【】～·/[\]]/g, '')
       .toLowerCase();
   }
@@ -78,29 +93,7 @@
     return sim >= 0.4 ? 1 : 0;
   }
 
-  // 针对越南学习者的发音难点启发式诊断
-  function diagnose(heard, target, targetPy) {
-    const py = String(targetPy || '').toLowerCase();
-    const tips = [];
-    if (/(zh|ch|sh|r)[aeiouüv]/.test(py)) {
-      tips.push('Âm uốn lưỡi (zh/ch/sh/r): cong đầu lưỡi lên vòm miệng, khác tr/s tiếng Việt.');
-    }
-    if (/[jqx][iüuv]/.test(py)) {
-      tips.push('Âm mặt lưỡi (j/q/x): kéo nhẹ khóe miệng sang hai bên; u sau j/q/x đọc tròn môi như ü.');
-    }
-    if (/[üǖǘǚǜ]/.test(py) || /yu/.test(py)) {
-      tips.push('Âm ü: chu tròn môi như chữ “u” nhưng phát âm “i”.');
-    }
-    if (/\b[ptk]/.test(py)) {
-      tips.push('Âm bật hơi (p/t/k): bật luồng hơi rõ ra ngoài, phân biệt với b/d/g không bật hơi.');
-    }
-    if (!tips.length) {
-      tips.push('Chú ý thanh 2 (đi lên dứt khoát) và thanh 3 (hạ thấp giọng) rõ ràng hơn nhé!');
-    }
-    return tips[0];
-  }
-
-  // 拼音听写评分（支持带声调 nǐ hǎo、数字声调 ni3 hao3、以及无声调容错）
+  // 拼音听写与声调规范化（先去声调辅助 diagnose，并将音节声调数字统一挪到音节末尾，使 hao3 === hǎo）
   const TONE_MAP = {
     'ā': ['a', 1], 'á': ['a', 2], 'ǎ': ['a', 3], 'à': ['a', 4],
     'ē': ['e', 1], 'é': ['e', 2], 'ě': ['e', 3], 'è': ['e', 4],
@@ -109,30 +102,94 @@
     'ū': ['u', 1], 'ú': ['u', 2], 'ǔ': ['u', 3], 'ù': ['u', 4],
     'ǖ': ['v', 1], 'ǘ': ['v', 2], 'ǚ': ['v', 3], 'ǜ': ['v', 4], 'ü': ['v', 0]
   };
-  function stripPinyin(str, keepTones) {
-    const raw = String(str || '').toLowerCase().replace(/[,.!?;:'"，。！？、；：“”‘’\-]/g, ' ').trim();
-    if (!raw) return '';
+  function stripPinyinKeepSpaces(str) {
+    const raw = String(str || '').toLowerCase();
     let out = '';
     for (let i = 0; i < raw.length; i++) {
       const ch = raw[i];
+      out += TONE_MAP[ch] ? TONE_MAP[ch][0] : ch;
+    }
+    return out;
+  }
+
+  // 针对越南学习者的发音难点启发式诊断（先剥离声调再精准匹配，并结合 heard/target 差异）
+  function diagnose(heard, target, targetPy) {
+    const py = stripPinyinKeepSpaces(targetPy);
+    const h = normalize(heard), t = normalize(target);
+    const tips = [];
+    if (/(zh|ch|sh|r)[aeiouv]/.test(py)) {
+      tips.push('Âm uốn lưỡi (zh/ch/sh/r): cong đầu lưỡi lên vòm miệng, khác tr/s tiếng Việt.');
+    }
+    if (/[jqx][iuv]/.test(py)) {
+      tips.push('Âm mặt lưỡi (j/q/x): kéo nhẹ khóe miệng sang hai bên; u sau j/q/x đọc tròn môi như ü.');
+    }
+    if (/v/.test(py) || /\byu/.test(py) || /(^|[^a-z])yu/.test(py)) {
+      tips.push('Âm ü: chu tròn môi như chữ “u” nhưng phát âm “i”.');
+    }
+    if (/(^|[\s'-])[ptk][aeiouv]/.test(py)) {
+      tips.push('Âm bật hơi (p/t/k): bật luồng hơi rõ ra ngoài, phân biệt với b/d/g không bật hơi.');
+    }
+    if (h && t && h.length < t.length * 0.7) {
+      return 'Đọc chậm và đủ âm tiết hơn một chút nhé — ' + (tips[0] || 'Chú ý rõ thanh điệu từng chữ.');
+    }
+    if (!tips.length) {
+      tips.push('Chú ý thanh 2 (đi lên dứt khoát) và thanh 3 (hạ thấp giọng) rõ ràng hơn nhé!');
+    }
+    return tips[0];
+  }
+
+  function normalizeSyllableTones(token) {
+    let base = '', tone = '';
+    for (let i = 0; i < token.length; i++) {
+      const ch = token[i];
       if (TONE_MAP[ch]) {
-        out += TONE_MAP[ch][0] + (keepTones && TONE_MAP[ch][1] ? String(TONE_MAP[ch][1]) : '');
-      } else {
-        out += ch;
+        base += TONE_MAP[ch][0];
+        if (TONE_MAP[ch][1]) tone = String(TONE_MAP[ch][1]);
+      } else if (ch >= '1' && ch <= '5') {
+        tone = ch === '5' ? '' : ch;
+      } else if (ch >= 'a' && ch <= 'z') {
+        base += ch;
       }
     }
-    if (!keepTones) out = out.replace(/[1-5]/g, '');
-    return out.replace(/\s+/g, '');
+    return base + tone;
+  }
+
+  function stripPinyin(str, keepTones) {
+    const raw = String(str || '').toLowerCase().replace(/[,.!?;:'"，。！？、；：“”‘’\-]/g, ' ').trim();
+    if (!raw) return '';
+    if (!keepTones) {
+      return stripPinyinKeepSpaces(raw).replace(/[1-5\s]/g, '');
+    }
+    // 按空格拆词；若为连写拼音（如 péngyou / hǎochī），按声调元音/数字切分音节并把声调移至音节末
+    const words = raw.split(/\s+/).filter(Boolean);
+    const out = [];
+    const sylRe = /(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]+(?:ng|n|r)?[1-5]?/g;
+    words.forEach(function (w) {
+      const parts = w.match(sylRe);
+      if (parts && parts.length > 1) {
+        parts.forEach(function (p) { out.push(normalizeSyllableTones(p)); });
+      } else {
+        out.push(normalizeSyllableTones(w));
+      }
+    });
+    return out.join('');
   }
   function gradePinyin(userInput, targetPy) {
-    const baseUser = stripPinyin(userInput, false);
+    const rawUser = String(userInput || '').trim();
+    const baseUser = stripPinyin(rawUser, false);
     const baseTarget = stripPinyin(targetPy, false);
-    if (!baseUser || !baseTarget) return { ok: false, exactTone: false, sim: 0 };
-    const sim = 1 - lev(baseUser, baseTarget) / Math.max(baseUser.length, baseTarget.length);
-    const toneUser = stripPinyin(userInput, true);
+    if (!baseUser || !baseTarget) return { ok: false, exactTone: false, toneWrong: false, sim: 0 };
+    const simV = 1 - lev(baseUser, baseTarget) / Math.max(baseUser.length, baseTarget.length);
+    // 手机键盘容错：允许用户用 u 代替 ü/v（如 luyou 对应 lǚyóu）
+    const uUser = baseUser.replace(/v/g, 'u'), uTarget = baseTarget.replace(/v/g, 'u');
+    const simU = 1 - lev(uUser, uTarget) / Math.max(uUser.length, uTarget.length);
+    const sim = Math.max(simV, simU);
+    const toneUser = stripPinyin(rawUser, true);
     const toneTarget = stripPinyin(targetPy, true);
-    const exactTone = toneUser === toneTarget;
-    return { ok: sim >= 0.85, exactTone: exactTone, sim: sim };
+    const hasToneInput = /[1-4āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(rawUser.toLowerCase());
+    const exactTone = toneUser === toneTarget || toneUser.replace(/v/g, 'u') === toneTarget.replace(/v/g, 'u');
+    const ok = sim >= 0.85;
+    return { ok: ok, exactTone: exactTone, toneWrong: ok && hasToneInput && !exactTone, sim: sim };
   }
 
   // 检测 Zalo / Facebook / Instagram / Line / TikTok 内置浏览器
@@ -143,6 +200,7 @@
     if (/FBAN|FBAV/i.test(ua)) return 'Facebook';
     if (/Instagram/i.test(ua)) return 'Instagram';
     if (/Line\//i.test(ua)) return 'Line';
+    if (/TikTok|BytedanceWebview|Musical_ly/i.test(ua)) return 'TikTok';
     return null;
   }
 
@@ -285,7 +343,8 @@
       speakToken++;
       clearTimeout(speakDelayTimer);
       clearTimeout(turnSeqTimer);
-      if (hasTTS && (speechSynthesis.speaking || speechSynthesis.pending)) {
+      const wasSpeaking = hasTTS && (speechSynthesis.speaking || speechSynthesis.pending);
+      if (wasSpeaking) {
         try { speechSynthesis.cancel(); } catch (e) {}
       }
       if (activeRec) { try { activeRec.abort(); } catch (e) {} activeRec = null; }
@@ -294,10 +353,11 @@
       r.lang = 'zh-CN'; r.maxAlternatives = 3; r.interimResults = false;
       const targetLen = normalize(target).length;
       const timeoutMs = Math.max(7500, Math.min(16000, 4500 + targetLen * 500));
-      let done = false, watchdog = null;
+      let done = false, watchdog = null, startDelay = null;
       function fin(o) {
         if (!done) {
           done = true;
+          if (startDelay) { clearTimeout(startDelay); startDelay = null; }
           if (watchdog) { clearTimeout(watchdog); watchdog = null; }
           if (activeRec === r) activeRec = null;
           resolve(o);
@@ -310,7 +370,7 @@
       r.onresult = function (e) {
         if (!e.results || !e.results[0] || !e.results[0].length) return;
         let best = -1, heard = '';
-        const limit = Math.min(2, e.results[0].length);
+        const limit = Math.min(3, e.results[0].length);
         for (let i = 0; i < limit; i++) {
           const alt = e.results[0][i];
           const t = alt.transcript;
@@ -325,7 +385,12 @@
       };
       r.onerror = function (e) { fin({ error: e.error || 'error', heard: '', sim: 0, stars: 0 }); };
       r.onend = function () { fin({ error: 'no-speech', heard: '', sim: 0, stars: 0 }); };
-      try { r.start(); } catch (e) { fin({ error: 'error', heard: '', sim: 0, stars: 0 }); }
+      const startRec = function () {
+        if (done || activeRec !== r) return;
+        try { r.start(); } catch (e) { fin({ error: 'error', heard: '', sim: 0, stars: 0 }); }
+      };
+      if (wasSpeaking) startDelay = setTimeout(startRec, 120);
+      else startRec();
     });
   }
 

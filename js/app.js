@@ -6,7 +6,8 @@
   const $navRoot = document.getElementById('nav-root');
   const $srLive = document.getElementById('sr-live');
   let screen = 'home', run = null, tab = 'home', mockRun = null, mockTick = null, mockPaused = false;
-  let mockPractice = false, reviewTab = 'mistakes', reviewMap = 'all', charTab = 'wardrobe';
+  let mockPractice = false, reviewTab = 'mistakes', reviewMap = 'all', reviewQuery = '', reviewPage = 1, charTab = 'wardrobe';
+  let mapGroup = -1, mapQuery = '', wardrobeOnlyOwned = false, fromWelcome = false;
   let collapsedMaps = {}, wardrobeOpen = { hat: false, top: false }, micUnavailable = false, modalSeq = 0;
   let popupQueue = [], popupOpen = false, pendingTimers = [], activePopupClosers = [];
   const storageOk = C.Store.available();
@@ -306,7 +307,7 @@
       '<label for="nm" style="display:block;text-align:left;font-weight:800;font-size:14px;margin-top:14px">Tên của bạn · <span lang="zh-Hans">你的名字</span></label>' +
       '<input id="nm" class="input" maxlength="24" placeholder="Nhập tên của bạn…" value="' + esc(nameVal) + '">' +
       '<button type="button" class="btn" id="go">' + I.map(19) + ' Bắt đầu từ đầu · <span lang="zh-Hans">从头开始</span></button>' +
-      '<button type="button" class="btn alt" id="test">' + I.target(19) + ' Thi thử HSK 3–4 · <span lang="zh-Hans">模拟考</span></button></div>';
+      '<button type="button" class="btn alt" id="test">' + I.target(19) + ' Thi thử HSK 3–4 &amp; Mở khóa · <span lang="zh-Hans">定级跳关</span></button></div>';
     bindThemeBtn();
     if (Chibi) Chibi.mountAll($app);
     $app.querySelectorAll('[data-pick-char]').forEach(function (b) {
@@ -318,9 +319,17 @@
       };
     });
     const startWith = function (goTest) {
-      S.name = document.getElementById('nm').value.trim() || 'Bạn mới';
-      save();
-      if (goTest) openMockLobby(); else { screen = 'home'; render(); }
+      if (goTest) {
+        const typed = document.getElementById('nm').value.trim();
+        fromWelcome = true;
+        if (typed) S.name = typed;
+        openMockLobby();
+      } else {
+        fromWelcome = false;
+        S.name = document.getElementById('nm').value.trim() || 'Bạn mới';
+        save();
+        screen = 'home'; render();
+      }
     };
     document.getElementById('go').onclick = function () { startWith(false); };
     document.getElementById('test').onclick = function () { startWith(true); };
@@ -374,11 +383,20 @@
           return '<span class="pill ' + (item.score >= 180 ? '' : 'honey') + '">' + esc(item.examId.toUpperCase()) + ': <b>' + item.score + '/300</b>' + (item.date ? ' (' + esc(item.date.slice(5)) + ')' : '') + '</span>';
         }).join('') + '</div></div>';
     }
-    h += '<div class="card"><small>Hoàn thành bài thi tự động điểm danh hôm nay (+xu &amp; XP). Đạt ≥ 180/300 HSK 3 mở khóa 3 chặng đầu; đạt ≥ 180/300 HSK 4 mở khóa toàn bộ 50 bản đồ phiêu lưu!</small></div>';
+    h += '<div class="card"><small>Hoàn thành bài thi tự động điểm danh hôm nay (+xu &amp; XP). Đạt ≥ 180/300 HSK 3 mở khóa 10 chặng đầu; đạt ≥ 180/300 HSK 4 mở khóa toàn bộ 50 bản đồ phiêu lưu!</small></div>';
     $app.innerHTML = h;
     bindThemeBtn();
     focusHeading();
-    document.getElementById('mq').onclick = function () { screen = 'home'; tab = 'home'; render(); };
+    document.getElementById('mq').onclick = function () {
+      if (fromWelcome && !S.days.length && !Object.keys(S.stars || {}).length) {
+        fromWelcome = false;
+        renderWelcome(S.name || '');
+        return;
+      }
+      if (!S.name) { S.name = 'Bạn mới'; save(); }
+      fromWelcome = false;
+      screen = 'home'; tab = 'home'; render();
+    };
     document.getElementById('modeToggle').onclick = function () {
       mockPractice = !mockPractice;
       Sfx.tap();
@@ -501,7 +519,7 @@
 
     if (q.sec === 'listen') {
       h += '<button type="button" class="audio-circle" id="msp" aria-label="Nghe đề bài"' + (playsLeft <= 0 ? ' disabled' : '') + '>' + I.volume(32) + '</button>' +
-        (!mockRun.practice ? '<div style="text-align:center;margin-bottom:6px"><small>Thi thật: còn <b>' + playsLeft + '/2</b> lượt nghe · 正式考场每题限听2遍</small></div>' : '') +
+        (!mockRun.practice ? '<div style="text-align:center;margin-bottom:6px"><small id="mPlaysLeft">Thi thật: còn <b>' + playsLeft + '/2</b> lượt nghe · 正式考场每题限听2遍</small></div>' : '') +
         (noVoiceInRealExam ? '<div class="warn" style="margin:6px 0">' + I.info(16) + '<span>Thiết bị chưa có giọng đọc tiếng Trung. Bạn có thể chuyển sang chế độ <b>Luyện tập</b> ở sảnh thi để xem lời thoại.</span></div>' : '') +
         '<div class="listen-tools">' +
         '<button type="button" class="btn ghost small" id="mslow"' + (playsLeft <= 0 ? ' disabled' : '') + '>' + I.volume(15) + ' 0.75x <span lang="zh-Hans">慢速</span></button>' +
@@ -585,11 +603,18 @@
     if (q.sec === 'listen') {
       const tryPlay = function (rate) {
         if (!mockRun.practice) {
+          if (Sp.hasTTS && !Sp.hasVoice()) {
+            toast('Thiết bị chưa có giọng đọc tiếng Trung — không trừ lượt nghe · 无语音包不扣次数');
+            return;
+          }
           const used = (mockRun.playCounts[mockRun.i] || 0);
           if (used >= 2) { toast('Thi thật mỗi câu chỉ nghe tối đa 2 lần · 正式考场每题限听2遍'); return; }
           mockRun.playCounts[mockRun.i] = used + 1;
+          const leftNow = Math.max(0, 2 - mockRun.playCounts[mockRun.i]);
+          const plEl = document.getElementById('mPlaysLeft');
+          if (plEl) plEl.innerHTML = 'Thi thật: còn <b>' + leftNow + '/2</b> lượt nghe · 正式考场每题限听2遍';
           playMockAudio(q, rate);
-          if (mockRun.playCounts[mockRun.i] >= 2) {
+          if (leftNow <= 0) {
             const b1 = document.getElementById('msp'), b2 = document.getElementById('mslow');
             if (b1) b1.disabled = true;
             if (b2) b2.disabled = true;
@@ -600,7 +625,7 @@
       };
       document.getElementById('msp').onclick = function () { tryPlay(0.88); };
       document.getElementById('mslow').onclick = function () { tryPlay(0.72); };
-      if (opts.autoPlay && playsLeft > 0) tryPlay(0.88);
+      if (opts.autoPlay && playsLeft > 0 && (!Sp.hasTTS || Sp.hasVoice())) tryPlay(0.88);
       const msb = document.getElementById('mscript');
       if (msb) msb.onclick = function () {
         const shown = !document.getElementById('mscriptBox').classList.toggle('hidden');
@@ -783,7 +808,31 @@
     document.getElementById('mMap').onclick = function () { screen = 'map'; tab = 'map'; render(); };
   }
 
-  // ---------- Sổ ôn tập (错题本 & 100 高频词分图筛选) ----------
+  // ---------- Sổ ôn tập (错题本一键重测 & 500 高频词搜索/横滑分图/分页) ----------
+  function startMistakeQuiz() {
+    const mistakes = Array.isArray(S.mistakes) ? S.mistakes.slice(0, 10) : [];
+    if (mistakes.length < 2) { toast('Cần ít nhất 2 câu sai để tạo bài ôn tập · 至少需要2道错题'); return; }
+    Sp.stop(); clearTimers(); clearPopups();
+    const pool = [];
+    DATA.maps.slice(0, 10).forEach(function (m) {
+      m.levels.forEach(function (l) { if (l.items) l.items.forEach(function (x) { pool.push({ zh: x[0], py: x[1], vi: cap(x[2]), em: x[3] }); }); });
+    });
+    const steps = mistakes.map(function (m) {
+      const it = { zh: m.zh, py: m.py || '', vi: m.vi || m.zh, em: '📝' };
+      const opts = [it];
+      const seen = {}; seen[it.vi] = 1;
+      shuffle(pool).forEach(function (p) { if (opts.length < 4 && !seen[p.vi]) { seen[p.vi] = 1; opts.push(p); } });
+      return { t: 'listen', kind: 'vi', it: it, opts: shuffle(opts) };
+    });
+    run = {
+      mi: 0, li: 0, isMistakeQuiz: true,
+      lv: { id: 'mistake_quiz', zh: '错题专项重测', vi: 'Ôn tập câu hay sai', type: 'quiz' },
+      items: mistakes, steps: steps, retries: [], inRetry: false, i: 0, ok: 0, speakStars: 0,
+      total: steps.length, combo: 0, maxCombo: 0
+    };
+    screen = 'level'; render();
+  }
+
   function renderReview() {
     renderNav(false);
     const allVocab = [];
@@ -792,7 +841,15 @@
         if (l.type === 'vocab') l.words.forEach(function (w) { allVocab.push(Object.assign({ mapIdx: mi, mapVi: m.vi }, w)); });
       });
     });
-    const shownVocab = reviewMap === 'all' ? allVocab : allVocab.filter(function (w) { return w.mapIdx === +reviewMap; });
+    const qNorm = reviewQuery.trim().toLowerCase();
+    const shownVocab = allVocab.filter(function (w) {
+      if (reviewMap !== 'all' && w.mapIdx !== +reviewMap) return false;
+      if (!qNorm) return true;
+      return w.zh.indexOf(qNorm) >= 0 || (w.py && w.py.toLowerCase().indexOf(qNorm) >= 0) ||
+        (w.vi && w.vi.toLowerCase().indexOf(qNorm) >= 0) || (w.hv && w.hv.toLowerCase().indexOf(qNorm) >= 0);
+    });
+    const pageLimit = reviewPage * 40;
+    const pagedVocab = shownVocab.slice(0, pageLimit);
     const mistakes = Array.isArray(S.mistakes) ? S.mistakes : [];
 
     let h = '<div class="section-head"><div class="row grow" style="gap:10px">' +
@@ -806,8 +863,10 @@
       if (!mistakes.length) {
         h += '<div class="card" style="text-align:center;padding:24px"><p>Chưa có câu sai nào được lưu!</p><small>Khi làm sai trong màn chơi hoặc thi thử HSK, câu đó sẽ tự động lưu vào đây để bạn nghe ôn lại.</small></div>';
       } else {
-        h += '<div class="card"><div class="row between" style="margin-bottom:8px"><h2>Câu cần ôn lại · <span lang="zh-Hans">错题本</span></h2>' +
-          '<button type="button" class="btn ghost small" id="clearMistakes">' + I.trash(14) + ' Xóa hết</button></div>' +
+        h += '<div class="card"><div class="row between" style="flex-wrap:wrap;gap:8px;margin-bottom:8px"><h2>Câu cần ôn lại · <span lang="zh-Hans">错题本</span></h2>' +
+          '<div class="row" style="gap:6px">' +
+          (mistakes.length >= 2 ? '<button type="button" class="btn small" style="margin:0" id="quizMistakes">' + I.target(14) + ' Ôn trắc nghiệm · 重测</button>' : '') +
+          '<button type="button" class="btn ghost small" style="margin:0" id="clearMistakes">' + I.trash(14) + ' Xóa hết</button></div></div>' +
           mistakes.map(function (m, i) {
             return '<div class="mistake-row">' +
               '<button type="button" class="word-row grow" style="margin:0" data-say-m="' + i + '">' +
@@ -819,29 +878,40 @@
           }).join('') + '</div>';
       }
     } else {
-      h += '<div class="filter-chips" aria-label="Lọc theo chặng">' +
+      h += '<input id="revSearch" class="input" style="margin:8px 0 6px" type="search" placeholder="Tìm từ (chữ Hán, Pinyin, tiếng Việt, Hán-Việt)… · 搜索词表" value="' + esc(reviewQuery) + '">' +
+        '<div class="filter-chips scroll-row" aria-label="Lọc theo chặng">' +
         '<button type="button" class="chip-btn ' + (reviewMap === 'all' ? 'on' : '') + '" data-rmap="all">Tất cả (' + allVocab.length + ')</button>' +
         DATA.maps.map(function (m, mi) {
           return '<button type="button" class="chip-btn ' + (String(reviewMap) === String(mi) ? 'on' : '') + '" data-rmap="' + mi + '">C' + (mi + 1) + ' · ' + esc(m.zh) + '</button>';
         }).join('') + '</div>' +
         '<div class="card"><h2>' + shownVocab.length + ' từ vựng trọng tâm HSK 3–4</h2><small>Chạm vào từng từ để nghe phát âm chuẩn</small>' +
-        shownVocab.map(function (w, i) {
+        (pagedVocab.length ? pagedVocab.map(function (w, i) {
           return '<button type="button" class="word-row" data-say-v="' + i + '">' +
             '<div class="grow"><div class="word-zh" lang="zh-Hans">' + esc(w.zh) + ' <small style="font-weight:700;color:var(--primary)">' + esc(w.py) + '</small></div>' +
             (w.hv ? '<div style="font-size:12px;color:var(--secondary);font-weight:700">Hán-Việt: ' + esc(w.hv) + '</div>' : '') +
             '<div class="word-vi">' + esc(w.vi) + ' · ' + esc(w.mapVi) + '</div></div>' +
             '<span style="color:var(--primary)">' + I.volume(20) + '</span></button>';
-        }).join('') + '</div>';
+        }).join('') : '<p class="muted" style="padding:14px 0">Không tìm thấy từ phù hợp · 未找到匹配词汇</p>') +
+        (shownVocab.length > pageLimit ? '<button type="button" class="btn ghost" id="revMore" style="margin-top:8px">Xem thêm (' + (shownVocab.length - pageLimit) + ' từ) · 加载更多</button>' : '') +
+        '</div>';
     }
     $app.innerHTML = h;
-    focusHeading();
+    if (!qNorm) focusHeading();
     document.getElementById('revBack').onclick = function () { Sp.stop(); screen = 'home'; tab = 'home'; render(); };
     $app.querySelectorAll('[data-rtab]').forEach(function (b) {
-      b.onclick = function () { reviewTab = b.dataset.rtab; Sfx.tap(); renderReview(); };
+      b.onclick = function () { Sp.stop(); reviewTab = b.dataset.rtab; Sfx.tap(); renderReview(); };
     });
     $app.querySelectorAll('[data-rmap]').forEach(function (b) {
-      b.onclick = function () { reviewMap = b.dataset.rmap; Sfx.tap(); renderReview(); };
+      b.onclick = function () { Sp.stop(); reviewMap = b.dataset.rmap; reviewPage = 1; Sfx.tap(); renderReview(); };
     });
+    const rs = document.getElementById('revSearch');
+    if (rs) {
+      rs.oninput = function () { reviewQuery = rs.value; reviewPage = 1; renderReview(); const el = document.getElementById('revSearch'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } };
+    }
+    const rm = document.getElementById('revMore');
+    if (rm) rm.onclick = function () { reviewPage++; Sfx.tap(); renderReview(); };
+    const qm = document.getElementById('quizMistakes');
+    if (qm) qm.onclick = function () { Sfx.tap(); startMistakeQuiz(); };
     const cm = document.getElementById('clearMistakes');
     if (cm) cm.onclick = function () { S.mistakes = []; save(); Sfx.tap(); toast('Đã dọn sạch sổ câu sai'); renderReview(); };
     $app.querySelectorAll('[data-del-m]').forEach(function (b) {
@@ -855,7 +925,7 @@
       b.onclick = function () { Sp.speak(mistakes[+b.dataset.sayM].zh, 0.85); };
     });
     $app.querySelectorAll('[data-say-v]').forEach(function (b) {
-      b.onclick = function () { Sp.speak(shownVocab[+b.dataset.sayV].zh, 0.82); };
+      b.onclick = function () { Sp.speak(pagedVocab[+b.dataset.sayV].zh, 0.82); };
     });
   }
 
@@ -905,7 +975,7 @@
     };
   }
 
-  // ---------- Bản đồ (10地图支持“继续当前关” + 已全通地图自动折叠) ----------
+  // ---------- Bản đồ (50地图分5大篇章导航 + 关键词搜索 + 智能折叠，首屏仅渲染10张高效流畅) ----------
   function findNextUnfinished() {
     for (let mi = 0; mi < DATA.maps.length; mi++) {
       if (!C.mapUnlocked(S, DATA, mi)) break;
@@ -923,22 +993,56 @@
     renderNav(true);
     const totalLevels = DATA.maps.reduce(function (sum, m) { return sum + m.levels.length; }, 0);
     const curTarget = findNextUnfinished();
-    let h = '<div class="section-head"><div class="section-title">' + I.map(22) + '<h1 class="page-h1">Bản đồ HSK 3–4 · <span class="nowrap" lang="zh-Hans">地图</span></h1></div><span class="badge-tag">' + totalLevels + ' màn</span></div>';
+    if (mapGroup < 0) mapGroup = curTarget ? Math.floor(curTarget.mi / 10) : 0;
+    const groups = [
+      { label: 'C1–10', sub: 'HSK 3–4' },
+      { label: 'C11–20', sub: 'HSK 3–4' },
+      { label: 'C21–30', sub: 'HSK 4+' },
+      { label: 'C31–40', sub: 'HSK 4+' },
+      { label: 'C41–50', sub: 'HSK 4+' }
+    ];
+    const qNorm = mapQuery.trim().toLowerCase();
+    const visibleMaps = [];
+    DATA.maps.forEach(function (m, mi) {
+      if (qNorm) {
+        if (m.zh.toLowerCase().indexOf(qNorm) >= 0 || m.vi.toLowerCase().indexOf(qNorm) >= 0 || String(mi + 1) === qNorm) {
+          visibleMaps.push({ m: m, mi: mi });
+        }
+      } else if (Math.floor(mi / 10) === mapGroup) {
+        visibleMaps.push({ m: m, mi: mi });
+      }
+    });
+
+    let h = '<div class="section-head"><div class="section-title">' + I.map(22) + '<h1 class="page-h1">Bản đồ HSK 3–4 · <span class="nowrap" lang="zh-Hans">地图</span></h1></div><span class="badge-tag">50 chặng · ' + totalLevels + ' màn</span></div>';
     if (curTarget) {
       h += '<div class="card hero continue-card"><div class="row between" style="gap:10px;flex-wrap:wrap">' +
         '<div class="grow"><span class="badge-tag">Tiếp tục · <span lang="zh-Hans">当前进度</span></span>' +
         '<div style="font-weight:800;margin-top:5px">Chặng ' + (curTarget.mi + 1) + ': <span lang="zh-Hans">' + esc(curTarget.lv.zh) + '</span> · ' + esc(curTarget.lv.vi) + '</div></div>' +
         '<button type="button" class="btn small" id="quickResume">Chơi ngay ' + I.chevron(15) + '</button></div></div>';
     }
-    DATA.maps.forEach(function (m, mi) {
+    h += '<input id="mapSearch" class="input" style="margin:6px 0" type="search" placeholder="Tìm chặng (vd: Cà phê, 夜市, Du học, 31)… · 搜索50张地图" value="' + esc(mapQuery) + '">' +
+      '<div class="filter-chips scroll-row" role="tablist" aria-label="Chọn phần bản đồ">' +
+      groups.map(function (g, gi) {
+        const active = !qNorm && mapGroup === gi;
+        return '<button type="button" role="tab" class="chip-btn ' + (active ? 'on' : '') + '" aria-selected="' + (active ? 'true' : 'false') + '" data-mgroup="' + gi + '">' + g.label + ' <small style="opacity:.8">(' + g.sub + ')</small></button>';
+      }).join('') + '</div>';
+
+    if (!visibleMaps.length) {
+      h += '<div class="card" style="text-align:center;padding:24px"><p>Không tìm thấy chặng phù hợp · 未找到匹配地图</p></div>';
+    }
+
+    visibleMaps.forEach(function (entry) {
+      const m = entry.m, mi = entry.mi;
       const open = C.mapUnlocked(S, DATA, mi);
       const cleared = m.levels.filter(function (l) { return (S.stars[l.id] || 0) >= 1; }).length;
       const allCleared = cleared === m.levels.length;
-      const isCollapsed = open && (collapsedMaps[mi] !== undefined ? collapsedMaps[mi] : allCleared);
+      const defaultExpand = (curTarget && curTarget.mi === mi) || (!curTarget && mi === mapGroup * 10);
+      const isCollapsed = open && (collapsedMaps[mi] !== undefined ? collapsedMaps[mi] : (allCleared || !defaultExpand));
       const prevMap = mi > 0 ? DATA.maps[mi - 1] : null;
-      const extraNote = m.id === 'm5' ? ' · 16+' : (mi >= 11 ? ' · 进阶' : '');
+      const levelTag = mi >= 20 ? 'HSK 4+ 进阶' : (m.tag || 'HSK 3–4');
+      const extraNote = m.id === 'm5' ? ' · 16+' : '';
       const bannerInner = Ic.mapArt(mi, !open) +
-        '<div class="grow"><div class="row between" style="flex-wrap:wrap;gap:4px"><span class="map-tag">Chặng ' + (mi + 1) + ' · ' + esc(m.tag || 'HSK 3–4') + extraNote + '</span>' +
+        '<div class="grow"><div class="row between" style="flex-wrap:wrap;gap:4px"><span class="map-tag">Chặng ' + (mi + 1) + ' · ' + esc(levelTag) + extraNote + '</span>' +
         (open ? '<span class="pill" style="padding:2px 9px;font-size:12px">' + cleared + '/' + m.levels.length + (allCleared ? ' ' + I.check(12) : '') + '</span>' : '<span class="pill" style="padding:2px 8px;font-size:11.5px">' + I.lock(12) + ' Khóa</span>') + '</div>' +
         '<h2 style="margin-top:3px;font-size:16.5px"><span lang="zh-Hans">' + esc(m.zh) + '</span> · ' + esc(m.vi) + '</h2>' +
         (open ? '<div class="bar" style="height:6px;margin-top:6px"><i style="width:' + (cleared / m.levels.length * 100) + '%"></i></div>' : '<small>Hoàn thành <span lang="zh-Hans">' + esc(prevMap.zh) + '</span> (' + esc(prevMap.vi) + ') để mở khóa</small>') + '</div>';
@@ -964,15 +1068,28 @@
       h += '</div>';
     });
     $app.innerHTML = h;
-    if (!keepScroll) focusHeading();
+    if (!keepScroll && !qNorm) focusHeading();
     const qr = document.getElementById('quickResume');
     if (qr && curTarget) qr.onclick = function () { startLevel(curTarget.mi, curTarget.li); };
+    const ms = document.getElementById('mapSearch');
+    if (ms) {
+      ms.oninput = function () {
+        mapQuery = ms.value;
+        renderMap(true);
+        const el = document.getElementById('mapSearch');
+        if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+      };
+    }
+    $app.querySelectorAll('[data-mgroup]').forEach(function (b) {
+      b.onclick = function () { mapQuery = ''; mapGroup = +b.dataset.mgroup; Sfx.tap(); renderMap(true); };
+    });
     $app.querySelectorAll('[data-toggle-map]').forEach(function (b) {
       b.onclick = function () {
         const mi = +b.dataset.toggleMap;
         const m = DATA.maps[mi];
         const allCleared = m.levels.every(function (l) { return (S.stars[l.id] || 0) >= 1; });
-        const cur = collapsedMaps[mi] !== undefined ? collapsedMaps[mi] : allCleared;
+        const defaultExpand = (curTarget && curTarget.mi === mi) || (!curTarget && mi === mapGroup * 10);
+        const cur = collapsedMaps[mi] !== undefined ? collapsedMaps[mi] : (allCleared || !defaultExpand);
         collapsedMaps[mi] = !cur;
         Sfx.tap();
         const sy = window.scrollY;
@@ -997,11 +1114,12 @@
     const fxIds = Object.keys(C.ITEMS).filter(function (id) { return C.ITEMS[id].type === 'fx'; });
     const perfOwned = perfectAuraCount();
 
+    if (Chibi && Chibi.unmount) Chibi.unmount($app);
     let h = '<div class="section-head"><div class="section-title">' + I.user(22) + '<h1 class="page-h1">Nhân vật · <span class="nowrap" lang="zh-Hans">角色</span></h1></div>' + themeBtnHtml() + '</div>' +
-      '<div class="card hero" style="text-align:center;padding:22px">' + avatar(124, 'showcase') +
+      '<div class="card hero' + (charTab === 'wardrobe' ? ' wardrobe-sticky' : '') + '" style="text-align:center;padding:16px 18px">' + avatar(charTab === 'wardrobe' ? 96 : 124, 'showcase') +
       (isNhu ? '<div style="margin-top:4px"><span class="badge-tag">' + I.sparkle(13) + ' Chạm để thả tim · Hào quang ' + perfOwned + '/' + C.ALL_PERFECT_POOL.length + '</span></div>' : '') +
-      '<h2 style="margin-top:8px">' + esc(S.name) + '</h2>' +
-      '<div style="margin-top:8px">' + titleBadgeHtml() + '</div></div>' +
+      '<h2 style="margin-top:6px">' + esc(S.name) + '</h2>' +
+      '<div style="margin-top:6px">' + titleBadgeHtml() + '</div></div>' +
       '<div class="sec-tabs" role="tablist">' +
       '<button type="button" role="tab" class="sec-tab ' + (charTab === 'wardrobe' ? 'on' : '') + '" aria-selected="' + (charTab === 'wardrobe' ? 'true' : 'false') + '" data-ctab="wardrobe">Tủ đồ · <span lang="zh-Hans">装扮</span></button>' +
       '<button type="button" role="tab" class="sec-tab ' + (charTab === 'shop' ? 'on' : '') + '" aria-selected="' + (charTab === 'shop' ? 'true' : 'false') + '" data-ctab="shop">Cửa hàng · <span lang="zh-Hans">小店</span></button>' +
@@ -1019,14 +1137,25 @@
             Ic.itemArt(id, 42) + '<span lang="zh-Hans">' + esc(it.zh) + '</span><small>' + esc(it.vi) + (own ? '' : ' · ' + it.price + ' xu') + '</small></button>';
         }).join('') + '</div></div>';
     } else if (charTab === 'wardrobe') {
+      h += '<div class="row between" style="margin:8px 0 4px;gap:8px;flex-wrap:wrap"><small>Ưu tiên hiển thị đồ đã sở hữu · 优先展示已拥有装扮</small>' +
+        '<button type="button" class="chip-btn ' + (wardrobeOnlyOwned ? 'on' : '') + '" style="min-height:36px;padding:4px 12px" id="toggleOwnedOnly">' + (wardrobeOnlyOwned ? I.check(13) + ' ' : '') + 'Chỉ xem đã mở · 仅看已有</button></div>';
       ['char', 'hat', 'top', 'title'].forEach(function (type) {
-        const ids = Object.keys(C.ITEMS).filter(function (id) { return C.ITEMS[id].type === type; });
+        const rawIds = Object.keys(C.ITEMS).filter(function (id) { return C.ITEMS[id].type === type; });
+        // 按“已穿戴 -> 已拥有 -> 未解锁”排序，确保4格预览永远展示你已解锁/穿戴的装扮
+        const sortedIds = rawIds.slice().sort(function (a, b) {
+          const aEq = (type === 'char' && S.char === a) || (type === 'title' && S.title === a) || ((type === 'hat' || type === 'top') && S.equip[type] === a) ? 2 : 0;
+          const bEq = (type === 'char' && S.char === b) || (type === 'title' && S.title === b) || ((type === 'hat' || type === 'top') && S.equip[type] === b) ? 2 : 0;
+          const aOwn = S.owned.indexOf(a) >= 0 ? 1 : 0;
+          const bOwn = S.owned.indexOf(b) >= 0 ? 1 : 0;
+          return (bEq + bOwn) - (aEq + aOwn);
+        });
+        const ids = wardrobeOnlyOwned ? sortedIds.filter(function (id) { return S.owned.indexOf(id) >= 0; }) : sortedIds;
         const isNhuExcluded = isNhu && (type === 'hat' || type === 'top');
         const collapsible = type === 'hat' || type === 'top';
         const isOpen = !collapsible || !!wardrobeOpen[type];
         const visibleIds = (collapsible && !isOpen) ? ids.slice(0, 3) : ids;
-        const hiddenCount = ids.length - visibleIds.length;
-        const ownedInType = ids.filter(function (id) { return S.owned.indexOf(id) >= 0; }).length;
+        const hiddenCount = Math.max(0, ids.length - visibleIds.length);
+        const ownedInType = rawIds.filter(function (id) { return S.owned.indexOf(id) >= 0; }).length;
         const eqIt = collapsible && S.equip[type] ? C.ITEMS[S.equip[type]] : null;
 
         h += '<div class="card">';
@@ -1089,6 +1218,8 @@
       window.scrollTo(0, sy);
     };
 
+    const toOwn = document.getElementById('toggleOwnedOnly');
+    if (toOwn) toOwn.onclick = function () { wardrobeOnlyOwned = !wardrobeOnlyOwned; Sfx.tap(); stayChar(); };
     $app.querySelectorAll('[data-ctab]').forEach(function (b) {
       b.onclick = function () { charTab = b.dataset.ctab; Sfx.tap(); renderChar(true); };
     });
@@ -1240,7 +1371,7 @@
     const stats = S.stats || { spoken: 0, exams: 0, levelsCleared: 0 };
     const totalStars = Object.keys(S.stars || {}).reduce(function (a, k) { return a + (S.stars[k] || 0); }, 0);
 
-    let h = '<div class="section-head"><div class="section-title">' + I.gift(22) + '<h1 class="page-h1">Điểm danh · <span lang="zh-Hans">打卡奖励</span></h1></div></div>' +
+    let h = '<div class="section-head"><div class="section-title">' + I.gift(22) + '<h1 class="page-h1">Điểm danh · <span lang="zh-Hans">打卡奖励</span></h1></div>' + themeBtnHtml() + '</div>' +
       '<div class="card hero"><div class="row between"><div class="section-title" style="color:var(--primary)">' + I.flame(22) + '<h2 style="font-size:16.5px;white-space:nowrap">Chuỗi: ' + st + ' ngày</h2></div>' +
       '<span class="pill honey">' + I.coin(16) + ' ' + S.coins + '</span></div>' +
       renderWeekStrip() +
@@ -1288,6 +1419,7 @@
       }).join('') + '</div></div>';
 
     $app.innerHTML = h;
+    bindThemeBtn();
     focusHeading();
     document.getElementById('buy').onclick = function () {
       const r = C.buyPass(S, today());
@@ -1385,19 +1517,24 @@
       return out;
     }
     const steps = [{ t: 'learn' }];
-    shuffle(items.map(function (it, i) { return { it: it, i: i }; })).forEach(function (o, k) {
-      if (k % 2 === 0) steps.push({ t: 'listen', kind: 'vi', it: o.it, opts: shuffle([o.it].concat(others(o.it, 'vi', 3))) });
-      else steps.push({ t: 'listen', kind: 'pic', it: o.it, opts: shuffle([o.it].concat(others(o.it, 'em', 3))) });
+    const listenSteps = shuffle(items.map(function (it, i) { return { it: it, i: i }; })).map(function (o, k) {
+      return k % 2 === 0
+        ? { t: 'listen', kind: 'vi', it: o.it, opts: shuffle([o.it].concat(others(o.it, 'vi', 3))) }
+        : { t: 'listen', kind: 'pic', it: o.it, opts: shuffle([o.it].concat(others(o.it, 'em', 3))) };
     });
-    if (S.muteMode) {
-      // 公共场合静音模式：用听/读题替代口语题，方便公交/图书馆无压力通关
-      shuffle(items).slice(0, 3).forEach(function (it) {
-        steps.push({ t: 'read', it: it, opts: shuffle([it].concat(others(it, 'zh', 3))) });
-      });
-    } else {
-      shuffle(items).forEach(function (it) { steps.push({ t: 'speak', it: it }); });
+    const speakOrRead = S.muteMode
+      ? shuffle(items).slice(0, 3).map(function (it) { return { t: 'read', it: it, opts: shuffle([it].concat(others(it, 'zh', 3))) }; })
+      : shuffle(items).slice(0, 3).map(function (it) { return { t: 'speak', it: it }; });
+    const readSteps = shuffle(items).slice(0, 2).map(function (it) { return { t: 'read', it: it, opts: shuffle([it].concat(others(it, 'zh', 3))) }; });
+    // 交错排布听、说、读，避免连续出现 5 道口语题让公共场合玩家尴尬
+    const mixed = [];
+    const maxLen = Math.max(listenSteps.length, speakOrRead.length + readSteps.length);
+    const tailPool = speakOrRead.concat(readSteps);
+    for (let k = 0; k < maxLen; k++) {
+      if (listenSteps[k]) mixed.push(listenSteps[k]);
+      if (tailPool[k]) mixed.push(tailPool[k]);
     }
-    shuffle(items).slice(0, 2).forEach(function (it) { steps.push({ t: 'read', it: it, opts: shuffle([it].concat(others(it, 'zh', 3))) }); });
+    mixed.forEach(function (s) { steps.push(s); });
     // 听写拼音输入题（补齐"写"的能力：从本关挑1个高频短句/关键词让学习者拼写拼音）
     const vocabLv = DATA.maps[mi].levels.find(function (l) { return l.type === 'vocab'; });
     if (vocabLv && vocabLv.words && vocabLv.words.length) {
@@ -1603,15 +1740,21 @@
       }
       document.getElementById('self').onclick = function () {
         Sp.stop();
-        const selfStars = (Sp.hasSTT && !micUnavailable) ? 2 : 3;
-        doneVocab(selfStars, 'Đã tự đọc từ “<span lang="zh-Hans">' + esc(w.zh) + '</span>” · 已完成跟读' + (selfStars === 2 ? '<br><small>(Dùng micro để đạt 3 sao tối đa · 使用麦克风可获满分3星)</small>' : ''), selfStars >= 2);
+        const selfStars = (Sp.hasSTT && !micUnavailable) ? 2.4 : 3;
+        doneVocab(selfStars, 'Đã tự đọc từ “<span lang="zh-Hans">' + esc(w.zh) + '</span>” · 已完成跟读' + (selfStars < 3 ? '<br><small>(Dùng micro để đạt 3 sao tối đa · 使用麦克风可获满分3星)</small>' : ''), true);
       };
       if (Sp.hasSTT) {
         const mic = document.getElementById('mic'); let tries = 0;
         mic.onclick = function () {
           mic.disabled = true; mic.classList.add('listening'); mic.innerHTML = I.mic(19) + ' Đang nghe… · 正在听…';
           Sp.listen(w.zh).then(function (r) {
-            if (finished || r.error === 'aborted' || screen !== 'level' || !run || run.steps[run.i] !== st || !document.getElementById('res')) return;
+            if (r.error === 'aborted') {
+              if (!finished && screen === 'level' && run && run.steps[run.i] === st && mic.isConnected) {
+                mic.disabled = false; mic.classList.remove('listening'); mic.innerHTML = I.mic(19) + ' Bấm để nói · 点击说话';
+              }
+              return;
+            }
+            if (finished || screen !== 'level' || !run || run.steps[run.i] !== st || !document.getElementById('res')) return;
             mic.disabled = false; mic.classList.remove('listening'); mic.innerHTML = I.mic(19) + ' Thử lại · 再试一次';
             if (r.error === 'timeout') {
               document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>' + micErrorMsg('timeout') + '</span></div>'; return;
@@ -1639,7 +1782,7 @@
       Sp.speak(st.it.zh, 0.85);
       let locked = false;
       const inp = document.getElementById('pyInput');
-      const finishPy = function (good, userVal) {
+      const finishPy = function (good, userVal, toneWrong) {
         if (locked) return; locked = true;
         inp.disabled = true;
         document.getElementById('pyCheck').disabled = true;
@@ -1650,7 +1793,9 @@
           if (!run.inRetry) run.ok++;
           Sfx.ok(run.combo);
           Sp.speak(st.it.zh, 0.85);
-          fb.innerHTML = '<div class="review-box ok"><b>Chính xác! · 拼写正确</b><div lang="zh-Hans" style="font-size:20px;font-weight:900;margin:4px 0">' + esc(st.it.zh) + '</div><div class="py">' + esc(st.it.py) + '</div><button type="button" class="btn alt" id="nx">Tiếp tục · 继续</button></div>';
+          fb.innerHTML = '<div class="review-box ok"><b>Chính xác! · 拼写正确</b><div lang="zh-Hans" style="font-size:20px;font-weight:900;margin:4px 0">' + esc(st.it.zh) + '</div><div class="py">' + esc(st.it.py) + '</div>' +
+            (toneWrong ? '<small style="color:var(--primary)">Mẹo thanh điệu: chữ đúng rồi, chú ý dấu thanh chuẩn là <b>' + esc(st.it.py) + '</b> nhé! · 拼音对了，注意声调哦</small>' : '') +
+            '<button type="button" class="btn alt" id="nx">Tiếp tục · 继续</button></div>';
         } else {
           Sfx.wrong();
           C.addMistake(S, st.it); save();
@@ -1666,9 +1811,9 @@
         const val = inp.value.trim();
         if (!val) { toast('Hãy nhập Pinyin trước khi kiểm tra nhé!'); inp.focus(); return; }
         const g = Sp.gradePinyin(val, st.it.py);
-        finishPy(g.ok, val);
+        finishPy(g.ok, val, g.toneWrong);
       };
-      document.getElementById('pySkip').onclick = function () { finishPy(false, ''); };
+      document.getElementById('pySkip').onclick = function () { finishPy(false, '', false); };
       inp.onkeydown = function (e) { if (e.key === 'Enter') document.getElementById('pyCheck').click(); };
       try { inp.focus({ preventScroll: true }); } catch (e) {}
     } else if (st.t === 'learn') {
@@ -1730,17 +1875,6 @@
           }
         };
       });
-    } else if (st.t === 'dictpy') {
-      h += '<div class="card"><div class="section-title">' + I.book(20) + '<h2>Nghe &amp; gõ Pinyin · <span lang="zh-Hans">听写拼音</span></h2></div>' +
-        '<div class="vocab-audio-row"><button type="button" class="audio-circle" id="sp" aria-label="Nghe từ cần viết">' + I.volume(32) + '</button>' +
-        '<button type="button" class="btn ghost small" id="spSlow">' + I.volume(15) + ' 0.65x <span lang="zh-Hans">慢速</span></button></div>' +
-        '<div class="vi" style="font-size:17px;font-weight:800;margin:4px 0">' + esc(st.it.vi) + '</div>' +
-        (st.it.hv ? '<div style="text-align:center;margin-bottom:6px"><span class="pill" style="font-size:12px">Hán-Việt: <b>' + esc(st.it.hv) + '</b></span></div>' : '') +
-        '<small style="display:block;text-align:center;margin-bottom:8px">Nhập Pinyin (có dấu hoặc không dấu đều được, vd: <b>ni hao</b> hoặc <b>ni3 hao3</b>)</small>' +
-        '<input id="pyInput" class="input" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Gõ Pinyin vào đây…">' +
-        '<div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn grow" style="margin:0" id="pyCheck">' + I.check(18) + ' Kiểm tra · <span lang="zh-Hans">检查</span></button>' +
-        '<button type="button" class="btn ghost" style="width:auto;margin:0" id="pySkip">Bỏ qua</button></div>' +
-        '<div id="fb" aria-live="polite"></div></div>';
     } else if (st.t === 'dialogue') {
       const ln = st.ln;
       document.getElementById('dsp').onclick = function () { Sp.speak(ln.npcZh, 0.88); };
@@ -1830,7 +1964,13 @@
         mic.onclick = function () {
           mic.disabled = true; mic.classList.add('listening'); mic.innerHTML = I.mic(19) + ' Đang nghe… · 正在听…';
           Sp.listen(st.it.zh).then(function (r) {
-            if (finished || r.error === 'aborted' || screen !== 'level' || !run || run.steps[run.i] !== st || !document.getElementById('res')) return;
+            if (r.error === 'aborted') {
+              if (!finished && screen === 'level' && run && run.steps[run.i] === st && mic.isConnected) {
+                mic.disabled = false; mic.classList.remove('listening'); mic.innerHTML = I.mic(19) + ' Bấm để nói · 点击说话';
+              }
+              return;
+            }
+            if (finished || screen !== 'level' || !run || run.steps[run.i] !== st || !document.getElementById('res')) return;
             mic.disabled = false; mic.classList.remove('listening'); mic.innerHTML = I.mic(19) + ' Thử lại · 再试一次';
             if (r.error === 'timeout') {
               document.getElementById('res').innerHTML = '<div class="warn">' + I.info(18) + '<span>' + micErrorMsg('timeout') + '</span></div>'; return;
@@ -1880,7 +2020,7 @@
       return;
     }
     const res = fv.res, ci = res.checkin;
-    const nxt = nextLevelCoords(run.mi, run.li);
+    const nxt = run.isMistakeQuiz ? null : nextLevelCoords(run.mi, run.li);
     let h = '<div class="card hero" style="text-align:center;padding:26px 20px">' +
       '<div style="margin-bottom:8px">' + avatar(116, 'celebrate') + '</div>' +
       '<h1>Hoàn thành! · <span lang="zh-Hans">过关了!</span></h1>' +
@@ -1905,8 +2045,20 @@
     Sp.stop();
     screen = 'levelResult';
     const score = (run.ok + run.speakStars / 3) / run.total;
-    const pct = Math.round(score * 100);
+    const pct = Math.min(100, Math.round(score * 100));
     const n = C.levelStars(score);
+    if (run.isMistakeQuiz) {
+      const passed = n >= 1;
+      const coins = passed ? 10 : 0, xp = passed ? 15 : 0;
+      if (passed) { S.coins += coins; S.xp += xp; save(); }
+      const ci = passed ? C.checkin(S, today()) : { isNew: false, streak: S.streak, used: 0, rewards: [] };
+      if (ci.isNew) save();
+      run.finishView = { pct: pct, n: n, res: { passed: passed, coins: coins, xp: xp, isReplay: false, perfectItem: null, checkin: ci } };
+      if (passed) Sfx.win(); else Sfx.fail();
+      renderLevelResult();
+      ci.rewards.forEach(function (r) { enqueuePopup(function () { popupReward(r); }); });
+      return;
+    }
     const comboBonus = run.lv.type === 'vocab' ? 0 : (run.maxCombo >= 3 ? Math.min(run.maxCombo, 5) : 0);
     const canPerfect = pct === 100 && run.lv.type !== 'vocab';
     const mapId = DATA.maps[run.mi].id;

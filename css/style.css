@@ -521,8 +521,10 @@ html[data-theme="dark"] .week-day.done .week-dot { color: #143326; }
 .stars-pop .star-on:nth-child(2) { animation-delay: 60ms; }
 .stars-pop .star-on:nth-child(3) { animation-delay: 120ms; }
 @keyframes starPop { 0% { transform: scale(0.82); opacity: 0.9; } 100% { transform: scale(1); opacity: 1; } }
-html[data-theme="dark"] .mascot-svg, html[data-theme="dark"] .art-svg, html[data-theme="dark"] .chibi-thumb { filter: brightness(0.94); }
-html[data-theme="dark"] .npc-svg { filter: brightness(0.88); }
+html[data-theme="dark"] .mascot-svg, html[data-theme="dark"] .chibi-thumb { filter: brightness(0.94); }
+html[data-theme="dark"] .map-art .art-svg, html[data-theme="dark"] .npc-svg { filter: brightness(0.84) saturate(0.88); }
+html[data-theme="dark"] .item-btn .art-svg { background: rgba(255, 255, 255, 0.09); border-radius: 12px; padding: 3px; }
+html[data-theme="dark"], html[data-theme="dark"] body { background-color: var(--bg); background-image: radial-gradient(var(--bg-dot) 1.2px, transparent 1.2px); }
 .title-pill {
   display: inline-flex;
   align-items: center;
@@ -605,6 +607,20 @@ html:not([data-theme="dark"]) .pill.honey { color: var(--honey-ink); }
   flex-wrap: wrap;
   gap: 6px;
   margin: 10px 0;
+}
+.filter-chips.scroll-row {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+.filter-chips.scroll-row::-webkit-scrollbar { display: none; }
+.filter-chips.scroll-row .chip-btn { flex: none; white-space: nowrap; }
+.wardrobe-sticky {
+  position: sticky;
+  top: 8px;
+  z-index: 20;
 }
 .chip-btn {
   border: 1.5px solid var(--border-strong);
@@ -1141,6 +1157,8 @@ html[data-theme="dark"] .toast { background: #F5EAEF; color: #282025; border-col
   max-height: 88vh;
   max-height: 88dvh;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   width: 100%;
   text-align: center;
   box-shadow: var(--shadow-float);
@@ -1158,6 +1176,7 @@ html[data-theme="dark"] .toast { background: #F5EAEF; color: #282025; border-col
 }
 @media (max-width: 360px) {
   #app { padding: 12px 10px calc(136px + env(safe-area-inset-bottom, 0px)); }
+  .section-head { flex-wrap: wrap; gap: 6px; }
   .theme-controls { flex-wrap: nowrap; gap: 5px; }
   .theme-toggle { padding: 6px 8px; font-size: 11.5px; white-space: nowrap; }
   .card { padding: 14px; }

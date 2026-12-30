@@ -1,7 +1,7 @@
 // chibi.js — 特别角色「小如 · Bé Như」透明 PNG + 比心施法 Canvas 动画引擎（无白边/无障碍/高性能）
 (function (root) {
-  const IDLE_SRC = './assets/idle.png';
-  const CAST_SRC = './assets/cast.png';
+  const IDLE_SRC = './assets/idle.png?v=19';
+  const CAST_SRC = './assets/cast.png?v=19';
   const CAST_DURATION = 1.15;
   const MAX_PARTICLES = 56;
   const MAX_RINGS = 6;
@@ -34,6 +34,7 @@
   }
 
   const SKIN_PALETTES = {
+    spark: { colors: ['#FFD166', '#FF8FAB', '#FFF3C4', '#F472B6', '#FDE047'], rings: ['#FFD166', '#FF8FAB'] },
     sakura: { colors: ['#FF85A1', '#FFB3C6', '#FFC2D1', '#F472B6', '#FFE5EC'], rings: ['#FF85A1', '#FFB3C6'] },
     gold: { colors: ['#F59E0B', '#FFD166', '#FBBF24', '#FDE68A', '#FB923C'], rings: ['#F59E0B', '#FFD166'] },
     rainbow: { colors: ['#EC4899', '#F59E0B', '#10B981', '#3B82F6', '#A855F7'], rings: ['#EC4899', '#3B82F6'] },
@@ -206,11 +207,12 @@
       ctx.restore();
     }
 
+    let rafId = 0;
     function tick(ts) {
+      rafId = 0;
       if (!canvas.isConnected) return;
       if (typeof document !== 'undefined' && document.hidden) {
         lastTs = 0;
-        requestAnimationFrame(tick);
         return;
       }
       if (!lastTs) lastTs = ts;
@@ -254,8 +256,26 @@
       }
 
       drawFrame(useCast, sx, sy, oy, tilt);
-      requestAnimationFrame(tick);
+      rafId = requestAnimationFrame(tick);
     }
+
+    function onVis() {
+      if (!canvas.isConnected) {
+        document.removeEventListener('visibilitychange', onVis);
+        return;
+      }
+      if (!document.hidden && !prefersReducedMotion() && !rafId && idleSprite) {
+        lastTs = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVis);
+    canvas._chibiCleanup = function () {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      clearTimeout(reducedCastTimer);
+      if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVis);
+      canvas.width = 0; canvas.height = 0;
+    };
 
     function triggerCast() {
       const now = Date.now();
@@ -311,8 +331,16 @@
     scope.querySelectorAll('canvas[data-chibi]').forEach(mountCanvas);
   }
 
+  function unmount(container) {
+    const scope = container || document;
+    scope.querySelectorAll('canvas[data-chibi]').forEach(function (cv) {
+      if (typeof cv._chibiCleanup === 'function') cv._chibiCleanup();
+    });
+  }
+
   root.Chibi = {
     mountAll: mountAll,
+    unmount: unmount,
     getSprites: getSprites,
     resetCache: resetCache,
     MAX_PARTICLES: MAX_PARTICLES,
